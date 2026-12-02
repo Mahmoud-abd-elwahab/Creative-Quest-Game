@@ -15,6 +15,9 @@ npm run play            # builds, then serves on http://localhost:4180
 npm run typecheck:g1    # TypeScript check
 ```
 
+## Walking (main way to play)
+The hero walks in 4 directions: arrow keys or WASD. Walk to a realm island and press E / Space / Enter (or the round "فعل" button) to enter. Inside a realm, walk to a numbered door to open that level; the boss is the gold door at the end of each lane. Locked doors tell you what to finish first. Phones: on-screen d-pad and action button. The old level list is still there ("قائمة المستويات").
+
 ## Saves
 Progress is stored in the browser (localStorage key `creative-quest-shell-save-v2`).
 The reset button is on the profile screen ("مسح التقدم"). Clearing the browser data also resets it.

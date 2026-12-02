@@ -1,0 +1,112 @@
+// Walkable overworld: the hero walks in 4 directions (px_up/down/left/right strips, 8 frames of 330x360).
+// World zone = realm gates + mentor. Realm zone = 2 lanes of level doors (10 each) + exit. Locks come from lockInfo.
+import { REALMS, type RealmId } from './data';
+import { levelsOf } from './levels';
+import { lockInfo, nextOpen } from './levels';
+import { getSave } from './save';
+import { asset, WORLD_AR, WORLD_NAMES } from './assets';
+import { icon, island, peak, scenery } from './art';
+
+type Dir = 'up' | 'down' | 'left' | 'right';
+interface Spot { id: string; x: number; y: number; r: number; label: string; kind: 'realm' | 'peak' | 'npc' | 'exit' | 'door'; key?: string }
+export interface WalkCtx { openLevel(key: string): void; render(): void; dev: boolean }
+
+const POS: Record<string, [number, number, number]> = {
+  observation: [430, 515, .78], insight: [430, 270, .78], ideation: [730, 405, .86], strategy: [1030, 270, .78], execution: [1030, 515, .78], peak: [740, 120, .8],
+};
+const FW = 82.5, FH = 90; // frame display size (330x360 * .25)
+const BOUNDS = { x0: 215, x1: 1245, y0: 150, y1: 700 };
+export const walk = { zone: 'world' as 'world' | RealmId, x: 640, y: 640, dir: 'down' as Dir };
+let toast = ''; let toastT = 0;
+
+function spots(): Spot[] {
+  const sv = getSave();
+  if (walk.zone === 'world') {
+    const s: Spot[] = REALMS.map(r => ({ id: r.id, x: POS[r.id][0], y: POS[r.id][1] + 60, r: 95, label: `ادخل ${r.ar}`, kind: 'realm' as const }));
+    s.push({ id: 'peak', x: POS.peak[0], y: POS.peak[1] + 70, r: 80, label: 'قمة الإبداع', kind: 'peak' });
+    s.push({ id: 'npc', x: 300, y: 620, r: 80, label: 'كلّم المرشد', kind: 'npc' });
+    return s;
+  }
+  const r = REALMS.find(x => x.id === walk.zone)!;
+  const out: Spot[] = [{ id: 'exit', x: 250, y: 420, r: 70, label: 'اخرج للخريطة', kind: 'exit' }];
+  r.worlds.forEach((w, wi) => levelsOf(w).forEach((L, i) => {
+    out.push({ id: L.key, key: L.key, x: 345 + i * 97, y: wi === 0 ? 300 : 540, r: 46, label: `${L.boss ? 'بوس' : 'مستوى'} ${L.n} · ${WORLD_AR[w]}`, kind: 'door' });
+  }));
+  void sv; return out;
+}
+const state = (key: string, dev: boolean): 'done' | 'locked' | 'next' | 'open' => {
+  const done = getSave().done; if (done[key]) return 'done'; if (!dev && lockInfo(key, done).locked) return 'locked';
+  return nextOpen(done)?.key === key ? 'next' : 'open';
+};
+
+export function walkView(ctx: WalkCtx): string {
+  const sv = getSave(); void sv;
+  const S = spots();
+  let bg = '', items = '', title = '';
+  if (walk.zone === 'world') {
+    const order = ['observation', 'insight', 'strategy', 'ideation', 'execution', 'peak'];
+    const pts = order.map(k => `${POS[k][0]},${POS[k][1] + 60}`).join(' ');
+    const isl = REALMS.map(r => { const [x, y, s] = POS[r.id]; return `<g class="isl" transform="translate(${x} ${y}) scale(${s})">${island(r.id)}</g>`; }).join('');
+    const [px, py, ps] = POS.peak;
+    bg = `<svg viewBox="0 0 1280 720" class="bg">${scenery()}<polyline points="${pts}" fill="none" stroke="#f5e6b8" stroke-width="9" stroke-dasharray="2 14" stroke-linecap="round" opacity=".9"/>${isl}<g class="isl" transform="translate(${px} ${py}) scale(${ps})" opacity=".92">${peak()}</g></svg>`;
+    items = REALMS.map(r => { const [x, y] = POS[r.id]; const rd = r.worlds.flatMap(w => levelsOf(w)); const d = rd.filter(l => getSave().done[l.key]).length;
+      return `<div class="wlab" style="left:${x}px;top:${y + 78}px;--c:${r.color}"><b>${r.ar}</b><small dir="ltr">${d} / ${rd.length}</small></div>`; }).join('')
+      + `<div class="wlab lk" style="left:${POS.peak[0]}px;top:${POS.peak[1] + 80}px;--c:#c4b5fd"><b>قمة الإبداع</b><small>مقفولة</small></div>`
+      + `<img class="wnpc" src="${asset('npcs/npc1.webp') ?? ''}" style="left:300px;top:${620 - 110}px" alt=""><div class="wlab" style="left:300px;top:640px;--c:#fbbf24"><b>المرشد</b></div>`;
+    title = 'امشي بالبطل لأي عالم واضغط زر الفعل';
+  } else {
+    const r = REALMS.find(x => x.id === walk.zone)!;
+    bg = `<svg viewBox="0 0 1280 720" class="bg">${scenery()}<rect x="200" y="140" width="1060" height="570" rx="26" fill="${r.color}" opacity=".16"/><rect x="200" y="140" width="1060" height="570" rx="26" fill="none" stroke="${r.color}" stroke-width="3" opacity=".7"/>
+      ${[300, 540].map(y => `<rect x="300" y="${y - 6}" width="960" height="12" rx="6" fill="#f5e6b8" opacity=".5"/>`).join('')}</svg>`;
+    items = r.worlds.map((w, wi) => `<div class="wlane" style="top:${(wi === 0 ? 300 : 540) - 92}px;--c:${r.color}">${WORLD_AR[w]} · ${WORLD_NAMES[w]}</div>`).join('');
+    items += S.filter(s => s.kind === 'door').map(s => { const L = levelsOf(s.key!.split('-')[0] && r.worlds.find(w => levelsOf(w).some(l => l.key === s.key))!).find(l => l.key === s.key)!; const st = state(s.key!, ctx.dev);
+      return `<div class="door ${st} ${L.boss ? 'bs' : ''}" style="left:${s.x}px;top:${s.y}px;--c:${r.color}"><i>${st === 'locked' ? icon('lock', '#e5e7eb', 22) : st === 'done' ? icon('check', '#fff', 22) : L.boss ? '★' : L.n}</i>${L.boss && st !== 'locked' && st !== 'done' ? '' : ''}<small>${L.n}</small></div>`; }).join('');
+    items += `<div class="door exit" style="left:250px;top:420px"><i>◂</i><small>خروج</small></div>`;
+    title = `${r.ar}: امشي لباب المستوى واضغط زر الفعل`;
+  }
+  const dpad = `<div class="dpad" aria-label="تحكم">${(['up', 'left', 'down', 'right'] as Dir[]).map(d => `<button data-wd="${d}" class="d-${d}" aria-label="${d}">${{ up: '▲', down: '▼', left: '◀', right: '▶' }[d]}</button>`).join('')}</div><button class="abtn" data-wact="1" aria-label="فعل">فعل<br><small>E / Space</small></button>`;
+  return `<div class="view walkv">${bg}${items}<div class="wtitle">${title}</div>${walk.zone !== 'world' ? '<button class="wlist" data-go="levels">قائمة المستويات</button>' : ''}
+    <div class="whero" id="whero"></div><div class="wprompt" id="wprompt"></div><div class="wtoast" id="wtoast"></div>${dpad}</div>`;
+}
+
+export function startWalk(ctx: WalkCtx): void {
+  const el = document.getElementById('whero'); const pr = document.getElementById('wprompt'); const tt = document.getElementById('wtoast');
+  if (!el || !pr || !tt) return;
+  const S = spots(); const held = new Set<Dir>(); let last = performance.now(), fr = 0, ft = 0;
+  const sheet = (d: Dir) => asset(`hero/px_${d}.webp`) ?? '';
+  const near = (): Spot | undefined => S.filter(s => Math.hypot(walk.x - s.x, walk.y - s.y) < s.r + 10).sort((a, b) => Math.hypot(walk.x - a.x, walk.y - a.y) - Math.hypot(walk.x - b.x, walk.y - b.y))[0];
+  const say = (m: string) => { toast = m; toastT = 3.2; };
+  const act = () => {
+    const s = near(); if (!s) return;
+    if (s.kind === 'realm') { walk.zone = s.id as RealmId; walk.x = 330; walk.y = 420; walk.dir = 'right'; ctx.render(); }
+    else if (s.kind === 'exit') { const p = POS[walk.zone]; walk.zone = 'world'; walk.x = p[0]; walk.y = p[1] + 130; walk.dir = 'down'; ctx.render(); }
+    else if (s.kind === 'peak') say('قمة الإبداع لسه مقفولة. كمّل العوالم الخمسة الأول.');
+    else if (s.kind === 'npc') { const n = nextOpen(getSave().done); say(n ? `الخطوة الجاية: مستوى ${n.n} في ${WORLD_AR[n.world]}. المستويات بتتفتح بالترتيب.` : 'خلصت كل المستويات. مبروك.'); }
+    else if (s.key) { const done = getSave().done; if (!ctx.dev && lockInfo(s.key, done).locked) { const li = lockInfo(s.key, done); say(`مقفول. خلّص مستوى ${li.need!.n} في ${WORLD_AR[li.need!.world]} الأول.`); } else ctx.openLevel(s.key); }
+  };
+  const key = (e: KeyboardEvent, down: boolean) => {
+    if (document.documentElement.dataset.view !== 'map') return;
+    const m: Record<string, Dir> = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' };
+    if (m[e.key]) { e.preventDefault(); down ? held.add(m[e.key]) : held.delete(m[e.key]); }
+    else if (down && !e.repeat && (e.key === 'e' || e.key === 'E' || e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); act(); }
+  };
+  const kd = (e: KeyboardEvent) => key(e, true), ku = (e: KeyboardEvent) => key(e, false);
+  addEventListener('keydown', kd); addEventListener('keyup', ku);
+  document.querySelectorAll<HTMLElement>('[data-wd]').forEach(b => { const d = b.dataset.wd as Dir;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); held.add(d); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, () => held.delete(d))); });
+  document.querySelector('[data-wact]')?.addEventListener('click', act);
+  (window as unknown as { __walk: unknown }).__walk = { held, act, state: walk, near: () => near()?.id, set: (x: number, y: number) => { walk.x = x; walk.y = y; }, say };
+  const loop = (t: number) => {
+    if (!el.isConnected || document.documentElement.dataset.view !== 'map') { removeEventListener('keydown', kd); removeEventListener('keyup', ku); return; }
+    const dt = Math.min(.05, (t - last) / 1000); last = t;
+    let dx = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0), dy = (held.has('down') ? 1 : 0) - (held.has('up') ? 1 : 0);
+    const mv = dx || dy;
+    if (mv) { const n = Math.hypot(dx, dy); walk.x = Math.min(BOUNDS.x1, Math.max(BOUNDS.x0, walk.x + dx / n * 270 * dt)); walk.y = Math.min(BOUNDS.y1, Math.max(BOUNDS.y0, walk.y + dy / n * 270 * dt));
+      walk.dir = dx ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); ft += dt; if (ft > .1) { ft = 0; fr = (fr + 1) % 8; } } else { fr = 0; ft = 0; }
+    el.style.cssText = `left:${walk.x - FW / 2}px;top:${walk.y - FH}px;width:${FW}px;height:${FH}px;background:url(${sheet(walk.dir)}) ${-fr * FW}px 0/${FW * 8}px ${FH}px no-repeat;z-index:${Math.round(walk.y)}`;
+    const s = near(); pr.textContent = s ? `[E] ${s.label}` : ''; pr.style.display = s ? 'block' : 'none'; pr.style.left = `${walk.x}px`; pr.style.top = `${walk.y - FH - 34}px`;
+    if (toastT > 0) { toastT -= dt; tt.textContent = toast; tt.style.display = 'block'; } else tt.style.display = 'none';
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}

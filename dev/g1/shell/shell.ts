@@ -6,6 +6,7 @@ import { lockInfo, nextOpen, levelsOf, stats as lvStats, type Level } from './le
 import { splitStages, BOSS_ART } from './boss';
 import { GALLERY } from './gallery';
 import { asset, WORLD_NAMES, WORLD_AR } from './assets';
+import { walkView, startWalk, type WalkCtx } from './walk';
 import { icon, hero, scenery, island, peak, king, cliche } from './art';
 
 type View = 'map' | 'realms' | 'profile' | 'skills' | 'elements' | 'idea' | 'boss' | 'run' | 'levels' | 'challenge' | 'gallery' | 'bossfight';
@@ -186,7 +187,7 @@ function bossView(): string {
   const n = stages.length; const hp = bs.won ? 0 : Math.round((n - bs.stage) / n * 100);
   const bg = art.bg ? asset(art.bg) : asset(`worlds/${WORLD_OF[c.realm] ?? 'w01'}.webp`);
   const final = bs.stage >= n;
-  const panel = bs.won ? `<div class="qbox"><p>الحارس انهار. اتحفظ إنجازك. (XP مشاركة، مش دليل إتقان.)</p><button class="exec2" data-go="levels">رجوع للمستويات</button></div>`
+  const panel = bs.won ? `<div class="qbox"><p>الحارس انهار. اتحفظ إنجازك. (XP مشاركة، مش دليل إتقان.)</p><button class="exec2" data-go="wback">رجوع</button></div>`
     : final ? `<div class="qbox rev"><h4>خلصت كل المراحل. راجع نفسك على المعايير</h4>${c.criteria.map(x => `<label><input type="checkbox"> ${x}</label>`).join('')}${c.reference ? `<h4>إجابة مرجعية</h4><p>${c.reference}</p>` : ''}${c.traps.map(t => `<p class="note">• ${t}</p>`).join('')}<button class="exec2" data-bossfinish="1">اعتبر الحارس هُزم</button></div>`
     : `<div class="qbox"><div class="stg">المرحلة ${bs.stage + 1} / ${n}</div>${showBrief ? `<p class="scn">${c.scenario}</p>` : ''}<p class="task"><b>${stages[bs.stage]}</b></p>${bossMsg ? `<p class="bmsg">${bossMsg}</p>` : ''}
       <textarea id="bans" placeholder="اكتب إجابتك للمرحلة دي…">${bs.answers[bs.stage] ?? ''}</textarea><div class="brow"><button class="exec2" data-bossgo="1">اضرب ◂</button><button class="back" data-brief="1">${showBrief ? 'اخفي الـBrief' : 'اعرض الـBrief'}</button><small>${split === 'numbered' ? 'المراحل من نص البوس نفسه' : 'المراحل مقسومة آليًا من جملة البوس'}</small></div></div>`;
@@ -195,7 +196,7 @@ function bossView(): string {
     <div class="bhud"><div class="bname"><b>${art.name} <small>· ${c.title}</small></b><small>${art.en} · ${c.id}</small></div><div class="hpbar"><i style="width:${hp}%"></i></div>
     <div class="hearts">${Array.from({ length: MAX_HEARTS }, (_, i) => `<span class="${i < sv.hearts ? 'f' : ''}">♥</span>`).join('')}</div></div>
     <div class="bking"><img class="${art.pixel ? 'pix' : ''}" src="${asset(art.img) ?? ''}" alt="${art.en}"></div>
-    <div class="bhero">${hero(1.2)}</div><button class="back topback" data-go="levels">◂ رجوع</button>${fxHtml()}${panel}${rewardHtml()}</div>`;
+    <div class="bhero">${hero(1.2)}</div><button class="back topback" data-go="wback">◂ رجوع</button>${fxHtml()}${panel}${rewardHtml()}</div>`;
 }
 const WORLD_OF: Record<string, string> = { observation: 'w02', insight: 'w04', strategy: 'w06', ideation: 'w08', execution: 'w10' };
 
@@ -274,14 +275,14 @@ function challengeView(): string {
   if (isLocked(curId)) { view = 'levels'; return levelsView(); }
   const L = curLevel(); if (!L) { view = 'levels'; return levelsView(); } const c = L.ch; const sv = getSave();
   const bg = `<div class="chbg" style="background-image:linear-gradient(#0a0f2ab8,#0a0f2af0),url(${bgFor(L.world, L.n)})"></div>`;
-  if (!c) return `<div class="view panelbg chal">${bg}<button class="back" data-go="levels">◂ رجوع</button><h2>مستوى ${L.n} · ${WORLD_AR[L.world]} <small>${L.key}</small></h2><div class="cardx">${img('rewards/scroll.webp', 56)}<p class="scn"><b>مكان محجوز (Placeholder).</b> المستوى ده لسه مفيهوش محتوى. هيتملى من دفعات محتوى جاية. مفيش XP عليه.</p></div></div>`;
+  if (!c) return `<div class="view panelbg chal">${bg}<button class="back" data-go="wback">◂ رجوع</button><h2>مستوى ${L.n} · ${WORLD_AR[L.world]} <small>${L.key}</small></h2><div class="cardx">${img('rewards/scroll.webp', 56)}<p class="scn"><b>مكان محجوز (Placeholder).</b> المستوى ده لسه مفيهوش محتوى. هيتملى من دفعات محتوى جاية. مفيش XP عليه.</p></div></div>`;
   const st = c.struct; const done = !!sv.done[c.id];
   const body = st ? `<div class="sx">${st.items.map((it, i) => `<div class="sxr"><span>${it.label}</span><select data-sel="${i}"><option value="">اختار…</option>${st.options.map(o => `<option ${picks[i] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>${submitted ? (picks[i] === st.key[i] ? '<i class="okm">✓</i>' : `<i class="nom">✗ ${st.key[i]}</i>`) : ''}</div>`).join('')}</div>`
     : `<textarea id="ans" placeholder="اكتب إجابتك هنا…">${(sv.answers[c.id] ?? [])[0] ?? picks[0] ?? ''}</textarea>`;
   const after = submitted ? `<div class="fb"><h4>راجع نفسك على المعايير</h4>${c.criteria.map(x => `<label><input type="checkbox"> ${x}</label>`).join('')}
     ${c.reference ? `<h4>إجابة مرجعية</h4><p>${c.reference}</p>` : ''}${c.traps.length ? `<h4>فخاخ شائعة</h4>${c.traps.map(t => `<p>• ${t}</p>`).join('')}` : ''}
     <p class="note">تقييم ذاتي فقط. مفيش تصحيح تلقائي للكتابة الحرة، والـXP مشاركة مش دليل إتقان.</p></div>` : '';
-  return `<div class="view panelbg chal">${bg}<button class="back" data-go="levels">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.author === 'assistant' ? 'مسودة المساعد (مش من الحزمة)' : c.status === 'draft' ? 'مسودة' : 'مرشح'}${done ? ' · خلصته ✓' : ''}</small></h2>
+  return `<div class="view panelbg chal">${bg}<button class="back" data-go="wback">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.author === 'assistant' ? 'مسودة المساعد (مش من الحزمة)' : c.status === 'draft' ? 'مسودة' : 'مرشح'}${done ? ' · خلصته ✓' : ''}</small></h2>
     ${lyt(L.world, L.n)}${mentor(L.n, submitted ? 'كويس. راجع نفسك على المعايير تحت.' : 'اقرا السيناريو كويس وبعدين رد.')}
     <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${body}
     ${submitted ? '' : '<button class="exec2" data-submit="1">تسليم</button>'}${after}</div>${rewardHtml()}</div>`;
@@ -299,15 +300,23 @@ function galleryView(): string {
     <div class="ggrid">${sec.items.map(i => `<figure class="gi"><div class="gimg"><img loading="lazy" src="${asset(i.img) ?? ''}" alt=""></div><figcaption><b>${i.title}</b>${flag(i.flag)}<small>${i.src} · ${i.native}</small><span>${i.use}</span></figcaption></figure>`).join('')}</div></div>`;
 }
 
+function openLevel(key: string): void {
+  const L = [...REALMS.flatMap(r => r.worlds)].flatMap(w => levelsOf(w)).find(l => l.key === key)!;
+  if (isLocked(L.key)) { const li = lockInfo(L.key, getSave().done); notice = `المستوى مقفول. خلّص مستوى ${li.need!.n} في ${WORLD_AR[li.need!.world]} الأول (بالترتيب).`; render(); return; }
+  curId = L.key;
+  if (L.ch?.boss && BOSS_ART[L.ch.id]) { curBoss = L.ch.id; bossMsg = ''; showBrief = false; view = 'bossfight'; } else { submitted = false; picks = []; view = 'challenge'; }
+  render();
+}
+const wctx: WalkCtx = { openLevel: (k) => { fromWalk = true; openLevel(k); }, render: () => render(), dev: DEV };
+let fromWalk = false;
 function render(): void {
-  const body = { map: mapView, realms: realmsView, profile: profileView, skills: skillsView, elements: elementsView, idea: ideaView, boss: bossView, bossfight: bossView, run: runView, levels: levelsView, challenge: challengeView, gallery: galleryView }[view]();
+  const body = { map: () => walkView(wctx), realms: realmsView, profile: profileView, skills: skillsView, elements: elementsView, idea: ideaView, boss: bossView, bossfight: bossView, run: runView, levels: levelsView, challenge: challengeView, gallery: galleryView }[view]();
   root.innerHTML = `${body}${side()}${hud()}`;
   const on = (sel: string, f: (el: HTMLElement) => void) => root.querySelectorAll<HTMLElement>(sel).forEach(b => b.addEventListener('click', () => f(b)));
-  on('[data-go]', b => { view = b.dataset.go as View; if (view === 'boss') view = 'bossfight'; render(); });
-  on('[data-realmgo]', b => { curRealm = b.dataset.realmgo as RealmId; view = 'levels'; render(); });
+  on('[data-go]', b => { if (b.dataset.go === 'wback') { view = fromWalk ? 'map' : 'levels'; render(); return; } fromWalk = b.dataset.go === 'map' ? false : fromWalk; view = b.dataset.go as View; if (view === 'boss') view = 'bossfight'; render(); });
+  on('[data-realmgo]', b => { fromWalk = false; curRealm = b.dataset.realmgo as RealmId; view = 'levels'; render(); });
   on('[data-boss]', b => { if (isLocked(b.dataset.boss!)) { const li = lockInfo(b.dataset.boss!, getSave().done); notice = `البوس مقفول. خلّص مستوى ${li.need!.n} في ${WORLD_AR[li.need!.world]} الأول.`; curRealm = 'observation'; view = 'levels'; render(); return; } curBoss = b.dataset.boss!; bossMsg = ''; showBrief = false; view = 'bossfight'; render(); });
-  on('[data-lv]', b => { const L = [...REALMS.flatMap(r => r.worlds)].flatMap(w => levelsOf(w)).find(l => l.key === b.dataset.lv)!; if (isLocked(L.key)) { const li = lockInfo(L.key, getSave().done); notice = `المستوى مقفول. خلّص مستوى ${li.need!.n} في ${WORLD_AR[li.need!.world]} الأول (بالترتيب).`; render(); return; } curId = L.key;
-    if (L.ch?.boss && BOSS_ART[L.ch.id]) { curBoss = L.ch.id; bossMsg = ''; showBrief = false; view = 'bossfight'; } else { submitted = false; picks = []; view = 'challenge'; } render(); });
+  on('[data-lv]', b => openLevel(b.dataset.lv!));
   on('[data-gtab]', b => { gTab = b.dataset.gtab!; render(); });
   on('[data-rclose]', () => { reward = null; render(); });
   on('[data-reset]', () => { if (confirm('تمسح كل التقدم؟')) { resetAll(); render(); } });
@@ -332,10 +341,11 @@ function render(): void {
     persist(); render(); });
   on('[data-bossfinish]', () => { const bs = bossSave(curBoss); bs.won = true; fx = 'burst'; if (award(curBoss, 100, 25)) reward = { title: 'هزمت البوس', xp: 100, coins: 25, chest: 'chest_gold', gem: true }; persist(); render(); });
   if (view === 'run') startRun();
+  if (view === 'map') startWalk(wctx);
   if (fx) { const f = fx; fx = ''; setTimeout(() => { root.querySelectorAll('.fx').forEach(e => e.remove()); void f; }, 900); }
   document.documentElement.dataset.view = view;
 }
 { const q = new URLSearchParams(location.search); if (q.get('realm')) curRealm = q.get('realm') as RealmId; if (DEV && q.get('boss')) { curBoss = q.get('boss')!; view = 'bossfight'; } if (DEV && q.get('lv')) { curId = q.get('lv')!; view = 'challenge'; }
   if (DEV && q.get('ch')) { curId = q.get('ch')!; view = 'challenge'; if (q.get('done')) { submitted = true; picks = ['B', 'Unverified', 'Z']; } } if (q.get('tab')) gTab = q.get('tab')!; }
 fit(); render();
-void stage; void lvStats;
+void stage; void lvStats; void mapView;
