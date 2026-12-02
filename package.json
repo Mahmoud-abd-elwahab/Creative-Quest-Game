@@ -12,7 +12,9 @@
     "build:g1": "vite build --config vite.g1.config.mjs",
     "check:contracts": "python src/contracts/verify-v1.py",
     "smoke:g1": "node dev/g1/smoke.mjs",
-    "smoke:play:g1": "node dev/g1/play-smoke.mjs"
+    "smoke:play:g1": "node dev/g1/play-smoke.mjs",
+    "build:shell": "vite build --config vite.shell.config.mjs",
+    "play": "vite build --config vite.shell.config.mjs && vite preview --config vite.shell.config.mjs --host 0.0.0.0 --port 4180"
   },
   "dependencies": {
     "phaser": "3.90.0"
