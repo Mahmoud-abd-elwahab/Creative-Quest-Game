@@ -42,6 +42,8 @@ Levels unlock in order (w01 to w10); bosses unlock after their realm levels. Los
 - Mistake journal (side menu): wrong or rejected attempts and criteria you rated low in self-review, with a retry link.
 - Evidence tray (w01/w02 open levels): classify each scenario sentence as evidence or assumption; at least one evidence tag is required to submit. Not auto-graded.
 
+- Zone steps (open levels only, saved with the answer, NOT graded): w03 pick the role the message is for; w04 write the two sides of the tension; w05 write a hypothesis plus evidence that would change it; w06 classify sentences as proven product facts vs claims needing proof; w07 write two different routes and pick one to defend; w08 assemble fact + promise + mechanism; w09 order message/product/proof (distinct ranks); w10 pick the client objection and propose a fix. w01/w02 use the evidence tray. Bosses and choice levels have none of these steps.
+
 ## Status
 Content: 42 original items (unchanged) + 58 candidate items placed exactly by the supplied slot map (03-level-slot-map-100.json). All are unreviewed candidates, not approved and not playtested by learners. Four of the 11 bosses reuse existing boss art (named in the UI).
 Tests: see tests/ (Playwright scripts) and TEST-RESULTS.md.

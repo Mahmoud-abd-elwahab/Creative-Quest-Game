@@ -287,7 +287,9 @@ function challengeView(): string {
     : c.multi ? `<div class="sx multi"><p class="note">اختار ${c.multi.count} بالظبط.</p>${c.multi.options.map(o => `<label class="mo"><input type="checkbox" data-multi="${esc(o)}" ${picks.includes(o) ? 'checked' : ''} ${submitted ? 'disabled' : ''}> ${esc(o)}</label>`).join('')}${show ? `<small class="shw">الصح: ${c.multi.key.map(esc).join(' | ')}</small>` : ''}</div>`
     : `<textarea id="ans" ${reviewing || submitted ? 'readonly' : ''} placeholder="اكتب إجابتك هنا…">${esc((sv.answers[c.id] ?? [])[0] ?? picks[0] ?? '')}</textarea>`;
   const det = !!(st || c.multi);
-  const tray = hasTray(c) && !submitted && !reviewing ? `<div class="tray"><h4>صنّف الجمل (ملاحظة الأدلة): دوس على الجملة عشان تغيّر تصنيفها</h4>${sentences(c.scenario).map((x, i) => { const t = (tags[c.id] ?? [])[i] ?? 0; return `<button class="tg t${t}" data-tag="${i}"><i>${['؟', 'دليل', 'افتراض / رأي'][t]}</i> ${esc(x)}</button>`; }).join('')}<p class="note">لازم تعلّم جملة واحدة على الأقل كدليل قبل التسليم. التصنيف بيتحفظ مع إجابتك، ومفيش تصحيح آلي له.</p></div>` : '';
+  const mc = mechOf(c); const mv = mech[c.id] ?? [];
+  const mbox = mc && !submitted && !reviewing ? `<div class="tray"><h4>${mc.title}</h4>${mc.fields.map((f, i) => `<label class="mf"><span>${f.label}</span>${f.kind === 'select' ? `<select data-mf="${i}"><option value="">اختار…</option>${f.opts!.map(o => `<option ${mv[i] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : `<input data-mf="${i}" value="${esc(mv[i] ?? '')}" placeholder="كلمتين على الأقل">`}</label>`).join('')}<p class="note">خطوة مطلوبة قبل التسليم. بتتحفظ مع إجابتك ومفيش تصحيح آلي ليها.${mc.rank ? ' لازم الترتيب يكون مختلف في كل خانة.' : ''}</p></div>` : '';
+  const tray = hasTray(c) && !submitted && !reviewing ? `<div class="tray"><h4>صنّف الجمل: دوس على الجملة عشان تغيّر تصنيفها</h4>${sentences(c.scenario).map((x, i) => { const t = (tags[c.id] ?? [])[i] ?? 0; return `<button class="tg t${t}" data-tag="${i}"><i>${(curLevel()?.world === 'w06' ? ['؟', 'حقيقة منتج مثبتة', 'ادعاء محتاج إثبات'] : ['؟', 'دليل', 'افتراض / رأي'])[t]}</i> ${esc(x)}</button>`; }).join('')}<p class="note">لازم تعلّم جملة واحدة على الأقل بالتصنيف الأول (الأخضر) قبل التسليم. التصنيف بيتحفظ مع إجابتك، ومفيش تصحيح آلي له.</p></div>` : '';
   const fbTxt = (c.feedback && lastFb) ? `<p class="fbk ${lastFb}">${esc(c.feedback[lastFb as 'weak' | 'partial' | 'strong'])}</p>` : '';
   const hl = hintLv[c.id] ?? 0; const hintTxt = !submitted && (att >= 1 || hl >= 1) && c.hint ? `<p class="hnt">تلميح: ${esc(c.hint)}</p>` : '';
   const review = (!det && reviewing && !submitted) ? `<div class="fb rv"><h4>مراجعة ذاتية: قيّم إجابتك على كل معيار (ده تقييمك إنت، مش تصحيح آلي)</h4>${c.criteria.map((x, i) => `<div class="rrow"><span>${esc(x)}</span><select data-rate="${i}"><option value="">قيّم…</option><option value="0" ${ratings[i] === 0 ? 'selected' : ''}>مش متحقق</option><option value="1" ${ratings[i] === 1 ? 'selected' : ''}>جزئي</option><option value="2" ${ratings[i] === 2 ? 'selected' : ''}>متحقق</option></select></div>`).join('')}
@@ -296,7 +298,7 @@ function challengeView(): string {
     <p class="note">${det ? 'الإجابة اتصححت تلقائيًا لأن ليها مفتاح واحد.' : 'تقييم ذاتي فقط. مفيش تصحيح آلي للكتابة الحرة، والـXP مشاركة مش دليل إتقان.'}</p></div>` : '';
   return `<div class="view panelbg chal">${bg}<button class="back" data-go="wback">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.author === 'assistant' ? 'مسودة المساعد (مش من الحزمة)' : c.status === 'draft' ? 'مسودة' : 'مرشح'}${done ? ' · خلصته ✓' : ''}</small></h2>
     ${mentor(L.n, submitted ? 'كويس. راجع نفسك على المعايير تحت.' : 'اقرا السيناريو كويس وبعدين رد.')}
-    <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${tray}${body}
+    <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${tray}${mbox}${body}
     ${subMsg && !submitted ? `<p class="submsg" role="alert">${subMsg}</p>` : ''}${hintTxt}${hl >= 2 && !submitted && c.criteria.length ? `<p class="hnt">ركّز على المعايير دي: ${c.criteria.map(esc).join(' · ')}</p>` : ''}${submitted || reviewing ? '' : `<div class="brow"><button class="exec2" data-submit="1">تسليم</button>${c.hint && hl < 2 ? `<button class="back" data-hint="1">تلميح ${hl + 1}/2</button>` : ''}</div>`}${review}${after}</div>${rewardHtml()}</div>`;
 }
 // ---------- gallery ----------
@@ -307,7 +309,21 @@ let subMsg = ''; const sv0 = () => getSave();
 const esc = (t: string): string => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const sentences = (t: string): string[] => t.split(/(?<=[.؟?!])\s+/).map(x => x.trim()).filter(x => x.length > 6);
 let tags: Record<string, number[]> = {};
-const hasTray = (c: { id: string; world: string; struct?: unknown; multi?: unknown; scenario: string }): boolean => /^w0[12]/.test(curLevel()?.world ?? '') && !c.struct && !c.multi && sentences(c.scenario).length >= 2;
+// Zone mechanics: small required steps before an open answer. Saved with the answer. NOT graded.
+type MF = { label: string; kind: 'text' | 'select'; opts?: string[] };
+const MECH: Record<string, { title: string; fields: MF[]; rank?: boolean }> = {
+  w03: { title: 'محطة القرار: الرسالة دي مكتوبة لمين؟', fields: [{ label: 'الدور المقصود', kind: 'select', opts: ['المستخدم', 'المشتري', 'صاحب القرار النهائي', 'المعطّل / المعترض'] }, { label: 'سبب اختيارك (جملة)', kind: 'text' }] },
+  w04: { title: 'ميزان التوتر: اكتب طرفي التوتر', fields: [{ label: 'الرغبة', kind: 'text' }, { label: 'العائق أو الرغبة المضادة', kind: 'text' }] },
+  w05: { title: 'مرآة الفرضيات: فرضيتك قبل ما تكتب', fields: [{ label: 'فرضيتي', kind: 'text' }, { label: 'دليل جديد يغيّر رأيي', kind: 'text' }] },
+  w07: { title: 'مفترق الطرق: مسارين مختلفين', fields: [{ label: 'المسار الأول', kind: 'text' }, { label: 'المسار التاني', kind: 'text' }, { label: 'هدافع عن', kind: 'select', opts: ['المسار الأول', 'المسار التاني'] }] },
+  w08: { title: 'مصهر الفكرة: ركّب الفكرة', fields: [{ label: 'حقيقة من المنتج', kind: 'text' }, { label: 'الوعد', kind: 'text' }, { label: 'آلية إبداعية', kind: 'text' }] },
+  w09: { title: 'ترتيب التسلسل البصري: إيه اللي العين تشوفه الأول؟', fields: [{ label: 'الأول', kind: 'select', opts: ['الرسالة', 'المنتج', 'الدليل / الإثبات'] }, { label: 'التاني', kind: 'select', opts: ['الرسالة', 'المنتج', 'الدليل / الإثبات'] }, { label: 'التالت', kind: 'select', opts: ['الرسالة', 'المنتج', 'الدليل / الإثبات'] }], rank: true },
+  w10: { title: 'غرفة المراجعة: أي اعتراض هتعالجه؟', fields: [{ label: 'اعتراض العميل', kind: 'select', opts: ['الميزانية', 'الوضوح', 'التناسق بين القطع', 'قياس النتيجة'] }, { label: 'تعديلك المقترح (جملة)', kind: 'text' }] },
+};
+let mech: Record<string, string[]> = {};
+const mechOf = (c: { struct?: unknown; multi?: unknown }): (typeof MECH)[string] | undefined => (c.struct || c.multi || curLevel()?.boss) ? undefined : MECH[curLevel()?.world ?? ''];
+const mechOk = (m: (typeof MECH)[string], v: string[]): boolean => m.fields.every((f, i) => f.kind === 'select' ? !!v[i] : (v[i] ?? '').trim().split(/\s+/).filter(w => w.length > 1).length >= 2) && (!m.rank || new Set(v).size === m.fields.length);
+const hasTray = (c: { id: string; world: string; struct?: unknown; multi?: unknown; scenario: string }): boolean => /^w0[126]$/.test(curLevel()?.world ?? '') && !c.struct && !c.multi && sentences(c.scenario).length >= 2;
 let attempts: Record<string, number> = {}; let hintLv: Record<string, number> = {}; let wrong: boolean[] = []; let reviewing = false; let ratings: number[] = []; let lastFb = '';
 const okText = (t: string): boolean => { const x = t.trim(); return x.length >= 30 && x.split(/\s+/).filter(w => w.length > 1).length >= 5 && new Set(x.replace(/\s/g, '')).size >= 8; };
 const DEV = new URLSearchParams(location.search).get('dev') === '1';
@@ -385,6 +401,7 @@ function render(): void {
   root.querySelectorAll<HTMLSelectElement>('[data-rate]').forEach(b => b.addEventListener('change', () => { ratings[Number(b.dataset.rate)] = b.value === '' ? NaN : Number(b.value); }));
   on('[data-hint]', () => { const ta = document.getElementById('ans') as HTMLTextAreaElement | null; if (ta) picks[0] = ta.value; hintLv[curId] = (hintLv[curId] ?? 0) + 1; render(); });
   on('[data-tag]', b => { const ta = document.getElementById('ans') as HTMLTextAreaElement | null; if (ta) picks[0] = ta.value; const i = Number(b.dataset.tag); const a = (tags[curId] ??= []); a[i] = ((a[i] ?? 0) + 1) % 3; render(); });
+  root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-mf]').forEach(e => e.addEventListener('input', () => { (mech[curId] ??= [])[Number(e.dataset.mf)] = e.value; }));
   on('[data-revise]', () => { reviewing = false; render(); });
   const finish = (c0: NonNullable<ReturnType<typeof curLevel>>['ch'] & object, fb: string) => { lastFb = fb; submitted = true; reviewing = false; const sv = getSave(); sv.answers[curId] = [...picks]; const first = award(curId, 20, 5); persist(); if (first) reward = { title: 'خلصت التحدي', xp: 20, coins: 5, chest: 'chest_wood' }; void c0; render(); };
   on('[data-confirm]', () => { const c0 = curLevel()?.ch; if (!c0) return; if (c0.criteria.some((_, i) => !(ratings[i] >= 0))) { subMsg = 'قيّم كل المعايير الأول.'; render(); return; }
@@ -400,8 +417,9 @@ function render(): void {
       if (picks.some(p => !c0.multi!.key.includes(p))) { attempts[curId] = (attempts[curId] ?? 0) + 1; logMistake(c0.id, 'wrong', 'اختيار غلط في الاختيار المتعدد'); persist(); subMsg = (c0.feedback?.weak ?? 'اختيارك فيه غلط.') + ' (مفيش XP لحد ما تصح.)'; render(); return; }
       subMsg = ''; finish(c0, 'strong'); return; }
     if (hasTray(c0) && !(tags[curId] ?? []).some(t => t === 1)) { subMsg = 'علّم جملة واحدة على الأقل كدليل من السيناريو الأول.'; render(); return; }
+    { const mc0 = mechOf(c0); if (mc0 && !mechOk(mc0, mech[curId] ?? [])) { subMsg = 'كمّل الخطوة اللي فوق الإجابة الأول (كل الخانات، وكلمتين على الأقل في النصوص' + (mc0.rank ? '، وترتيب مختلف في كل خانة' : '') + ').'; render(); return; } }
     if (!okText(picks[0] ?? '')) { logMistake(c0.id, 'short', 'تسليم قصير أو فاضي اترفض'); persist(); subMsg = 'اكتب إجابتك الأول: على الأقل جملتين قصيرتين (حوالي 30 حرف و5 كلمات). التسليم الفاضي أو الكلام العشوائي مش بيخلّص المستوى ومفيش XP.'; render(); return; }
-    sv0().answers[curId] = [picks[0]]; if (hasTray(c0)) sv0().answers[curId + '#tags'] = (tags[curId] ?? []).map(String); persist(); subMsg = ''; reviewing = true; ratings = []; render(); });
+    sv0().answers[curId] = [picks[0]]; if (mechOf(c0)) sv0().answers[curId + '#mech'] = [...(mech[curId] ?? [])]; if (hasTray(c0)) sv0().answers[curId + '#tags'] = (tags[curId] ?? []).map(String); persist(); subMsg = ''; reviewing = true; ratings = []; render(); });
   // idea
   on('[data-ielt]', b => { const id = b.dataset.ielt!; ideaEls = ideaEls.includes(id) ? ideaEls.filter(x => x !== id) : [...ideaEls, id]; ideaDone = false; render(); });
   root.querySelectorAll<HTMLInputElement>('[data-iline]').forEach(i => i.addEventListener('input', () => { ideaLines[i.dataset.iline!] = i.value; ideaDone = false; }));

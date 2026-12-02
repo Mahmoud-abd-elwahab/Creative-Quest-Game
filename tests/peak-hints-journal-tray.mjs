@@ -24,4 +24,10 @@ await p.goto(U+'?dev=1&ch=OBS-01'); await p.evaluate(()=>localStorage.clear()); 
 await p.fill('#ans','ده رد حقيقي فيه كلام كفاية عن الموقف ده'); await p.click('[data-submit]'); ok(await p.locator('.submsg').count()===1&&await p.locator('[data-confirm]').count()===0,'no evidence tag -> blocked');
 await p.locator('.tg').first().click(); await p.click('[data-submit]'); ok(await p.locator('[data-confirm]').count()===1,'with evidence tag -> goes to self-review');
 await p.screenshot({path:'/downloads/shots/j_tray.png'});
+for (const [w,ch] of [['w03','CQ-NEW-W03-05'],['w04','CQ-NEW-W04-04'],['w05','CQ-NEW-W05-05'],['w07','CQ-NEW-W07-04'],['w08','CQ-NEW-W08-04'],['w09','CQ-NEW-W09-04'],['w10','CQ-NEW-W10-06']]) {
+  await p.goto(U+'?dev=1&ch='+ch); const has=await p.locator('[data-mf]').count(); if(!has){ console.log('skip',w,ch,'no mech (struct/missing)'); continue; }
+  await p.fill('#ans','ده رد حقيقي فيه كلام كفاية عن الموقف ده'); await p.click('[data-submit]'); ok(await p.locator('.submsg').count()===1&&await p.locator('[data-confirm]').count()===0,w+' mechanic required before submit');
+  const mf=await p.locator('[data-mf]').all(); for (let i=0;i<mf.length;i++){ if((await mf[i].evaluate(e=>e.tagName))==='SELECT') await mf[i].selectOption({index:Math.min(i+1,(await mf[i].evaluate(e=>e.options.length))-1)}); else await mf[i].fill('كلمتين كفاية'); }
+  await p.click('[data-submit]'); ok(await p.locator('[data-confirm]').count()===1,w+' mechanic filled -> self-review');
+}
 console.log('fails',n,errs); await b.close();

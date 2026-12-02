@@ -12,3 +12,7 @@ Not tested: real phones, touch on a physical device, screen readers, learner pla
 - portrait-shots: screenshots only (390x844 viewport), no assertions. Checked by eye.
 - duplicate-review.txt: lexical overlap across all 100 items is low (max Jaccard 0.11), no repeated titles or semantic signatures. Thematic neighbours to review by hand: IDE-04/CMP-02, STR-03/CQ-N36, AUD-04/CQ-N34, CMP-05/CQ-N42.
 - Not done: platformer has no learning link; only the w01/w02 zone mechanic (evidence tray) exists; no hands-on phone test.
+
+## Pass 3
+- Zone steps for w03-w10 (see PLAY.md): submit is blocked until the step is filled; verified in peak-hints-journal-tray (w03, w05, w07, w08, w10) and in the full 100-level UI playthrough (covers w04, w06, w09 too). 0 FAIL, 0 console errors.
+- These steps are structure and reflection prompts, not grading.
