@@ -90,7 +90,7 @@ function realmsView(): string {
 function realmPct(id: RealmId): number { const sv = getSave(); const L = REALMS.find(r => r.id === id)!.worlds.flatMap(w => levelsOf(w)); return Math.round(L.filter(l => sv.done[l.key]).length / L.length * 100); }
 function profileView(): string {
   const sv = getSave(); const lv = levelOf(sv.xp); const map: Record<string, RealmId> = { Observation: 'observation', Ideation: 'ideation', Concepting: 'insight', Strategy: 'strategy', Execution: 'execution' };
-  return `<div class="view panelbg profile"><div class="ph">${hero(2.1)}</div><div class="pi"><h2>الشخصية</h2><h3>Mahmoud <em>Lv. ${lv}</em></h3>
+  return `<div class="view panelbg profile"><div class="ph"><img class="hero" style="image-rendering:auto;height:380px;width:auto" src="${asset('hero/caricature.webp') ?? ''}" alt=""></div><div class="pi"><h2>الشخصية</h2><h3>Mahmoud <em>Lv. ${lv}</em></h3>
     <div class="xpbar big"><i style="width:${(sv.xp % XP_PER_LEVEL) / XP_PER_LEVEL * 100}%"></i></div>
     ${STATS.map(st => { const v = realmPct(map[st.en]); return `<div class="stat">${icon(st.icon, st.color, 26)}<span>${st.ar}</span><div class="bar"><i style="width:${v}%;background:${st.color}"></i></div><b>${v}%</b></div>`; }).join('')}
     <p class="note2">النسبة = تحديات خلصتها في العالم ده من 20. الـXP مشاركة مش إتقان.</p><button class="exec2" data-reset="1">مسح التقدم</button></div></div>`;
