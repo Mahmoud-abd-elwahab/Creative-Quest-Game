@@ -23,6 +23,9 @@ XP and coins are participation points only. They are not proof of skill.
 ## Controls (platformer)
 Arrow keys or A/D = move. Space, Up or W = jump. X or K = attack. On touch screens use the on-screen buttons.
 
+## Progression
+Levels unlock in order (w01 to w10); bosses unlock after their realm levels. Losing all hearts in a boss restarts that boss from stage 1 (answers kept). `?dev=1` in the URL bypasses locks for testing.
+
 ## Status
 All challenge texts are DRAFTS, not approved and not playtested. Levels marked "مسودة المساعد" were written by the
 assistant in the pack's style and need the owner's review. Placeholders are marked "مكان محجوز".

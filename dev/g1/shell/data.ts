@@ -21,12 +21,12 @@ export const STATS = [
   { ar: 'التنفيذ البصري', en: 'Execution', v: 70, color: '#38bdf8', icon: 'image' },
 ];
 export const ELEMENTS = [
-  { ar: 'الملاحظة', en: 'Observation', lv: 5, color: '#38bdf8', icon: 'eye' },
-  { ar: 'الإنسايت', en: 'Insight', lv: 4, color: '#c084fc', icon: 'brain' },
-  { ar: 'الفكرة', en: 'Ideation', lv: 4, color: '#fbbf24', icon: 'bulb' },
-  { ar: 'الاستراتيجية', en: 'Strategy', lv: 3, color: '#f87171', icon: 'target' },
-  { ar: 'التنفيذ', en: 'Execution', lv: 4, color: '#38bdf8', icon: 'image' },
-  { ar: 'القياس', en: 'Measurement', lv: 2, color: '#4ade80', icon: 'bars' },
+  { ar: 'الملاحظة', en: 'Observation', lv: 1, color: '#4ade80', icon: 'eye' },
+  { ar: 'الجمهور والتوتر', en: 'Audience & Tension', lv: 1, color: '#c084fc', icon: 'brain' },
+  { ar: 'الإنسايت والاستراتيجية', en: 'Insight & Strategy', lv: 1, color: '#f87171', icon: 'target' },
+  { ar: 'الفكرة', en: 'Ideation', lv: 1, color: '#fbbf24', icon: 'bulb' },
+  { ar: 'التنفيذ', en: 'Execution', lv: 1, color: '#38bdf8', icon: 'image' },
+  { ar: 'بطاقات الأفكار', en: 'Idea Cards', lv: 1, color: '#a78bfa', icon: 'cube' },
 ];
 // Skill tree nodes in a 0..100 grid. unlocked flag only for UI; real unlocks come from the save adapter later.
 export const SKILLS = [

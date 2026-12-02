@@ -8,7 +8,7 @@ export interface Challenge {
   id: string; world: string; realm: RealmId; title: string; sector: string; difficulty: number;
   scenario: string; task: string; criteria: string[]; boss: boolean; schema: 'A' | 'B';
   reference?: string; traps: string[]; struct?: { items: { label: string }[]; options: string[]; key: string[] };
-  status: 'draft' | 'candidate';
+  status: 'draft' | 'candidate'; author?: 'assistant';
 }
 const WORLD_TO_REALM: Record<string, RealmId> = { observe: 'observation', people: 'insight', strategy: 'strategy', ideas: 'ideation', visual: 'execution', campaign: 'execution' };
 // Hand-authored option data for the only two items whose keys are clean (answer_shape in the pack).

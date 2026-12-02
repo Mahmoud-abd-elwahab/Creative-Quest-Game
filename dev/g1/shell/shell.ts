@@ -2,7 +2,7 @@ import type { RealmId } from './data';
 import { REALMS, STATS, ELEMENTS, SKILLS, EDGES, type Realm } from './data';
 import { CHALLENGES, byRealm } from './content';
 import { getSave, persist, award, levelOf, XP_PER_LEVEL, MAX_HEARTS, resetAll } from './save';
-import { levelsOf, stats as lvStats, type Level } from './levels';
+import { lockInfo, nextOpen, levelsOf, stats as lvStats, type Level } from './levels';
 import { splitStages, BOSS_ART } from './boss';
 import { GALLERY } from './gallery';
 import { asset, WORLD_NAMES, WORLD_AR } from './assets';
@@ -95,15 +95,41 @@ function profileView(): string {
     ${STATS.map(st => { const v = realmPct(map[st.en]); return `<div class="stat">${icon(st.icon, st.color, 26)}<span>${st.ar}</span><div class="bar"><i style="width:${v}%;background:${st.color}"></i></div><b>${v}%</b></div>`; }).join('')}
     <p class="note2">النسبة = تحديات خلصتها في العالم ده من 20. الـXP مشاركة مش إتقان.</p><button class="exec2" data-reset="1">مسح التقدم</button></div></div>`;
 }
+const realmDone = (id: RealmId): number => { const sv = getSave(); return REALMS.find(r => r.id === id)!.worlds.flatMap(w => levelsOf(w)).filter(l => sv.done[l.key]).length; };
+const bossesWon = () => Object.values(getSave().bosses).filter(b => b.won).length;
+// Skill unlocks = participation thresholds (levels finished in a realm). They show practice, not mastery.
+interface SkillRule { id: string; need: string; have: () => number; goal: number }
+const RULES: Record<string, SkillRule> = {
+  core: { id: 'core', need: 'متاح من البداية', have: () => 1, goal: 1 },
+  n1: { id: 'n1', need: 'خلّص 3 مستويات في عالم الملاحظة', have: () => realmDone('observation'), goal: 3 },
+  n2: { id: 'n2', need: 'خلّص 3 مستويات في عالم الإنسايت والاستراتيجية', have: () => realmDone('strategy'), goal: 3 },
+  n3: { id: 'n3', need: 'خلّص 3 مستويات في عالم الجمهور والتوتر', have: () => realmDone('insight'), goal: 3 },
+  n4: { id: 'n4', need: 'خلّص 3 مستويات في عالم الفكرة', have: () => realmDone('ideation'), goal: 3 },
+  n5: { id: 'n5', need: 'احفظ بطاقة فكرة واحدة في صناعة الفكرة', have: () => getSave().ideas.length, goal: 1 },
+  n6: { id: 'n6', need: 'خلّص 6 مستويات في عالم الإنسايت والاستراتيجية', have: () => realmDone('strategy'), goal: 6 },
+  n7: { id: 'n7', need: 'خلّص 3 مستويات في عالم التنفيذ', have: () => realmDone('execution'), goal: 3 },
+  n8: { id: 'n8', need: 'اهزم 3 حراس (بوسات)', have: bossesWon, goal: 3 },
+};
+const skillOn = (id: string) => { const r = RULES[id]; return !!r && r.have() >= r.goal; };
 function skillsView(): string {
-  const byId = Object.fromEntries(SKILLS.map(s => [s.id, s]));
+  const byId = Object.fromEntries(SKILLS.map(s => [s.id, { ...s, on: skillOn(s.id) }]));
   const lines = EDGES.map(([a, b]) => { const A = byId[a], B = byId[b]; const on = A.on && B.on; return `<line x1="${A.x}%" y1="${A.y}%" x2="${B.x}%" y2="${B.y}%" stroke="${on ? '#fbbf24' : '#475569'}" stroke-width="4" ${on ? 'filter="url(#gl)"' : ''}/>`; }).join('');
-  return `<div class="view panelbg"><h2>شجرة المهارات</h2><div class="tree"><svg class="lines"><defs><filter id="gl"><feGaussianBlur stdDeviation="2"/></filter></defs>${lines}</svg>
-    ${SKILLS.map(s => `<div class="node ${s.on ? 'on' : 'off'}" style="left:${s.x}%;top:${s.y}%">${icon(s.icon, s.on ? '#fde68a' : '#94a3b8', 34)}<small>${s.ar}</small></div>`).join('')}</div></div>`;
+  const nodes = Object.values(byId).map(s => { const r = RULES[s.id]; const h = Math.min(r.have(), r.goal); return `<div class="node ${s.on ? 'on' : 'off'}" style="left:${s.x}%;top:${s.y}%" title="${r.need}">${icon(s.on ? s.icon : 'lock', s.on ? '#fde68a' : '#94a3b8', 30)}<small>${s.ar}</small><em>${h}/${r.goal}</em></div>`; }).join('');
+  const open = Object.values(byId).filter(s => s.on).length;
+  return `<div class="view panelbg"><h2>شجرة المهارات <small>${open}/${SKILLS.length} مفتوحة · بتتفتح بالتمرين (عدد المستويات اللي خلصتها)، مش دليل إتقان</small></h2><div class="tree"><svg class="lines"><defs><filter id="gl"><feGaussianBlur stdDeviation="2"/></filter></defs>${lines}</svg>${nodes}</div>
+    <ul class="needs">${Object.values(byId).filter(s => !s.on).map(s => `<li><b>${s.ar}:</b> ${RULES[s.id].need}</li>`).join('') || '<li>كل المهارات مفتوحة.</li>'}</ul></div>`;
 }
+const ELEMENT_SRC: Record<string, { realm?: RealmId; n: () => number; of: number; unit: string }> = {
+  Observation: { realm: 'observation', n: () => realmDone('observation'), of: 20, unit: 'مستوى' },
+  'Audience & Tension': { realm: 'insight', n: () => realmDone('insight'), of: 20, unit: 'مستوى' },
+  'Insight & Strategy': { realm: 'strategy', n: () => realmDone('strategy'), of: 20, unit: 'مستوى' },
+  Ideation: { realm: 'ideation', n: () => realmDone('ideation'), of: 20, unit: 'مستوى' },
+  Execution: { realm: 'execution', n: () => realmDone('execution'), of: 20, unit: 'مستوى' },
+  'Idea Cards': { n: () => getSave().ideas.length, of: 10, unit: 'بطاقة' },
+};
 function elementsView(): string {
-  return `<div class="view panelbg"><h2>عناصر الإبداع <small>(Creative Elements)</small></h2><div class="grid">${ELEMENTS.map(e => `
-    <article class="el" style="--c:${e.color}">${icon(e.icon, e.color, 52)}<h3>${e.ar}</h3><small>${e.en}</small><span>Lv. ${e.lv}</span></article>`).join('')}</div></div>`;
+  return `<div class="view panelbg"><h2>عناصر الإبداع <small>(Creative Elements) · المستوى = كل 3 تحديات خلصتهم في العالم</small></h2><div class="grid">${ELEMENTS.map(e => { const src = ELEMENT_SRC[e.en]; const n = src.n(); const lv = 1 + Math.floor(n / 3); return `
+    <article class="el" style="--c:${e.color}">${icon(e.icon, e.color, 52)}<h3>${e.ar}</h3><small>${e.en}</small><span>Lv. ${lv}</span><div class="bar"><i style="width:${Math.min(100, Math.round(n / src.of * 100))}%;background:${e.color}"></i></div><small>${n}/${src.of} ${src.unit}</small></article>`; }).join('')}</div></div>`;
 }
 
 // ---------- idea crafting (fed by pack briefs) ----------
@@ -155,6 +181,7 @@ function rewardHtml(): string {
 let curBoss = 'OBS-05'; let bossMsg = ''; let showBrief = false; let bossReview = false;
 function bossSave(id: string) { const sv = getSave(); return (sv.bosses[id] ??= { stage: 0, answers: [], hearts: MAX_HEARTS }); }
 function bossView(): string {
+  if (isLocked(curBoss)) { view = 'levels'; return levelsView(); }
   const c = CHALLENGES.find(x => x.id === curBoss)!; const art = BOSS_ART[c.id]; const { stages, split } = splitStages(c.task); const bs = bossSave(c.id); const sv = getSave();
   const n = stages.length; const hp = bs.won ? 0 : Math.round((n - bs.stage) / n * 100);
   const bg = art.bg ? asset(art.bg) : asset(`worlds/${WORLD_OF[c.realm] ?? 'w01'}.webp`);
@@ -229,20 +256,22 @@ function startRun(): void {
 
 // ---------- levels (10 worlds x 10 levels) ----------
 function levelTile(l: Level): string {
-  const sv = getSave(); const dn = !!sv.done[l.key];
+  const sv = getSave(); const dn = !!sv.done[l.key]; const li = lockInfo(l.key, sv.done); const lk = !DEV && li.locked;
   const title = l.ch ? l.ch.title : l.boss ? 'بوس: مكان محجوز' : 'مكان محجوز';
-  const sub = l.ch ? `${l.ch.sector} · صعوبة ${l.ch.difficulty}` : 'محتوى لسه هيتضاف';
+  const sub = lk ? `مقفول · خلّص مستوى ${li.need!.n} في ${WORLD_AR[li.need!.world]} الأول` : l.ch ? `${l.ch.author === 'assistant' ? 'مسودة المساعد · ' : ''}${l.ch.sector} · صعوبة ${l.ch.difficulty}` : 'محتوى لسه هيتضاف';
   const kind = l.ch ? (l.boss ? 'boss' : '') : 'ph';
-  return `<button class="lvb ${kind} ${dn ? 'dn' : ''}" data-lv="${l.key}"><b>${l.boss ? 'Boss' : l.n}</b><span>${title}</span><small>${sub}</small>${dn ? icon('check', '#4ade80', 20) : l.ch ? '' : img('rewards/scroll.webp', 24)}</button>`;
+  return `<button class="lvb ${kind} ${dn ? 'dn' : ''} ${lk ? 'lk' : ''}" data-lv="${l.key}" ${lk ? 'aria-disabled="true"' : ''}><b>${l.boss ? 'Boss' : l.n}</b><span>${title}</span><small>${sub}</small>${dn ? icon('check', '#4ade80', 20) : lk ? icon('lock', '#94a3b8', 20) : l.ch ? '' : img('rewards/scroll.webp', 24)}</button>`;
 }
 function levelsView(): string {
   const r = REALMS.find(x => x.id === curRealm)!; const sv = getSave();
   const worldBlock = (w: string) => { const L = levelsOf(w); const real = L.filter(l => !l.placeholder).length; const dn = L.filter(l => sv.done[l.key]).length;
     return `<section class="wsec"><div class="wstrip big"><img src="${asset(`worlds/${w}.webp`) ?? ''}" alt=""><span>${WORLD_AR[w]} · ${WORLD_NAMES[w]} <em>${dn}/${L.length} · ${real} جاهز، ${L.length - real} محجوز</em></span></div><div class="lvl">${L.map(levelTile).join('')}</div></section>`; };
-  return `<div class="view panelbg lvls"><button class="back" data-go="realms">◂ العوالم</button><h2 style="color:${r.color}">${r.ar} <small>10 مستويات × عالمين. التحديات من مسودات حزمة المحتوى، لسه مش معتمدة ولا متجربة.</small></h2>${r.worlds.map(worldBlock).join('')}</div>`;
+  const nx = nextOpen(sv.done); const hint = notice || (nx ? `الخطوة الجاية: مستوى ${nx.n} في ${WORLD_AR[nx.world]}` : 'خلصت كل المستويات!'); notice = '';
+  return `<div class="view panelbg lvls"><button class="back" data-go="realms">◂ العوالم</button><div class="lkn">${hint}</div><h2 style="color:${r.color}">${r.ar} <small>10 مستويات × عالمين. التحديات من مسودات حزمة المحتوى، لسه مش معتمدة ولا متجربة.</small></h2>${r.worlds.map(worldBlock).join('')}</div>`;
 }
 function curLevel(): Level | undefined { return [...REALMS.flatMap(r => r.worlds)].flatMap(w => levelsOf(w)).find(l => l.key === curId); }
 function challengeView(): string {
+  if (isLocked(curId)) { view = 'levels'; return levelsView(); }
   const L = curLevel(); if (!L) { view = 'levels'; return levelsView(); } const c = L.ch; const sv = getSave();
   const bg = `<div class="chbg" style="background-image:linear-gradient(#0a0f2ab8,#0a0f2af0),url(${bgFor(L.world, L.n)})"></div>`;
   if (!c) return `<div class="view panelbg chal">${bg}<button class="back" data-go="levels">◂ رجوع</button><h2>مستوى ${L.n} · ${WORLD_AR[L.world]} <small>${L.key}</small></h2><div class="cardx">${img('rewards/scroll.webp', 56)}<p class="scn"><b>مكان محجوز (Placeholder).</b> المستوى ده لسه مفيهوش محتوى. هيتملى من دفعات محتوى جاية. مفيش XP عليه.</p></div></div>`;
@@ -252,13 +281,16 @@ function challengeView(): string {
   const after = submitted ? `<div class="fb"><h4>راجع نفسك على المعايير</h4>${c.criteria.map(x => `<label><input type="checkbox"> ${x}</label>`).join('')}
     ${c.reference ? `<h4>إجابة مرجعية</h4><p>${c.reference}</p>` : ''}${c.traps.length ? `<h4>فخاخ شائعة</h4>${c.traps.map(t => `<p>• ${t}</p>`).join('')}` : ''}
     <p class="note">تقييم ذاتي فقط. مفيش تصحيح تلقائي للكتابة الحرة، والـXP مشاركة مش دليل إتقان.</p></div>` : '';
-  return `<div class="view panelbg chal">${bg}<button class="back" data-go="levels">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.status === 'draft' ? 'مسودة' : 'مرشح'}${done ? ' · خلصته ✓' : ''}</small></h2>
+  return `<div class="view panelbg chal">${bg}<button class="back" data-go="levels">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.author === 'assistant' ? 'مسودة المساعد (مش من الحزمة)' : c.status === 'draft' ? 'مسودة' : 'مرشح'}${done ? ' · خلصته ✓' : ''}</small></h2>
     ${lyt(L.world, L.n)}${mentor(L.n, submitted ? 'كويس. راجع نفسك على المعايير تحت.' : 'اقرا السيناريو كويس وبعدين رد.')}
     <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${body}
     ${submitted ? '' : '<button class="exec2" data-submit="1">تسليم</button>'}${after}</div>${rewardHtml()}</div>`;
 }
 // ---------- gallery ----------
 let gTab = 'bosses';
+let notice = '';
+const DEV = new URLSearchParams(location.search).get('dev') === '1';
+const isLocked = (key: string) => !DEV && lockInfo(key, getSave().done).locked;
 function galleryView(): string {
   const sec = GALLERY.find(g => g.id === gTab)!;
   const flag = (f?: string) => f === 'low' ? '<i class="fl lo">دقة واطية</i>' : f === 'ref' ? '<i class="fl rf">مرجع</i>' : f === 'notapproved' ? '<i class="fl na">مش معتمد</i>' : '';
@@ -273,8 +305,8 @@ function render(): void {
   const on = (sel: string, f: (el: HTMLElement) => void) => root.querySelectorAll<HTMLElement>(sel).forEach(b => b.addEventListener('click', () => f(b)));
   on('[data-go]', b => { view = b.dataset.go as View; if (view === 'boss') view = 'bossfight'; render(); });
   on('[data-realmgo]', b => { curRealm = b.dataset.realmgo as RealmId; view = 'levels'; render(); });
-  on('[data-boss]', b => { curBoss = b.dataset.boss!; bossMsg = ''; showBrief = false; view = 'bossfight'; render(); });
-  on('[data-lv]', b => { const L = [...REALMS.flatMap(r => r.worlds)].flatMap(w => levelsOf(w)).find(l => l.key === b.dataset.lv)!; curId = L.key;
+  on('[data-boss]', b => { if (isLocked(b.dataset.boss!)) { const li = lockInfo(b.dataset.boss!, getSave().done); notice = `البوس مقفول. خلّص مستوى ${li.need!.n} في ${WORLD_AR[li.need!.world]} الأول.`; curRealm = 'observation'; view = 'levels'; render(); return; } curBoss = b.dataset.boss!; bossMsg = ''; showBrief = false; view = 'bossfight'; render(); });
+  on('[data-lv]', b => { const L = [...REALMS.flatMap(r => r.worlds)].flatMap(w => levelsOf(w)).find(l => l.key === b.dataset.lv)!; if (isLocked(L.key)) { const li = lockInfo(L.key, getSave().done); notice = `المستوى مقفول. خلّص مستوى ${li.need!.n} في ${WORLD_AR[li.need!.world]} الأول (بالترتيب).`; render(); return; } curId = L.key;
     if (L.ch?.boss && BOSS_ART[L.ch.id]) { curBoss = L.ch.id; bossMsg = ''; showBrief = false; view = 'bossfight'; } else { submitted = false; picks = []; view = 'challenge'; } render(); });
   on('[data-gtab]', b => { gTab = b.dataset.gtab!; render(); });
   on('[data-rclose]', () => { reward = null; render(); });
@@ -295,7 +327,7 @@ function render(): void {
     const t = document.getElementById('bans') as HTMLTextAreaElement; const c = CHALLENGES.find(x => x.id === curBoss)!; const bs = bossSave(curBoss); const sv = getSave(); const n = splitStages(c.task).stages.length;
     bs.answers[bs.stage] = t.value;
     if (t.value.trim().length < 25) { sv.hearts = Math.max(0, sv.hearts - 1); fx = 'dust'; bossMsg = 'إجابة قصيرة. الحارس مش شايف تفكير فيها (محتاج 25 حرف على الأقل). خسرت قلب.';
-      if (sv.hearts === 0) { bs.stage = 0; bs.answers = []; sv.hearts = MAX_HEARTS; bossMsg = 'القلوب خلصت. البوس رجع من أول مرحلة وقلوبك اتجددت.'; } }
+      if (sv.hearts === 0) { bs.stage = 0; sv.hearts = MAX_HEARTS; bossMsg = 'القلوب خلصت. هتعيد نفس المستوى ده (البوس) من أول مرحلة فيه، وقلوبك اتجددت. إجاباتك لسه محفوظة تقدر تعدّلها. تقدمك في المستويات اللي قبله ما اتأثرش.'; } }
     else { bs.stage++; fx = bs.stage >= n ? 'burst' : 'slash'; bossMsg = ''; award(`${curBoss}#s${bs.stage}`, 30, 0); }
     persist(); render(); });
   on('[data-bossfinish]', () => { const bs = bossSave(curBoss); bs.won = true; fx = 'burst'; if (award(curBoss, 100, 25)) reward = { title: 'هزمت البوس', xp: 100, coins: 25, chest: 'chest_gold', gem: true }; persist(); render(); });
@@ -303,7 +335,7 @@ function render(): void {
   if (fx) { const f = fx; fx = ''; setTimeout(() => { root.querySelectorAll('.fx').forEach(e => e.remove()); void f; }, 900); }
   document.documentElement.dataset.view = view;
 }
-{ const q = new URLSearchParams(location.search); if (q.get('realm')) curRealm = q.get('realm') as RealmId; if (q.get('boss')) { curBoss = q.get('boss')!; view = 'bossfight'; } if (q.get('lv')) { curId = q.get('lv')!; view = 'challenge'; }
-  if (q.get('ch')) { curId = q.get('ch')!; view = 'challenge'; if (q.get('done')) { submitted = true; picks = ['B', 'Unverified', 'Z']; } } if (q.get('tab')) gTab = q.get('tab')!; }
+{ const q = new URLSearchParams(location.search); if (q.get('realm')) curRealm = q.get('realm') as RealmId; if (DEV && q.get('boss')) { curBoss = q.get('boss')!; view = 'bossfight'; } if (DEV && q.get('lv')) { curId = q.get('lv')!; view = 'challenge'; }
+  if (DEV && q.get('ch')) { curId = q.get('ch')!; view = 'challenge'; if (q.get('done')) { submitted = true; picks = ['B', 'Unverified', 'Z']; } } if (q.get('tab')) gTab = q.get('tab')!; }
 fit(); render();
 void stage; void lvStats;
