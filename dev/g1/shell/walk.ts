@@ -9,7 +9,7 @@ import { icon, island, peak, scenery } from './art';
 
 type Dir = 'up' | 'down' | 'left' | 'right';
 interface Spot { id: string; x: number; y: number; r: number; label: string; kind: 'realm' | 'peak' | 'npc' | 'exit' | 'door'; key?: string }
-export interface WalkCtx { openLevel(key: string): void; render(): void; dev: boolean }
+export interface WalkCtx { openLevel(key: string): void; render(): void; dev: boolean; openPeak(): void; peakLeft(): number }
 
 const POS: Record<string, [number, number, number]> = {
   observation: [430, 515, .78], insight: [430, 270, .78], ideation: [730, 405, .86], strategy: [1030, 270, .78], execution: [1030, 515, .78], peak: [740, 120, .8],
@@ -51,7 +51,7 @@ export function walkView(ctx: WalkCtx): string {
     bg = `<svg viewBox="0 0 1280 720" class="bg">${scenery()}<polyline points="${pts}" fill="none" stroke="#f5e6b8" stroke-width="9" stroke-dasharray="2 14" stroke-linecap="round" opacity=".9"/>${isl}<g class="isl" transform="translate(${px} ${py}) scale(${ps})" opacity=".92">${peak()}</g></svg>`;
     items = REALMS.map(r => { const [x, y] = POS[r.id]; const rd = r.worlds.flatMap(w => levelsOf(w)); const d = rd.filter(l => getSave().done[l.key]).length;
       return `<div class="wlab" style="left:${x}px;top:${y + 78}px;--c:${r.color}"><b>${r.ar}</b><small dir="ltr">${d} / ${rd.length}</small></div>`; }).join('')
-      + `<div class="wlab lk" style="left:${POS.peak[0]}px;top:${POS.peak[1] + 80}px;--c:#c4b5fd"><b>قمة الإبداع</b><small>مقفولة</small></div>`
+      + `<div class="wlab lk" style="left:${POS.peak[0]}px;top:${POS.peak[1] + 80}px;--c:#c4b5fd"><b>قمة الإبداع</b><small>${ctx.peakLeft() > 0 ? 'مقفولة · فاضل ' + ctx.peakLeft() : 'مفتوحة'}</small></div>`
       + `<img class="wnpc" src="${asset('npcs/npc1.webp') ?? ''}" style="left:300px;top:${620 - 110}px" alt=""><div class="wlab" style="left:300px;top:640px;--c:#fbbf24"><b>المرشد</b></div>`;
     title = 'امشي بالبطل لأي عالم واضغط زر الفعل';
   } else {
@@ -65,8 +65,7 @@ export function walkView(ctx: WalkCtx): string {
     title = `${r.ar}: امشي لباب المستوى واضغط زر الفعل`;
   }
   const dpad = `<div class="dpad" aria-label="تحكم">${(['up', 'left', 'down', 'right'] as Dir[]).map(d => `<button data-wd="${d}" class="d-${d}" aria-label="${d}">${{ up: '▲', down: '▼', left: '◀', right: '▶' }[d]}</button>`).join('')}</div><button class="abtn" data-wact="1" aria-label="فعل">فعل<br><small>E / Space</small></button>`;
-  return `<div class="view walkv">${bg}${items}<div class="wtitle">${title}</div>${walk.zone !== 'world' ? '<button class="wlist" data-go="levels">قائمة المستويات</button>' : ''}
-    <div class="whero" id="whero"></div><div class="wprompt" id="wprompt"></div><div class="wtoast" id="wtoast"></div>${dpad}</div>`;
+  return `<div class="view walkv"><div class="wscene">${bg}${items}<div class="whero" id="whero"></div><div class="wprompt" id="wprompt"></div><div class="wtoast" id="wtoast"></div></div><div class="wtitle">${title}</div>${walk.zone !== 'world' ? '<button class="wlist" data-go="levels">قائمة المستويات</button>' : ''}${dpad}</div>`;
 }
 
 export function startWalk(ctx: WalkCtx): void {
@@ -80,7 +79,7 @@ export function startWalk(ctx: WalkCtx): void {
     const s = near(); if (!s) return;
     if (s.kind === 'realm') { walk.zone = s.id as RealmId; walk.x = 330; walk.y = 420; walk.dir = 'right'; ctx.render(); }
     else if (s.kind === 'exit') { const p = POS[walk.zone]; walk.zone = 'world'; walk.x = p[0]; walk.y = p[1] + 130; walk.dir = 'down'; ctx.render(); }
-    else if (s.kind === 'peak') say('قمة الإبداع لسه مقفولة. كمّل العوالم الخمسة الأول.');
+    else if (s.kind === 'peak') { const left = ctx.peakLeft(); if (left > 0 && !ctx.dev) say(`قمة الإبداع مقفولة. فاضل ${left} مستوى (بما فيهم كل البوسات) عشان تتفتح.`); else ctx.openPeak(); }
     else if (s.kind === 'npc') { const n = nextOpen(getSave().done); say(n ? `الخطوة الجاية: مستوى ${n.n} في ${WORLD_AR[n.world]}. المستويات بتتفتح بالترتيب.` : 'خلصت كل المستويات. مبروك.'); }
     else if (s.key) { const done = getSave().done; if (!ctx.dev && lockInfo(s.key, done).locked) { const li = lockInfo(s.key, done); say(`مقفول. خلّص مستوى ${li.need!.n} في ${WORLD_AR[li.need!.world]} الأول.`); } else ctx.openLevel(s.key); }
   };

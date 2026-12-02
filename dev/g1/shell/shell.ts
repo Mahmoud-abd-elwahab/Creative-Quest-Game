@@ -10,7 +10,7 @@ import { NEW58 } from './newq';
 import { walkView, startWalk, type WalkCtx } from './walk';
 import { icon, hero, scenery, island, peak, king, cliche } from './art';
 
-type View = 'map' | 'realms' | 'profile' | 'skills' | 'elements' | 'idea' | 'boss' | 'run' | 'levels' | 'challenge' | 'gallery' | 'bossfight' | 'settings';
+type View = 'map' | 'realms' | 'profile' | 'skills' | 'elements' | 'idea' | 'boss' | 'run' | 'levels' | 'challenge' | 'gallery' | 'bossfight' | 'settings' | 'journal' | 'peak';
 const root = document.getElementById('game')!;
 const stage = document.getElementById('stage')!;
 let curRealm: RealmId = 'observation';
@@ -19,11 +19,15 @@ let submitted = false;
 let picks: string[] = [];
 let view: View = (new URLSearchParams(location.search).get('view') as View) || 'map';
 
+let isPt = false;
 function fit(): void {
-  // Portrait phones: rotate the 16:9 stage 90deg so it fills the screen (player turns the phone sideways, or we show it rotated).
+  // Portrait phones: a real 720x1280 portrait stage (reflowed CSS under .pt). Landscape keeps the 1280x720 stage.
   const portrait = innerHeight > innerWidth;
-  const s = portrait ? Math.min(innerHeight / 1280, innerWidth / 720) : Math.min(innerWidth / 1280, innerHeight / 720);
-  root.style.transform = `translate(-50%,-50%) ${portrait ? 'rotate(90deg) ' : ''}scale(${s})`;
+  root.classList.toggle('pt', portrait);
+  root.style.width = portrait ? '720px' : '1280px'; root.style.height = portrait ? '1280px' : '720px';
+  const sc = portrait ? Math.min(innerWidth / 720, innerHeight / 1280) : Math.min(innerWidth / 1280, innerHeight / 720);
+  root.style.transform = `translate(-50%,-50%) scale(${sc})`;
+  if (portrait !== isPt) { isPt = portrait; if (typeof render === 'function' && root.firstChild) render(); }
 }
 addEventListener('resize', fit);
 
@@ -32,7 +36,7 @@ const POS: Record<string, [number, number, number]> = {
 };
 const MENU: [View, string, string, string][] = [
   ['map', 'الخريطة', 'map', ''], ['skills', 'المهارات', 'skills', ''], ['elements', 'المخزون', 'bag', ''],
-  ['gallery', 'المكتبة والأصول', 'book', ''],
+  ['journal' as View, 'سجل الأخطاء', 'list', ''], ['gallery', 'المكتبة والأصول', 'book', ''],
 ];
 
 const img = (p: string, w: number) => `<img class="spr" src="${asset(p) ?? ''}" width="${w}" alt="">`;
@@ -49,7 +53,7 @@ function hud(): string {
   </header>`;
 }
 function side(): string {
-  return `<nav class="side">${MENU.map(([v, label, ic, badge]) => `<button class="${v === view ? 'on' : ''}" ${['map','skills','elements','gallery'].includes(v) ? `data-go="${v}"` : 'data-soon="1" title="قريبًا"'}>${icon(ic, v === view ? '#7dd3fc' : '#cbd5e1', 24)}<span>${label}</span>${badge ? `<i class="badge">${badge}</i>` : ''}</button>`).join('')}
+  return `<nav class="side">${MENU.map(([v, label, ic, badge]) => `<button class="${v === view ? 'on' : ''}" ${['map','skills','elements','gallery','journal'].includes(v) ? `data-go="${v}"` : 'data-soon="1" title="قريبًا"'}>${icon(ic, v === view ? '#7dd3fc' : '#cbd5e1', 24)}<span>${label}</span>${badge ? `<i class="badge">${badge}</i>` : ''}</button>`).join('')}
 </nav>`;
 }
 function realmState(r: Realm): Realm['state'] {
@@ -284,7 +288,7 @@ function challengeView(): string {
     : `<textarea id="ans" ${reviewing || submitted ? 'readonly' : ''} placeholder="اكتب إجابتك هنا…">${esc((sv.answers[c.id] ?? [])[0] ?? picks[0] ?? '')}</textarea>`;
   const det = !!(st || c.multi);
   const fbTxt = (c.feedback && lastFb) ? `<p class="fbk ${lastFb}">${esc(c.feedback[lastFb as 'weak' | 'partial' | 'strong'])}</p>` : '';
-  const hintTxt = !submitted && att >= 1 && c.hint ? `<p class="hnt">تلميح: ${esc(c.hint)}</p>` : '';
+  const hl = hintLv[c.id] ?? 0; const hintTxt = !submitted && (att >= 1 || hl >= 1) && c.hint ? `<p class="hnt">تلميح: ${esc(c.hint)}</p>` : '';
   const review = (!det && reviewing && !submitted) ? `<div class="fb rv"><h4>مراجعة ذاتية: قيّم إجابتك على كل معيار (ده تقييمك إنت، مش تصحيح آلي)</h4>${c.criteria.map((x, i) => `<div class="rrow"><span>${esc(x)}</span><select data-rate="${i}"><option value="">قيّم…</option><option value="0" ${ratings[i] === 0 ? 'selected' : ''}>مش متحقق</option><option value="1" ${ratings[i] === 1 ? 'selected' : ''}>جزئي</option><option value="2" ${ratings[i] === 2 ? 'selected' : ''}>متحقق</option></select></div>`).join('')}
     ${c.reference ? `<h4>إجابة مرجعية للمقارنة</h4><p>${esc(c.reference)}</p>` : ''}${c.hint ? `<p class="hnt">تلميح: ${esc(c.hint)}</p>` : ''}<div class="brow"><button class="exec2" data-confirm="1">أكّد المراجعة وخلّص المستوى</button><button class="back" data-revise="1">عدّل إجابتي</button></div></div>` : '';
   const after = submitted ? `<div class="fb"><h4>${det ? 'إجابة صح' : 'خلّصت المراجعة الذاتية'}</h4>${fbTxt}${c.reference && !det ? `<h4>إجابة مرجعية</h4><p>${esc(c.reference)}</p>` : ''}${c.traps.length ? `<h4>فخاخ شائعة</h4>${c.traps.map(t => `<p>• ${esc(t)}</p>`).join('')}` : ''}
@@ -292,7 +296,7 @@ function challengeView(): string {
   return `<div class="view panelbg chal">${bg}<button class="back" data-go="wback">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.author === 'assistant' ? 'مسودة المساعد (مش من الحزمة)' : c.status === 'draft' ? 'مسودة' : 'مرشح'}${done ? ' · خلصته ✓' : ''}</small></h2>
     ${mentor(L.n, submitted ? 'كويس. راجع نفسك على المعايير تحت.' : 'اقرا السيناريو كويس وبعدين رد.')}
     <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${body}
-    ${subMsg && !submitted ? `<p class="submsg" role="alert">${subMsg}</p>` : ''}${hintTxt}${submitted || reviewing ? '' : '<button class="exec2" data-submit="1">تسليم</button>'}${review}${after}</div>${rewardHtml()}</div>`;
+    ${subMsg && !submitted ? `<p class="submsg" role="alert">${subMsg}</p>` : ''}${hintTxt}${hl >= 2 && !submitted && c.criteria.length ? `<p class="hnt">ركّز على المعايير دي: ${c.criteria.map(esc).join(' · ')}</p>` : ''}${submitted || reviewing ? '' : `<div class="brow"><button class="exec2" data-submit="1">تسليم</button>${c.hint && hl < 2 ? `<button class="back" data-hint="1">تلميح ${hl + 1}/2</button>` : ''}</div>`}${review}${after}</div>${rewardHtml()}</div>`;
 }
 // ---------- gallery ----------
 let gTab = 'bosses';
@@ -300,10 +304,33 @@ let notice = '';
 const chById = (id: string) => NEW58[id] ?? CHALLENGES.find(x => x.id === id)!;
 let subMsg = ''; const sv0 = () => getSave();
 const esc = (t: string): string => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-let attempts: Record<string, number> = {}; let wrong: boolean[] = []; let reviewing = false; let ratings: number[] = []; let lastFb = '';
+let attempts: Record<string, number> = {}; let hintLv: Record<string, number> = {}; let wrong: boolean[] = []; let reviewing = false; let ratings: number[] = []; let lastFb = '';
 const okText = (t: string): boolean => { const x = t.trim(); return x.length >= 30 && x.split(/\s+/).filter(w => w.length > 1).length >= 5 && new Set(x.replace(/\s/g, '')).size >= 8; };
 const DEV = new URLSearchParams(location.search).get('dev') === '1';
 const isLocked = (key: string) => !DEV && lockInfo(key, getSave().done).locked;
+type JEntry = { id: string; ts: number; kind: string; note: string };
+const jr = (): JEntry[] => ((getSave() as unknown as { journal?: JEntry[] }).journal ??= []);
+function logMistake(id: string, kind: string, note: string): void { const j = jr(); j.push({ id, ts: Date.now(), kind, note }); if (j.length > 200) j.splice(0, j.length - 200); }
+function journalView(): string {
+  const sv = getSave(); const all = [...REALMS.flatMap(r => r.worlds)].flatMap(w => levelsOf(w));
+  const weak = all.filter(l => l.ch && sv.answers[l.key + '#review']).flatMap(l => (sv.answers[l.key + '#review'] ?? []).map((r, i) => ({ l, r: Number(r), i })).filter(x => x.r < 2 && l_ok(x.l, x.i)).map(x => `<li><b>${esc(x.l.ch!.title)}</b> · معيار «${esc(x.l.ch!.criteria[x.i])}» قيّمته ${x.r === 0 ? 'مش متحقق' : 'جزئي'} <button class="back" data-lv="${x.l.key}">راجعه</button></li>`));
+  const miss = jr().slice().reverse().slice(0, 40).map(e => { const l = all.find(x => x.key === e.id); return `<li><b>${esc(l?.ch?.title ?? e.id)}</b> · ${esc(e.note)} <button class="back" data-lv="${e.id}">جرّب تاني</button></li>`; });
+  return `<div class="view panelbg jrn"><h2>سجل الأخطاء والمراجعة <small>بيتسجل تلقائيًا من محاولاتك</small></h2>
+    <h4>معايير قيّمتها ناقصة في المراجعة الذاتية</h4><ul>${weak.join('') || '<li>لسه مفيش. لما تقيّم إجابة مفتوحة بـ«جزئي» أو «مش متحقق» هتظهر هنا.</li>'}</ul>
+    <h4>محاولات غلط أو مرفوضة</h4><ul>${miss.join('') || '<li>لسه مفيش محاولات غلط.</li>'}</ul></div>`;
+}
+const l_ok = (l: Level, i: number): boolean => !!l.ch && i < l.ch.criteria.length;
+let peakMsg = ''; let peakTxt = '';
+function peakView(): string {
+  const left = peakLeft(); const sv = getSave(); const dn = !!sv.done['peak']; const open = left === 0 || DEV;
+  const body = !open ? `<p class="scn">قمة الإبداع هي التحدي الختامي. بتتفتح لما تخلّص كل الـ${ORDER.length} مستوى بما فيهم البوسات (فاضل ${left}).</p>`
+    : dn ? `<p class="scn">وصلت القمة. اتسجلت مراجعتك الختامية.</p><blockquote>${esc((sv.answers['peak'] ?? [''])[0])}</blockquote>`
+    : `<p class="scn">راجع رحلتك قبل ما تختم: خلّصت ${ORDER.filter(l => sv.done[l.key]).length} مستوى و${bossesWon()} بوس و${sv.ideas.length} فكرة محفوظة.</p>
+      <p class="task"><b>المراجعة الختامية:</b> اختار أقوى إجابة كتبتها في الرحلة وقول ليه، واذكر معيار واحد كنت ضعيف فيه وإزاي هتحسّنه في مشروع حقيقي.</p>
+      <textarea id="peakans" placeholder="اكتب مراجعتك الختامية…">${esc(peakTxt)}</textarea>${peakMsg ? `<p class="submsg">${esc(peakMsg)}</p>` : ''}<button class="exec2" data-peak="1">اختم الرحلة</button>
+      <p class="note">ده تأمّل ذاتي. مفيش تقييم آلي، والـXP مشاركة.</p>`;
+  return `<div class="view panelbg chal"><button class="back" data-go="wback">◂ رجوع</button><h2>قمة الإبداع <small>التحدي الختامي</small></h2><div class="cardx">${body}</div>${rewardHtml()}</div>`;
+}
 function settingsView(): string {
   return `<div class="view panelbg profile"><div class="pi" style="margin:120px auto;max-width:640px"><h2>الإعدادات والحفظ</h2>
     <p class="note2">التقدم بيتحفظ في المتصفح ده بس. صدّر نسخة احتياطية قبل ما تمسح بيانات المتصفح أو تغيّر الجهاز.</p>
@@ -326,22 +353,24 @@ function openLevel(key: string): void {
   if (L.ch?.boss && BOSS_ART[L.ch.id]) { curBoss = L.ch.id; bossMsg = ''; showBrief = false; view = 'bossfight'; } else { submitted = !!getSave().done[L.key]; picks = [...(getSave().answers[L.key] ?? [])]; view = 'challenge'; }
   render();
 }
-const wctx: WalkCtx = { openLevel: (k) => { fromWalk = true; openLevel(k); }, render: () => render(), dev: DEV };
+const peakLeft = () => ORDER.filter(l => !getSave().done[l.key]).length;
+const wctx: WalkCtx = { openPeak: () => { fromWalk = true; view = 'peak'; render(); }, peakLeft, openLevel: (k) => { fromWalk = true; openLevel(k); }, render: () => render(), dev: DEV };
 let fromWalk = false;
 function render(): void {
-  const body = { map: () => walkView(wctx), realms: realmsView, profile: profileView, skills: skillsView, elements: elementsView, idea: ideaView, boss: bossView, bossfight: bossView, run: runView, levels: levelsView, challenge: challengeView, gallery: galleryView, settings: settingsView }[view]();
+  const body = { map: () => walkView(wctx), realms: realmsView, profile: profileView, skills: skillsView, elements: elementsView, idea: ideaView, boss: bossView, bossfight: bossView, run: runView, levels: levelsView, challenge: challengeView, gallery: galleryView, settings: settingsView, journal: journalView, peak: peakView }[view]();
   root.innerHTML = `${body}${side()}${hud()}`;
   const on = (sel: string, f: (el: HTMLElement) => void) => root.querySelectorAll<HTMLElement>(sel).forEach(b => b.addEventListener('click', () => f(b)));
   on('[data-go]', b => { if (b.dataset.go === 'wback') { view = fromWalk ? 'map' : 'levels'; render(); return; } fromWalk = b.dataset.go === 'map' ? false : fromWalk; view = b.dataset.go as View; if (view === 'boss') view = 'bossfight'; render(); });
   on('[data-realmgo]', b => { fromWalk = false; curRealm = b.dataset.realmgo as RealmId; view = 'levels'; render(); });
   on('[data-boss]', b => { if (isLocked(b.dataset.boss!)) { const li = lockInfo(b.dataset.boss!, getSave().done); notice = `البوس مقفول. خلّص مستوى ${li.need!.n} في ${WORLD_AR[li.need!.world]} الأول.`; curRealm = 'observation'; view = 'levels'; render(); return; } curBoss = b.dataset.boss!; bossMsg = ''; showBrief = false; view = 'bossfight'; render(); });
   on('[data-lv]', b => openLevel(b.dataset.lv!));
+  on('[data-peak]', () => { const t = (document.getElementById('peakans') as HTMLTextAreaElement).value; peakTxt = t; if (!okText(t) || t.trim().length < 80) { peakMsg = 'اكتب مراجعة حقيقية (80 حرف على الأقل). الفاضي أو العشوائي مش بيختم الرحلة.'; render(); return; } peakMsg = ''; getSave().answers['peak'] = [t]; if (award('peak', 150, 50)) reward = { title: 'وصلت قمة الإبداع', xp: 150, coins: 50, chest: 'chest_gold', gem: true }; persist(); render(); });
   on('[data-export]', () => { const blob = new Blob([JSON.stringify(getSave())], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'creative-quest-save.json'; a.click(); setMsg = 'اتصدّر الملف.'; render(); });
   document.getElementById('impf')?.addEventListener('change', async ev => { const f = (ev.target as HTMLInputElement).files?.[0]; if (!f) return;
     try { const j = JSON.parse(await f.text()); const num = (x: unknown) => typeof x === 'number' && isFinite(x) && x >= 0;
       if (j?.v !== 2 || typeof j.done !== 'object' || j.done === null || !num(j.xp) || !num(j.coins)) throw new Error('bad'); 
       if (!confirm('الاستيراد هيستبدل تقدمك الحالي. تكمل؟')) return;
-      const cur = getSave(); Object.assign(cur, { done: j.done, xp: j.xp, coins: j.coins, hearts: num(j.hearts) ? Math.min(MAX_HEARTS, j.hearts) : MAX_HEARTS, bosses: j.bosses ?? {}, answers: j.answers ?? {}, ideas: Array.isArray(j.ideas) ? j.ideas : [] }); persist(); setMsg = 'اتستورد التقدم.'; }
+      const cur = getSave(); Object.assign(cur, { done: j.done, xp: j.xp, coins: j.coins, hearts: num(j.hearts) ? Math.min(MAX_HEARTS, j.hearts) : MAX_HEARTS, bosses: j.bosses ?? {}, answers: j.answers ?? {}, ideas: Array.isArray(j.ideas) ? j.ideas : [], journal: Array.isArray(j.journal) ? j.journal : [] }); persist(); setMsg = 'اتستورد التقدم.'; }
     catch { setMsg = 'الملف مش صالح. ما اتغيّرش حاجة.'; } render(); });
   on('[data-gtab]', b => { gTab = b.dataset.gtab!; render(); });
   on('[data-rclose]', () => { reward = null; render(); });
@@ -350,6 +379,7 @@ function render(): void {
   root.querySelectorAll<HTMLSelectElement>('[data-sel]').forEach(b => b.addEventListener('change', () => { picks[Number(b.dataset.sel)] = b.value; }));
   root.querySelectorAll<HTMLInputElement>('[data-multi]').forEach(i => i.addEventListener('change', () => { const v = i.dataset.multi!; picks = i.checked ? [...picks, v] : picks.filter(x => x !== v); }));
   root.querySelectorAll<HTMLSelectElement>('[data-rate]').forEach(b => b.addEventListener('change', () => { ratings[Number(b.dataset.rate)] = b.value === '' ? NaN : Number(b.value); }));
+  on('[data-hint]', () => { const ta = document.getElementById('ans') as HTMLTextAreaElement | null; if (ta) picks[0] = ta.value; hintLv[curId] = (hintLv[curId] ?? 0) + 1; render(); });
   on('[data-revise]', () => { reviewing = false; render(); });
   const finish = (c0: NonNullable<ReturnType<typeof curLevel>>['ch'] & object, fb: string) => { lastFb = fb; submitted = true; reviewing = false; const sv = getSave(); sv.answers[curId] = [...picks]; const first = award(curId, 20, 5); persist(); if (first) reward = { title: 'خلصت التحدي', xp: 20, coins: 5, chest: 'chest_wood' }; void c0; render(); };
   on('[data-confirm]', () => { const c0 = curLevel()?.ch; if (!c0) return; if (c0.criteria.some((_, i) => !(ratings[i] >= 0))) { subMsg = 'قيّم كل المعايير الأول.'; render(); return; }
@@ -358,13 +388,13 @@ function render(): void {
     if (c0.struct) {
       if (c0.struct.items.some((_, i) => !picks[i])) { subMsg = 'اختار إجابة لكل سطر الأول وبعدين سلّم.'; render(); return; }
       wrong = c0.struct.key.map((k, i) => picks[i] !== k);
-      if (wrong.some(Boolean)) { attempts[curId] = (attempts[curId] ?? 0) + 1; lastFb = 'weak'; subMsg = (c0.feedback?.weak ?? 'فيه إجابات غلط. راجع السيناريو وجرّب تاني.') + ' (مفيش XP لحد ما تصح.)'; render(); return; }
+      if (wrong.some(Boolean)) { attempts[curId] = (attempts[curId] ?? 0) + 1; lastFb = 'weak'; logMistake(c0.id, 'wrong', `${wrong.filter(Boolean).length} إجابة غلط. ${c0.hint ?? ''}`); persist(); subMsg = (c0.feedback?.weak ?? 'فيه إجابات غلط. راجع السيناريو وجرّب تاني.') + ` (${wrong.filter(Boolean).length} غلط. مفيش XP لحد ما تصح.)`; render(); return; }
       subMsg = ''; finish(c0, 'strong'); return; }
     if (c0.multi) {
       if (picks.length !== c0.multi.count) { subMsg = `اختار ${c0.multi.count} بالظبط.`; render(); return; }
-      if (picks.some(p => !c0.multi!.key.includes(p))) { attempts[curId] = (attempts[curId] ?? 0) + 1; subMsg = (c0.feedback?.weak ?? 'اختيارك فيه غلط.') + ' (مفيش XP لحد ما تصح.)'; render(); return; }
+      if (picks.some(p => !c0.multi!.key.includes(p))) { attempts[curId] = (attempts[curId] ?? 0) + 1; logMistake(c0.id, 'wrong', 'اختيار غلط في الاختيار المتعدد'); persist(); subMsg = (c0.feedback?.weak ?? 'اختيارك فيه غلط.') + ' (مفيش XP لحد ما تصح.)'; render(); return; }
       subMsg = ''; finish(c0, 'strong'); return; }
-    if (!okText(picks[0] ?? '')) { subMsg = 'اكتب إجابتك الأول: على الأقل جملتين قصيرتين (حوالي 30 حرف و5 كلمات). التسليم الفاضي أو الكلام العشوائي مش بيخلّص المستوى ومفيش XP.'; render(); return; }
+    if (!okText(picks[0] ?? '')) { logMistake(c0.id, 'short', 'تسليم قصير أو فاضي اترفض'); persist(); subMsg = 'اكتب إجابتك الأول: على الأقل جملتين قصيرتين (حوالي 30 حرف و5 كلمات). التسليم الفاضي أو الكلام العشوائي مش بيخلّص المستوى ومفيش XP.'; render(); return; }
     sv0().answers[curId] = [picks[0]]; persist(); subMsg = ''; reviewing = true; ratings = []; render(); });
   // idea
   on('[data-ielt]', b => { const id = b.dataset.ielt!; ideaEls = ideaEls.includes(id) ? ideaEls.filter(x => x !== id) : [...ideaEls, id]; ideaDone = false; render(); });
@@ -383,6 +413,7 @@ function render(): void {
     persist(); render(); });
   on('[data-bossfinish]', () => { const bs = bossSave(curBoss); bs.won = true; fx = 'burst'; if (award(curBoss, 100, 25)) reward = { title: 'هزمت البوس', xp: 100, coins: 25, chest: 'chest_gold', gem: true }; persist(); render(); });
   if (view === 'run') startRun();
+  if (['realms', 'profile', 'skills', 'elements', 'gallery', 'idea', 'run'].includes(view)) root.querySelector('.view')?.classList.add('lb');
   if (view === 'map') startWalk(wctx);
   if (fx) { const f = fx; fx = ''; setTimeout(() => { root.querySelectorAll('.fx').forEach(e => e.remove()); void f; }, 900); }
   document.documentElement.dataset.view = view;
