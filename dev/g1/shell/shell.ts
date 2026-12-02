@@ -181,7 +181,7 @@ function startRun(): void {
   const c = document.getElementById('rc') as HTMLCanvasElement | null; if (!c) return;
   const g = c.getContext('2d')!;
   const load = (p: string) => { const i = new Image(); i.src = asset(p) ?? ''; return i; };
-  const img = load('hero/hero.webp'); const T = { ground: load('tiles/m02.webp'), plat: load('tiles/t04.webp'), arch: load('tiles/m18.webp'), lamp: load('props/p04.webp'), banner: load('props/p02.webp'), tree: load('props/p09.webp'), crate: load('tiles/m21.webp'), crystal: load('props/p08.webp'), drone: load('enemies/drone.webp'), portal: load('vfx/portal_ring.webp') };
+  const img = load('hero/idle.webp'); const HS = { idle: img, walk: load('hero/walk.webp'), inspect: load('hero/inspect.webp') }; let tick = 0, inspectT = 0; const T = { ground: load('tiles/m02.webp'), plat: load('tiles/t04.webp'), arch: load('tiles/m18.webp'), lamp: load('props/p04.webp'), banner: load('props/p02.webp'), tree: load('props/p09.webp'), crate: load('tiles/m21.webp'), crystal: load('props/p08.webp'), drone: load('enemies/drone.webp'), portal: load('vfx/portal_ring.webp') };
   const drone = { x: 700, y: 330, dir: 1 };
   const plats = [[0, 600, 520, 120], [620, 600, 300, 120], [1020, 600, 260, 120], [330, 470, 150, 22], [700, 430, 170, 22], [900, 330, 150, 22]];
   let bulbs = [[400, 420], [770, 380], [960, 280], [1100, 540]].map(b => ({ x: b[0], y: b[1], got: false }));
@@ -201,7 +201,7 @@ function startRun(): void {
     for (const [x, y, w, h] of plats) if (p.x + W > x && p.x < x + w && p.y + H >= y && p.y + H - p.vy <= y + 4 && p.vy >= 0) { p.y = y - H; p.vy = 0; p.on = true; }
     if (p.y > 760) { p.x = 230; p.y = 380; p.vy = 0; }
     p.x = Math.max(0, Math.min(1280 - W, p.x));
-    for (const b of bulbs) if (!b.got && Math.hypot(b.x - (p.x + W / 2), b.y - (p.y + 30)) < 50) b.got = true;
+    for (const b of bulbs) if (!b.got && Math.hypot(b.x - (p.x + W / 2), b.y - (p.y + 30)) < 50) { b.got = true; inspectT = 40; }
     const n = bulbs.filter(b => b.got).length; const el = document.getElementById('bulbs'); if (el) el.textContent = n + '/4';
     if (n === 4 && Math.hypot(portal.x - p.x, portal.y - p.y) < 90 && !won) { won = true; const m = document.getElementById('rmsg'); if (m) m.textContent = 'أحسنت! خلّصت المرحلة 🎉'; }
     draw(); requestAnimationFrame(step);
@@ -215,9 +215,12 @@ function startRun(): void {
     if (Math.hypot(drone.x + 30 - (p.x + 28), dy + 30 - (p.y + 40)) < 48) { p.x = 230; p.y = 380; p.vy = 0; }
     for (const b of bulbs) if (!b.got) { g.fillStyle = '#fde04788'; g.beginPath(); g.arc(b.x, b.y, 30, 0, 7); g.fill(); g.fillStyle = '#fde047'; g.beginPath(); g.arc(b.x, b.y, 14, 0, 7); g.fill(); g.fillRect(b.x - 6, b.y + 12, 12, 10); }
     g.drawImage(T.arch, portal.x - 40, portal.y - 20, 130, 142); if (bulbs.every(b => b.got)) { g.globalCompositeOperation = 'screen'; g.drawImage(T.portal, portal.x - 30, portal.y + 20, 110, 80); g.globalCompositeOperation = 'source-over'; }
-    g.save(); if (p.face < 0) { g.translate(p.x + W, p.y); g.scale(-1, 1); g.drawImage(img, 0, 0, W, H); } else g.drawImage(img, p.x, p.y, W, H); g.restore();
+    tick++; if (inspectT > 0) inspectT--;
+    const moving = p.vx !== 0 && p.on, air = !p.on; const spr = inspectT > 0 && !moving && p.on ? HS.inspect : (moving || air) ? HS.walk : HS.idle;
+    const dh = spr === HS.inspect ? 84 : 112, dw = dh * (spr.naturalWidth / (spr.naturalHeight || 1)); const bob = moving ? Math.abs(Math.sin(tick / 4)) * -5 : 0; const tilt = moving ? Math.sin(tick / 4) * 0.04 : 0;
+    g.save(); g.translate(p.x + W / 2, p.y + H + bob); if (p.face < 0 && spr !== HS.idle) g.scale(-1, 1); g.rotate(tilt); g.drawImage(spr, -dw / 2, -dh, dw, dh); g.restore();
   }
-  img.onload = () => requestAnimationFrame(step);
+  let loaded = 0; [HS.idle, HS.walk, HS.inspect].forEach(i => { i.onload = () => { if (++loaded === 3) requestAnimationFrame(step); }; });
 }
 
 // ---------- levels (10 worlds x 10 levels) ----------
