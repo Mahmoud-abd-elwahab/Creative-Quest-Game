@@ -17,7 +17,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         boot: resolve(projectRoot, 'dev/g1/index.html'),
-        play: resolve(projectRoot, 'dev/g1/play.html')
+        play: resolve(projectRoot, 'dev/g1/play.html'),
+        shell: resolve(projectRoot, 'dev/g1/shell/index.html')
       }
     }
   },
