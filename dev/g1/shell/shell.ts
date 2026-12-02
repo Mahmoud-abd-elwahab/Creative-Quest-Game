@@ -174,15 +174,15 @@ const WORLD_OF: Record<string, string> = { observation: 'w02', insight: 'w04', s
 
 function runView(): string {
   return `<div class="view run"><canvas id="rc" width="1280" height="720"></canvas>
-    <div class="rhud"><span>${icon('bulb', '#fde047', 22)} <b id="bulbs">0/4</b></span><span id="rmsg">اجمع لمبات الأفكار وادخل البوابة</span></div>
-    <div class="pad"><button id="bl">◀</button><button id="br">▶</button></div><button class="jump" id="bj">قفز</button></div>`;
+    <div class="rhud"><span>${icon('bulb', '#fde047', 22)} <b id="bulbs">0/4</b></span><span id="rmsg">اجمع لمبات الأفكار وادخل البوابة (X = ضرب)</span></div>
+    <div class="pad"><button id="bl">◀</button><button id="br">▶</button></div><button class="jump" id="bj">قفز</button><button class="jump atkb" id="ba">ضرب</button></div>`;
 }
 function startRun(): void {
   const c = document.getElementById('rc') as HTMLCanvasElement | null; if (!c) return;
   const g = c.getContext('2d')!;
   const load = (p: string) => { const i = new Image(); i.src = asset(p) ?? ''; return i; };
-  const img = load('hero/idle.webp'); const HS = { idle: img, walk: load('hero/walk.webp'), inspect: load('hero/inspect.webp') }; let tick = 0, inspectT = 0; const T = { ground: load('tiles/m02.webp'), plat: load('tiles/t04.webp'), arch: load('tiles/m18.webp'), lamp: load('props/p04.webp'), banner: load('props/p02.webp'), tree: load('props/p09.webp'), crate: load('tiles/m21.webp'), crystal: load('props/p08.webp'), drone: load('enemies/drone.webp'), portal: load('vfx/portal_ring.webp') };
-  const drone = { x: 700, y: 330, dir: 1 };
+  const PX: Record<string, HTMLImageElement> = {}; const PXN: Record<string, number> = { idle: 4, run: 6, attack: 6, hit: 4, jump: 4 }; Object.keys(PXN).forEach(k => PX[k] = load(`hero/px_${k}.webp`)); let tick = 0, atk = 0, hurt = 0; const T = { ground: load('tiles/m02.webp'), plat: load('tiles/t04.webp'), arch: load('tiles/m18.webp'), lamp: load('props/p04.webp'), banner: load('props/p02.webp'), tree: load('props/p09.webp'), crate: load('tiles/m21.webp'), crystal: load('props/p08.webp'), drone: load('enemies/drone.webp'), portal: load('vfx/portal_ring.webp') };
+  const drone = { x: 700, y: 330, dir: 1, dead: 0 };
   const plats = [[0, 600, 520, 120], [620, 600, 300, 120], [1020, 600, 260, 120], [330, 470, 150, 22], [700, 430, 170, 22], [900, 330, 150, 22]];
   let bulbs = [[400, 420], [770, 380], [960, 280], [1100, 540]].map(b => ({ x: b[0], y: b[1], got: false }));
   const p = { x: 230, y: 380, vx: 0, vy: 0, on: false, face: 1 }; const keys: Record<string, boolean> = {};
@@ -190,18 +190,19 @@ function startRun(): void {
   const kd = (e: KeyboardEvent, v: boolean) => { keys[e.key] = v; };
   addEventListener('keydown', e => kd(e, true)); addEventListener('keyup', e => kd(e, false));
   const hold = (id: string, k: string) => { const b = document.getElementById(id); if (!b) return; b.addEventListener('pointerdown', () => keys[k] = true); b.addEventListener('pointerup', () => keys[k] = false); b.addEventListener('pointerleave', () => keys[k] = false); };
-  hold('bl', 'ArrowLeft'); hold('br', 'ArrowRight'); hold('bj', ' ');
+  hold('bl', 'ArrowLeft'); hold('br', 'ArrowRight'); hold('bj', ' '); hold('ba', 'x');
   const portal = { x: 1180, y: 480 };
   let won = false;
   function step() {
     if (!document.getElementById('rc')) return;
-    p.vx = ((keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0)) * 5; if (p.vx) p.face = Math.sign(p.vx);
+    if ((keys.x || keys.k) && atk === 0 && hurt === 0) atk = 18;
+    p.vx = hurt > 0 ? 0 : ((keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0)) * 5; if (atk > 0) p.vx *= .4; if (p.vx) p.face = Math.sign(p.vx);
     if ((keys[' '] || keys.ArrowUp || keys.w) && p.on) { p.vy = -16; p.on = false; }
     p.vy += .8; p.x += p.vx; p.y += p.vy; p.on = false;
     for (const [x, y, w, h] of plats) if (p.x + W > x && p.x < x + w && p.y + H >= y && p.y + H - p.vy <= y + 4 && p.vy >= 0) { p.y = y - H; p.vy = 0; p.on = true; }
     if (p.y > 760) { p.x = 230; p.y = 380; p.vy = 0; }
     p.x = Math.max(0, Math.min(1280 - W, p.x));
-    for (const b of bulbs) if (!b.got && Math.hypot(b.x - (p.x + W / 2), b.y - (p.y + 30)) < 50) { b.got = true; inspectT = 40; }
+    for (const b of bulbs) if (!b.got && Math.hypot(b.x - (p.x + W / 2), b.y - (p.y + 30)) < 50) b.got = true;
     const n = bulbs.filter(b => b.got).length; const el = document.getElementById('bulbs'); if (el) el.textContent = n + '/4';
     if (n === 4 && Math.hypot(portal.x - p.x, portal.y - p.y) < 90 && !won) { won = true; const m = document.getElementById('rmsg'); if (m) m.textContent = 'أحسنت! خلّصت المرحلة 🎉'; }
     draw(); requestAnimationFrame(step);
@@ -211,16 +212,19 @@ function startRun(): void {
     g.fillStyle = '#2a1d4e'; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(i * 260 - 40, 600); g.lineTo(i * 260 + 90, 380 + (i % 2) * 60); g.lineTo(i * 260 + 220, 600); g.fill(); }
     g.drawImage(T.tree, 60, 420, 150, 190); g.drawImage(T.lamp, 560, 380, 50, 170); g.drawImage(T.banner, 960, 420, 64, 98); g.drawImage(T.crystal, 1120, 520, 70, 66); g.drawImage(T.crate, 470, 540, 62, 62);
     plats.forEach(([x, y, w, h], i) => { if (i < 3) { for (let tx = x; tx < x + w; tx += 160) { g.save(); g.beginPath(); g.rect(x, y - 10, w, h + 10); g.clip(); g.drawImage(T.ground, tx, y - 8, 164, 130); g.restore(); } } else { g.drawImage(T.plat, x - 6, y - 14, w + 12, 54); } });
-    drone.x += drone.dir * 2; if (drone.x > 880 || drone.x < 560) drone.dir *= -1; const dy = drone.y + Math.sin(drone.x / 20) * 14; g.drawImage(T.drone, drone.x, dy, 60, 60);
-    if (Math.hypot(drone.x + 30 - (p.x + 28), dy + 30 - (p.y + 40)) < 48) { p.x = 230; p.y = 380; p.vy = 0; }
+    if (drone.dead > 0) drone.dead--; else { drone.x += drone.dir * 2; if (drone.x > 880 || drone.x < 560) drone.dir *= -1; const dy = drone.y + Math.sin(drone.x / 20) * 14; g.drawImage(T.drone, drone.x, dy, 60, 60);
+      const dx = drone.x + 30 - (p.x + 28); if (atk > 0 && atk < 14 && Math.abs(dy + 30 - (p.y + 40)) < 70 && dx * p.face > 0 && Math.abs(dx) < 110) drone.dead = 240;
+      else if (hurt === 0 && Math.hypot(dx, dy + 30 - (p.y + 40)) < 48) { hurt = 26; p.x = 230; p.y = 380; p.vy = 0; } }
     for (const b of bulbs) if (!b.got) { g.fillStyle = '#fde04788'; g.beginPath(); g.arc(b.x, b.y, 30, 0, 7); g.fill(); g.fillStyle = '#fde047'; g.beginPath(); g.arc(b.x, b.y, 14, 0, 7); g.fill(); g.fillRect(b.x - 6, b.y + 12, 12, 10); }
     g.drawImage(T.arch, portal.x - 40, portal.y - 20, 130, 142); if (bulbs.every(b => b.got)) { g.globalCompositeOperation = 'screen'; g.drawImage(T.portal, portal.x - 30, portal.y + 20, 110, 80); g.globalCompositeOperation = 'source-over'; }
-    tick++; if (inspectT > 0) inspectT--;
-    const moving = p.vx !== 0 && p.on, air = !p.on; const spr = inspectT > 0 && !moving && p.on ? HS.inspect : (moving || air) ? HS.walk : HS.idle;
-    const dh = spr === HS.inspect ? 84 : 112, dw = dh * (spr.naturalWidth / (spr.naturalHeight || 1)); const bob = moving ? Math.abs(Math.sin(tick / 4)) * -5 : 0; const tilt = moving ? Math.sin(tick / 4) * 0.04 : 0;
-    g.save(); g.translate(p.x + W / 2, p.y + H + bob); if (p.face < 0 && spr !== HS.idle) g.scale(-1, 1); g.rotate(tilt); g.drawImage(spr, -dw / 2, -dh, dw, dh); g.restore();
+    tick++; if (atk > 0) atk--; if (hurt > 0) hurt--;
+    const moving = p.vx !== 0 && p.on; let anim = 'idle', fi = Math.floor(tick / 12) % 4;
+    if (hurt > 0) { anim = 'hit'; fi = Math.min(3, Math.floor((26 - hurt) / 7)); } else if (atk > 0) { anim = 'attack'; fi = Math.min(5, Math.floor((18 - atk) / 3)); }
+    else if (!p.on) { anim = 'jump'; fi = p.vy < -8 ? 0 : p.vy < 0 ? 1 : p.vy < 6 ? 2 : 3; } else if (moving) { anim = 'run'; fi = Math.floor(tick / 5) % 6; }
+    const sp = PX[anim]; const DW = 132, DH = 144;
+    g.save(); g.translate(p.x + W / 2, p.y + H + 5); if (p.face < 0) g.scale(-1, 1); g.drawImage(sp, fi * 330, 0, 330, 360, -DW / 2, -DH, DW, DH); g.restore();
   }
-  let loaded = 0; [HS.idle, HS.walk, HS.inspect].forEach(i => { i.onload = () => { if (++loaded === 3) requestAnimationFrame(step); }; });
+  let loaded = 0; const keysPx = Object.keys(PX); keysPx.forEach(k => { PX[k].onload = () => { if (++loaded === keysPx.length) requestAnimationFrame(step); }; });
 }
 
 // ---------- levels (10 worlds x 10 levels) ----------

@@ -77,3 +77,4 @@ textarea{width:100%;height:120px;border-radius:10px;border:1px solid #475569;bac
 .topback{left:auto !important;right:30px !important;top:408px !important}.pb2{top:150px !important;right:30px !important}.boss .qbox{max-height:262px;padding:10px 18px}.qbox textarea{min-height:52px;height:56px}.boss .qbox .task{font-size:16px}
 .chal{height:720px}.chbg{height:720px;top:0;left:0;right:0}
 .chbg{z-index:0 !important;position:absolute !important}.chal .lyt{top:330px;bottom:auto;right:8px;width:150px}
+.atkb{right:128px;background:#ef4444;border-color:#fecaca}
