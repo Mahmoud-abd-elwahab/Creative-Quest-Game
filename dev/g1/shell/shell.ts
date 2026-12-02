@@ -1,7 +1,7 @@
 import { REALMS, PLAYER, STATS, ELEMENTS, SKILLS, EDGES, type Realm } from './data';
 import { icon, hero, scenery, island, peak, king, cliche } from './art';
 
-type View = 'map' | 'realms' | 'profile' | 'skills' | 'elements' | 'idea' | 'boss';
+type View = 'map' | 'realms' | 'profile' | 'skills' | 'elements' | 'idea' | 'boss' | 'run';
 const root = document.getElementById('game')!;
 const stage = document.getElementById('stage')!;
 let view: View = (new URLSearchParams(location.search).get('view') as View) || 'map';
@@ -54,7 +54,7 @@ function mapView(): string {
     ${REALMS.map(realmLabel).join('')}
     <button class="rl locked" style="left:${px}px;top:${py + 80}px;--c:#c4b5fd">${icon('lock', '#e9d5ff', 18)}<b>قمة الإبداع</b><small>Creative Peak</small></button>
     <div class="heroOnMap" style="left:${POS.ideation[0] - 215}px;top:${POS.ideation[1] - 60}px">${hero(.9)}</div>
-    <div class="demoNav"><button data-go="idea">صناعة الفكرة</button><button data-go="boss">حارس التكرار</button></div><button class="cta" data-go="realms">اختر عالمك القادم ◂</button></div>`;
+    <div class="demoNav"><button data-go="idea">صناعة الفكرة</button><button data-go="boss">حارس التكرار</button><button data-go="run">مرحلة الملاحظة</button></div><button class="cta" data-go="realms">اختر عالمك القادم ◂</button></div>`;
 }
 function realmsView(): string {
   return `<div class="view panelbg"><h2>اختر عالمك القادم</h2><div class="cards">${REALMS.map(r => `
@@ -112,14 +112,58 @@ function bossView(): string {
     <div class="bhero">${hero(1.5)}<div class="spark"></div></div>
     <div class="qbox"><p>${bossMsg}</p><div class="opts">${OPTS.map((o, i) => `<button data-ans="${i}">${o[0]}</button>`).join('')}</div></div></div>`;
 }
+
+function runView(): string {
+  return `<div class="view run"><canvas id="rc" width="1280" height="720"></canvas>
+    <div class="rhud"><span>${icon('bulb', '#fde047', 22)} <b id="bulbs">0/4</b></span><span id="rmsg">اجمع لمبات الأفكار وادخل البوابة</span></div>
+    <div class="pad"><button id="bl">◀</button><button id="br">▶</button></div><button class="jump" id="bj">قفز</button></div>`;
+}
+function startRun(): void {
+  const c = document.getElementById('rc') as HTMLCanvasElement | null; if (!c) return;
+  const g = c.getContext('2d')!;
+  const img = new Image(); img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(hero(1).replace('class="hero"', 'xmlns="http://www.w3.org/2000/svg"'));
+  const plats = [[0, 600, 520, 120], [620, 600, 300, 120], [1020, 600, 260, 120], [330, 470, 150, 22], [700, 430, 170, 22], [900, 330, 150, 22]];
+  let bulbs = [[400, 420], [770, 380], [960, 280], [1100, 540]].map(b => ({ x: b[0], y: b[1], got: false }));
+  const p = { x: 230, y: 380, vx: 0, vy: 0, on: false, face: 1 }; const keys: Record<string, boolean> = {};
+  const W = 56, H = 80;
+  const kd = (e: KeyboardEvent, v: boolean) => { keys[e.key] = v; };
+  addEventListener('keydown', e => kd(e, true)); addEventListener('keyup', e => kd(e, false));
+  const hold = (id: string, k: string) => { const b = document.getElementById(id); if (!b) return; b.addEventListener('pointerdown', () => keys[k] = true); b.addEventListener('pointerup', () => keys[k] = false); b.addEventListener('pointerleave', () => keys[k] = false); };
+  hold('bl', 'ArrowLeft'); hold('br', 'ArrowRight'); hold('bj', ' ');
+  const portal = { x: 1180, y: 480 };
+  let won = false;
+  function step() {
+    if (!document.getElementById('rc')) return;
+    p.vx = ((keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0)) * 5; if (p.vx) p.face = Math.sign(p.vx);
+    if ((keys[' '] || keys.ArrowUp || keys.w) && p.on) { p.vy = -16; p.on = false; }
+    p.vy += .8; p.x += p.vx; p.y += p.vy; p.on = false;
+    for (const [x, y, w, h] of plats) if (p.x + W > x && p.x < x + w && p.y + H >= y && p.y + H - p.vy <= y + 4 && p.vy >= 0) { p.y = y - H; p.vy = 0; p.on = true; }
+    if (p.y > 760) { p.x = 230; p.y = 380; p.vy = 0; }
+    p.x = Math.max(0, Math.min(1280 - W, p.x));
+    for (const b of bulbs) if (!b.got && Math.hypot(b.x - (p.x + W / 2), b.y - (p.y + 30)) < 50) b.got = true;
+    const n = bulbs.filter(b => b.got).length; const el = document.getElementById('bulbs'); if (el) el.textContent = n + '/4';
+    if (n === 4 && Math.hypot(portal.x - p.x, portal.y - p.y) < 90 && !won) { won = true; const m = document.getElementById('rmsg'); if (m) m.textContent = 'أحسنت! خلّصت المرحلة 🎉'; }
+    draw(); requestAnimationFrame(step);
+  }
+  function draw() {
+    const sky = g.createLinearGradient(0, 0, 0, 720); sky.addColorStop(0, '#3b2a6b'); sky.addColorStop(.6, '#b86a8a'); sky.addColorStop(1, '#f2a65a'); g.fillStyle = sky; g.fillRect(0, 0, 1280, 720);
+    g.fillStyle = '#2a1d4e'; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(i * 260 - 40, 600); g.lineTo(i * 260 + 90, 380 + (i % 2) * 60); g.lineTo(i * 260 + 220, 600); g.fill(); }
+    for (const [x, y, w, h] of plats) { g.fillStyle = '#5a3a22'; g.fillRect(x, y, w, h); g.fillStyle = '#4ea35a'; g.fillRect(x, y, w, 14); }
+    for (const b of bulbs) if (!b.got) { g.fillStyle = '#fde04788'; g.beginPath(); g.arc(b.x, b.y, 30, 0, 7); g.fill(); g.fillStyle = '#fde047'; g.beginPath(); g.arc(b.x, b.y, 14, 0, 7); g.fill(); g.fillRect(b.x - 6, b.y + 12, 12, 10); }
+    g.strokeStyle = bulbs.every(b => b.got) ? '#fbbf24' : '#7c6a3a'; g.lineWidth = 8; g.beginPath(); g.ellipse(portal.x + 30, portal.y + 60, 40, 70, 0, 0, 7); g.stroke();
+    g.save(); if (p.face < 0) { g.translate(p.x + W, p.y); g.scale(-1, 1); g.drawImage(img, 0, 0, W, H); } else g.drawImage(img, p.x, p.y, W, H); g.restore();
+  }
+  img.onload = () => requestAnimationFrame(step);
+}
 function render(): void {
-  const body = { map: mapView, realms: realmsView, profile: profileView, skills: skillsView, elements: elementsView, idea: ideaView, boss: bossView }[view]();
+  const body = { map: mapView, realms: realmsView, profile: profileView, skills: skillsView, elements: elementsView, idea: ideaView, boss: bossView, run: runView }[view]();
   root.innerHTML = `${body}${side()}${hud()}`;
   root.querySelectorAll<HTMLElement>('[data-go]').forEach(b => b.addEventListener('click', () => { view = b.dataset.go as View; render(); }));
   root.querySelectorAll<HTMLElement>('[data-realm]').forEach(b => b.addEventListener('click', () => { view = 'realms'; render(); }));
   root.querySelectorAll<HTMLElement>('[data-pick]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.pick!; picked = picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id].slice(0, 7); done = false; render(); }));
   root.querySelectorAll<HTMLElement>('[data-exec]').forEach(b => b.addEventListener('click', () => { if (picked.length >= 2) { done = true; render(); } }));
   root.querySelectorAll<HTMLElement>('[data-ans]').forEach(b => b.addEventListener('click', () => { const ok = OPTS[Number(b.dataset.ans)][1]; if (ok) { bossHp = Math.max(0, bossHp - 35); bossMsg = bossHp === 0 ? 'الحارس انهار! اتكسر الكليشيه 🎉' : 'ضربة موفقة! الحارس بيرد بكليشيه تاني…'; } else { heroHp = Math.max(0, heroHp - 1); bossMsg = 'ده نفس الكليشيه. جرّب تبدأ من إنسايت حقيقي.'; } render(); }));
+  if (view === 'run') startRun();
   document.documentElement.dataset.view = view;
 }
 fit(); render();
