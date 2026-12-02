@@ -43,7 +43,7 @@ for (const r of realms) {
         for (let i = 0; i < sels.length; i++) await sels[i].selectOption({ label: info.key[i] });
         await p.click('[data-submit]');
       } else if (info.kind === 'multi') { for (const k of info.key) await p.locator('label.mo', { hasText: k }).locator('input').check(); await p.click('[data-submit]'); }
-      else { await p.fill('#ans', 'إجابة اختبار آلي فيها كلام كفاية وتفكير'); await p.click('[data-submit]'); for (const s of await p.locator('[data-rate]').all()) await s.selectOption('2'); await p.click('[data-confirm]'); openN++; }
+      else { if (await p.locator('.tg').count()) await p.locator('.tg').first().click(); await p.fill('#ans', 'إجابة اختبار آلي فيها كلام كفاية وتفكير'); await p.click('[data-submit]'); for (const s of await p.locator('[data-rate]').all()) await s.selectOption('2'); await p.click('[data-confirm]'); openN++; }
       if (await p.locator('[data-rclose]').count()) await p.click('[data-rclose]');
       ok('done ' + next.k, !!(await save()).done[next.k]);
     }

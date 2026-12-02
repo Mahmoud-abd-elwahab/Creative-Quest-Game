@@ -35,6 +35,13 @@ Levels unlock in order (w01 to w10); bosses unlock after their realm levels. Los
 - Bosses have explicit stages (from the content data). Trivial, blank or copied stage answers lose a heart; at 0 hearts the same boss restarts from stage 1 (answers kept).
 - Settings (gear icon): export / import progress as JSON, reset.
 
+## Added in pass 2
+- Portrait phones: a real 720x1280 layout (walk, levels, challenges, bosses, settings, journal). Profile, skills, elements, gallery and the platformer are shown scaled down (small text) in portrait; best on tablets or landscape.
+- Creative Peak (final capstone): unlocks after ALL 100 levels (incl. bosses) are done; a written final reflection (self-review, 150 XP once).
+- Hint ladder: hint 1, then the criteria to focus on; choice levels also show how many lines are wrong and reveal the answer after 3 misses.
+- Mistake journal (side menu): wrong or rejected attempts and criteria you rated low in self-review, with a retry link.
+- Evidence tray (w01/w02 open levels): classify each scenario sentence as evidence or assumption; at least one evidence tag is required to submit. Not auto-graded.
+
 ## Status
 Content: 42 original items (unchanged) + 58 candidate items placed exactly by the supplied slot map (03-level-slot-map-100.json). All are unreviewed candidates, not approved and not playtested by learners. Four of the 11 bosses reuse existing boss art (named in the UI).
 Tests: see tests/ (Playwright scripts) and TEST-RESULTS.md.
