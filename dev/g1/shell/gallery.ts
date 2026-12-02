@@ -56,6 +56,7 @@ export const GALLERY: GSection[] = [
     { img: 'ui/progression.webp', title: 'Progression', src: '05_UI/Progression.png', native: '415x207', use: 'مرجع شاشة التقدم', flag: 'ref' },
     { img: 'ui/level_ui.webp', title: 'Level UI', src: '05_UI/Level_UI.png', native: '378x223', use: 'مرجع شاشة المستوى', flag: 'ref' },
     { img: 'ui/skill_inv_reward.webp', title: 'Skill / Inventory / Reward', src: '05_UI/Skill_Inventory_Reward_UI.png', native: '489x245', use: 'مرجع شجرة المهارات والمخزون والمكافآت', flag: 'ref' },
+    { img: 'refs/hero_caricature_full.webp', title: 'Hero painted caricature, full body (من المستخدم)', src: 'chat upload 50932481', native: '853x1280', use: 'محفوظ كأصل بس. مش مستخدم في اللعب', flag: 'ref' },
     { img: 'refs/hero_pixel_sheet.webp', title: 'Hero pixel sprite sheet (من المستخدم)', src: 'chat upload 50884485', native: '1280x853', use: 'اتقطعت منه أنيميشن idle/run/attack/hit/jump في مرحلة اللعب', flag: 'ref' },
     { img: 'refs/hero_painterly_run.webp', title: 'Hero painterly run frames (من المستخدم)', src: 'chat upload 50884493', native: '1280x853', use: 'محفوظ كأصل بس. مش مستخدم في اللعب لحد ما يقرر الستايل', flag: 'ref' },
     { img: 'refs/map5.webp', title: 'Overview map (5 realms)', src: '01_Worlds/Overview_Exploration_Map_5_realm_reference.png', native: '765x335', use: 'مرجع بس (الباك بيقول مش الخريطة المعتمدة)', flag: 'ref' },
