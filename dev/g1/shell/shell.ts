@@ -222,7 +222,7 @@ function startRun(): void {
     if (hurt > 0) { anim = 'hit'; fi = Math.min(3, Math.floor((26 - hurt) / 7)); } else if (atk > 0) { anim = 'attack'; fi = Math.min(5, Math.floor((18 - atk) / 3)); }
     else if (!p.on) { anim = 'jump'; fi = p.vy < -8 ? 0 : p.vy < 0 ? 1 : p.vy < 6 ? 2 : 3; } else if (moving) { anim = 'run'; fi = Math.floor(tick / 5) % 6; }
     const sp = PX[anim]; const DW = 132, DH = 144;
-    g.save(); g.translate(p.x + W / 2, p.y + H + 5); if (p.face < 0) g.scale(-1, 1); g.drawImage(sp, fi * 330, 0, 330, 360, -DW / 2, -DH, DW, DH); g.restore();
+    g.save(); g.translate(p.x + W / 2, p.y + H + 5 + (anim === 'run' ? -Math.abs(Math.sin(fi * Math.PI / 3)) * 4 : 0)); if (p.face < 0) g.scale(-1, 1); if (anim === 'run') g.rotate(.06); else if (anim === 'jump') g.rotate(fi < 2 ? .08 : -.04); g.drawImage(sp, fi * 330, 0, 330, 360, -DW / 2, -DH, DW, DH); g.restore();
   }
   let loaded = 0; const keysPx = Object.keys(PX); keysPx.forEach(k => { PX[k].onload = () => { if (++loaded === keysPx.length) requestAnimationFrame(step); }; });
 }
