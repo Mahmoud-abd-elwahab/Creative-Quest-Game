@@ -75,3 +75,18 @@ export function scenery(): string {
   <rect width="1280" height="720" fill="url(#sky)"/><circle cx="640" cy="120" r="220" fill="url(#sun)"/>` +
     [[120, 90, 1.2], [1040, 150, 1.4], [300, 560, 1.6], [980, 600, 1.5], [620, 660, 1.8], [60, 360, 1]].map(c => cloud(c[0], c[1], c[2])).join('');
 }
+export function king(): string {
+  return `<svg viewBox="0 0 300 340" width="300" height="340"><defs><radialGradient id="kg" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#1e1038"/></radialGradient></defs>
+  <ellipse cx="150" cy="320" rx="110" ry="14" fill="#000" opacity=".4"/>
+  <path d="M40 330 C20 220 50 120 150 110 C250 120 280 220 260 330Z" fill="url(#kg)" stroke="#a78bfa" stroke-width="3"/>
+  <path d="M70 160 Q40 220 60 280 Q90 230 100 180Z M230 160 Q260 220 240 280 Q210 230 200 180Z" fill="#2a1a52"/>
+  <ellipse cx="150" cy="130" rx="62" ry="68" fill="#2b1650" stroke="#a78bfa" stroke-width="3"/>
+  <path d="M96 78 L106 28 L128 62 L150 18 L172 62 L194 28 L204 78Z" fill="#fbbf24" stroke="#92400e" stroke-width="3"/><circle cx="150" cy="40" r="6" fill="#ef4444"/><circle cx="110" cy="46" r="5" fill="#38bdf8"/><circle cx="190" cy="46" r="5" fill="#38bdf8"/>
+  <ellipse cx="125" cy="128" rx="13" ry="9" fill="#e9d5ff"/><ellipse cx="175" cy="128" rx="13" ry="9" fill="#e9d5ff"/><circle cx="125" cy="128" r="5" fill="#f43f5e"/><circle cx="175" cy="128" r="5" fill="#f43f5e"/>
+  <path d="M118 168 Q150 190 182 168" stroke="#e9d5ff" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M30 230 q-24 -26 -4 -52 q22 -6 34 22 l16 32 q-22 12 -46 -2z M270 230 q24 -26 4 -52 q-22 -6 -34 22 l-16 32 q22 12 46 -2z" fill="#3b2268" stroke="#a78bfa" stroke-width="3"/></svg>`;
+}
+export function cliche(kind: number): string {
+  const sc = ['<circle cx="40" cy="30" r="10" fill="#fde047"/><path d="M0 70 L25 40 L45 60 L60 45 L80 70Z" fill="#16a34a"/>', '<path d="M40 20 L40 55M40 30 Q20 20 10 30M40 30 Q60 20 70 30" stroke="#16a34a" stroke-width="5" fill="none"/><rect x="0" y="62" width="80" height="12" fill="#fcd34d"/>', '<circle cx="40" cy="40" r="22" fill="#fb7185"/><circle cx="32" cy="36" r="4" fill="#fff"/><circle cx="48" cy="36" r="4" fill="#fff"/><path d="M30 48 Q40 58 50 48" stroke="#fff" stroke-width="3" fill="none"/>'];
+  return `<svg viewBox="0 0 80 80" width="110" height="100"><rect x="2" y="2" width="76" height="76" rx="6" fill="#c7d2fe" stroke="#fff" stroke-width="4"/>${sc[kind % 3]}</svg>`;
+}

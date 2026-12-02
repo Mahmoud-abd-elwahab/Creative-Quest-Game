@@ -1,7 +1,7 @@
 import { REALMS, PLAYER, STATS, ELEMENTS, SKILLS, EDGES, type Realm } from './data';
-import { icon, hero, scenery, island, peak } from './art';
+import { icon, hero, scenery, island, peak, king, cliche } from './art';
 
-type View = 'map' | 'realms' | 'profile' | 'skills' | 'elements';
+type View = 'map' | 'realms' | 'profile' | 'skills' | 'elements' | 'idea' | 'boss';
 const root = document.getElementById('game')!;
 const stage = document.getElementById('stage')!;
 let view: View = (new URLSearchParams(location.search).get('view') as View) || 'map';
@@ -54,7 +54,7 @@ function mapView(): string {
     ${REALMS.map(realmLabel).join('')}
     <button class="rl locked" style="left:${px}px;top:${py + 80}px;--c:#c4b5fd">${icon('lock', '#e9d5ff', 18)}<b>قمة الإبداع</b><small>Creative Peak</small></button>
     <div class="heroOnMap" style="left:${POS.ideation[0] - 215}px;top:${POS.ideation[1] - 60}px">${hero(.9)}</div>
-    <button class="cta" data-go="realms">اختر عالمك القادم ◂</button></div>`;
+    <div class="demoNav"><button data-go="idea">صناعة الفكرة</button><button data-go="boss">حارس التكرار</button></div><button class="cta" data-go="realms">اختر عالمك القادم ◂</button></div>`;
 }
 function realmsView(): string {
   return `<div class="view panelbg"><h2>اختر عالمك القادم</h2><div class="cards">${REALMS.map(r => `
@@ -80,11 +80,46 @@ function elementsView(): string {
   return `<div class="view panelbg"><h2>عناصر الإبداع <small>(Creative Elements)</small></h2><div class="grid">${ELEMENTS.map(e => `
     <article class="el" style="--c:${e.color}">${icon(e.icon, e.color, 52)}<h3>${e.ar}</h3><small>${e.en}</small><span>Lv. ${e.lv}</span></article>`).join('')}</div></div>`;
 }
+
+const TRAY = [
+  { id: 'sport', ar: 'رياضة', color: '#22c55e', icon: 'trophy' }, { id: 'wallet', ar: 'دفع إلكتروني', color: '#f59e0b', icon: 'bag' },
+  { id: 'youth', ar: 'شباب', color: '#38bdf8', icon: 'people' }, { id: 'music', ar: 'موسيقى', color: '#c084fc', icon: 'star' },
+  { id: 'family', ar: 'عيلة', color: '#fb7185', icon: 'people' }, { id: 'save', ar: 'توفير', color: '#4ade80', icon: 'bars' },
+];
+let picked: string[] = ['sport', 'wallet', 'youth'];
+let done = false;
+const IDEAS: Record<string, string> = { 'sport+wallet+youth': 'ادفع وإنت في المدرج: تذكرة الماتش جوه المحفظة وجوايز للشباب على كل تشجيع' };
+function ideaView(): string {
+  const key = [...picked].sort().join('+');
+  const title = IDEAS[['sport', 'wallet', 'youth'].filter(x => picked.includes(x)).join('+')] ?? (picked.length >= 2 ? 'فكرة جديدة من ' + picked.map(id => TRAY.find(t => t.id === id)!.ar).join(' + ') : 'اختار عنصرين على الأقل');
+  void key;
+  const chip = (id: string) => { const t = TRAY.find(x => x.id === id)!; return `<div class="chip" style="--c:${t.color}">${icon(t.icon, t.color, 44)}<b>${t.ar}</b></div>`; };
+  const eq = picked.slice(0, 3).map(chip).join('<span class="op">+</span>');
+  return `<div class="view panelbg idea"><h2>صناعة الفكرة</h2><p class="sub">ادمج العناصر المناسبة لتكوين فكرة فريدة</p>
+    <div class="eq">${eq || '<span class="empty">اختار عناصر من تحت</span>'}<span class="op">=</span><div class="result ${picked.length >= 2 ? 'ok' : ''}">${icon('trophy', '#fde047', 56)}<small>${title}</small></div></div>
+    <div class="slots">${Array.from({ length: 7 }, (_, i) => `<div class="slot">${picked[i] ? `<span>${TRAY.find(t => t.id === picked[i])!.ar}</span>` : ''}</div>`).join('')}</div>
+    <div class="tray">${TRAY.map(t => `<button class="tc ${picked.includes(t.id) ? 'sel' : ''}" data-pick="${t.id}" style="--c:${t.color}">${icon(t.icon, t.color, 30)}<span>${t.ar}</span></button>`).join('')}</div>
+    <button class="exec ${picked.length >= 2 ? '' : 'dis'}" data-exec="1">${done ? 'تم تنفيذ الفكرة ✓' : 'نفذ الفكرة ◂'}</button></div>`;
+}
+let bossHp = 70, heroHp = 4, bossMsg = 'الحارس بيقول: "أي إعلان رمضاني لازم فيه فانوس وعيلة على الفطار!" إيه أقوى رد؟';
+const OPTS = [['نكرر نفس المشهد بس بألوان أحلى', false], ['نبدأ من حقيقة جديدة عن الجمهور ونقلب التوقع', true], ['نضيف مشاهير ونخلص', false]] as [string, boolean][];
+function bossView(): string {
+  return `<div class="view boss"><div class="bossbg"></div>
+    <div class="bhud"><div class="bname"><b>حارس التكرار</b><small>The Cliché King</small></div><div class="hpbar"><i style="width:${bossHp}%"></i></div>
+    <div class="hearts">${Array.from({ length: 4 }, (_, i) => `<span class="${i < heroHp ? 'f' : ''}">♥</span>`).join('')}</div></div>
+    <div class="bking">${king()}</div>
+    <div class="cl c1">${cliche(0)}</div><div class="cl c2">${cliche(1)}</div><div class="cl c3">${cliche(2)}</div>
+    <div class="bhero">${hero(1.5)}<div class="spark"></div></div>
+    <div class="qbox"><p>${bossMsg}</p><div class="opts">${OPTS.map((o, i) => `<button data-ans="${i}">${o[0]}</button>`).join('')}</div></div></div>`;
+}
 function render(): void {
-  const body = { map: mapView, realms: realmsView, profile: profileView, skills: skillsView, elements: elementsView }[view]();
+  const body = { map: mapView, realms: realmsView, profile: profileView, skills: skillsView, elements: elementsView, idea: ideaView, boss: bossView }[view]();
   root.innerHTML = `${body}${side()}${hud()}`;
   root.querySelectorAll<HTMLElement>('[data-go]').forEach(b => b.addEventListener('click', () => { view = b.dataset.go as View; render(); }));
   root.querySelectorAll<HTMLElement>('[data-realm]').forEach(b => b.addEventListener('click', () => { view = 'realms'; render(); }));
+  root.querySelectorAll<HTMLElement>('[data-pick]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.pick!; picked = picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id].slice(0, 7); done = false; render(); }));
+  root.querySelectorAll<HTMLElement>('[data-exec]').forEach(b => b.addEventListener('click', () => { if (picked.length >= 2) { done = true; render(); } }));
+  root.querySelectorAll<HTMLElement>('[data-ans]').forEach(b => b.addEventListener('click', () => { const ok = OPTS[Number(b.dataset.ans)][1]; if (ok) { bossHp = Math.max(0, bossHp - 35); bossMsg = bossHp === 0 ? 'الحارس انهار! اتكسر الكليشيه 🎉' : 'ضربة موفقة! الحارس بيرد بكليشيه تاني…'; } else { heroHp = Math.max(0, heroHp - 1); bossMsg = 'ده نفس الكليشيه. جرّب تبدأ من إنسايت حقيقي.'; } render(); }));
   document.documentElement.dataset.view = view;
 }
 fit(); render();
