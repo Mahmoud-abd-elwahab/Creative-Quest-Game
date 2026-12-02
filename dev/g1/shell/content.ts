@@ -29,7 +29,3 @@ export const CHALLENGES: Challenge[] = [
   })),
 ];
 export const byRealm = (r: RealmId) => CHALLENGES.filter(c => c.realm === r);
-// Progress: NEW save key. The legacy key creative-quest-2d-v02 is never read or written here.
-const KEY = 'creative-quest-shell-progress-v1';
-export function loadDone(): Record<string, number> { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { return {}; } }
-export function markDone(id: string): void { const d = loadDone(); if (!d[id]) { d[id] = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* storage blocked */ } } }

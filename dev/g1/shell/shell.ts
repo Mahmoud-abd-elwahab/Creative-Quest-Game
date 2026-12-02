@@ -1,10 +1,14 @@
 import type { RealmId } from './data';
-import { REALMS, PLAYER, STATS, ELEMENTS, SKILLS, EDGES, type Realm } from './data';
-import { CHALLENGES, byRealm, loadDone, markDone, type Challenge } from './content';
+import { REALMS, STATS, ELEMENTS, SKILLS, EDGES, type Realm } from './data';
+import { CHALLENGES, byRealm } from './content';
+import { getSave, persist, award, levelOf, XP_PER_LEVEL, MAX_HEARTS, resetAll } from './save';
+import { levelsOf, stats as lvStats, type Level } from './levels';
+import { splitStages, BOSS_ART } from './boss';
+import { GALLERY } from './gallery';
 import { asset, WORLD_NAMES, WORLD_AR } from './assets';
 import { icon, hero, scenery, island, peak, king, cliche } from './art';
 
-type View = 'map' | 'realms' | 'profile' | 'skills' | 'elements' | 'idea' | 'boss' | 'run' | 'levels' | 'challenge';
+type View = 'map' | 'realms' | 'profile' | 'skills' | 'elements' | 'idea' | 'boss' | 'run' | 'levels' | 'challenge' | 'gallery' | 'bossfight';
 const root = document.getElementById('game')!;
 const stage = document.getElementById('stage')!;
 let curRealm: RealmId = 'observation';
@@ -26,31 +30,40 @@ const POS: Record<string, [number, number, number]> = {
 };
 const MENU: [View, string, string, string][] = [
   ['map', 'الخريطة', 'map', ''], ['skills', 'المهارات', 'skills', ''], ['elements', 'المخزون', 'bag', ''],
-  ['daily' as View, 'التحديات اليومية', 'list', '!'], ['library' as View, 'المكتبة الإبداعية', 'book', ''],
+  ['daily' as View, 'التحديات اليومية', 'list', '!'], ['gallery', 'المكتبة والأصول', 'book', ''],
 ];
 
+const img = (p: string, w: number) => `<img class="spr" src="${asset(p) ?? ''}" width="${w}" alt="">`;
 function hud(): string {
-  const p = PLAYER;
+  const sv = getSave(); const lv = levelOf(sv.xp); const into = sv.xp % XP_PER_LEVEL; const bossWins = Object.values(sv.bosses).filter(b => b.won).length;
   return `<header class="hud">
     <div class="logo"><div class="logoEn">CREATIVE<br><span>QUEST</span></div><div class="logoAr">رحلة المبدع</div></div>
     <button class="avatar" data-go="profile" aria-label="الشخصية"><div class="face">${hero(.34)}</div></button>
-    <div class="xpbox"><div class="lv">Lv. ${p.level}</div><div class="xpbar"><i style="width:${p.xp / p.xpMax * 100}%"></i></div><small>XP ${p.xp.toLocaleString('en')} / ${p.xpMax.toLocaleString('en')}</small></div>
-    <div class="res"><span class="pill">${icon('bolt', '#fbbf24', 18)}<b>${p.energy}/${p.energyMax}</b><em>+</em></span>
-    <span class="pill"><span class="coin"></span><b>${p.coins.toLocaleString('en')}</b><em>+</em></span>
-    <span class="pill">${icon('gem', '#c084fc', 18)}<b>${p.gems}</b><em>+</em></span>
+    <div class="xpbox"><div class="lv">Lv. ${lv}</div><div class="xpbar"><i style="width:${into / XP_PER_LEVEL * 100}%"></i></div><small>XP ${sv.xp} · ${into} / ${XP_PER_LEVEL}</small></div>
+    <div class="res"><span class="pill hearts">${Array.from({ length: MAX_HEARTS }, (_, i) => `<i class="${i < sv.hearts ? 'f' : ''}">♥</i>`).join('')}</span>
+    <span class="pill">${img('rewards/coin.webp', 22)}<b>${sv.coins}</b></span>
+    <span class="pill">${img('rewards/gem.webp', 18)}<b>${bossWins}</b></span>
     <button class="gear" aria-label="الإعدادات">${icon('gear', '#e5e7eb', 22)}</button></div>
   </header>`;
 }
 function side(): string {
-  return `<nav class="side">${MENU.map(([v, label, ic, badge]) => `<button class="${v === view ? 'on' : ''}" ${['map','skills','elements'].includes(v) ? `data-go="${v}"` : 'data-soon="1" title="قريبًا"'}>${icon(ic, v === view ? '#7dd3fc' : '#cbd5e1', 24)}<span>${label}</span>${badge ? `<i class="badge">${badge}</i>` : ''}</button>`).join('')}
+  return `<nav class="side">${MENU.map(([v, label, ic, badge]) => `<button class="${v === view ? 'on' : ''}" ${['map','skills','elements','gallery'].includes(v) ? `data-go="${v}"` : 'data-soon="1" title="قريبًا"'}>${icon(ic, v === view ? '#7dd3fc' : '#cbd5e1', 24)}<span>${label}</span>${badge ? `<i class="badge">${badge}</i>` : ''}</button>`).join('')}
     <button data-soon="1" title="قريبًا">${icon('trophy', '#cbd5e1', 24)}<span>الإنجازات</span></button></nav>`;
 }
-function realmLabel(r: Realm): string {
+function realmState(r: Realm): Realm['state'] {
+  const sv = getSave(); const real = r.worlds.flatMap(w => levelsOf(w)).filter(l => !l.placeholder);
+  const dn = real.filter(l => sv.done[l.key]).length;
+  if (real.length && dn === real.length) return 'done';
+  const first = REALMS.find(x => { const rl = x.worlds.flatMap(w => levelsOf(w)).filter(l => !l.placeholder); return rl.some(l => !sv.done[l.key]); });
+  return first && first.id === r.id ? 'current' : 'open';
+}
+function realmLabel(r0: Realm): string {
+  const r = { ...r0, state: realmState(r0) };
   const [x, y] = POS[r.id];
   const mark = r.state === 'done' ? `<i class="mk ok">${icon('check', '#fff', 18)}</i>` : '';
-  return `<button class="rl ${r.state}" data-realm="${r.id}" style="left:${x}px;top:${y + 78}px;--c:${r.color}">${mark}
+  return `<button class="rl ${r.state}" data-realmgo="${r.id}" style="left:${x}px;top:${y + 78}px;--c:${r.color}">${mark}
     <b>${r.ar}</b><small>${r.en}</small><small class="rng" dir="ltr">(${r.from} - ${r.to})</small></button>
-    <div class="badgeIc" style="left:${x - 14}px;top:${y - 96}px;--c:${r.color}">${icon(r.icon, r.color, 30)}</div>`;
+    <div class="badgeIc" data-realmgo="${r.id}" style="left:${x - 14}px;top:${y - 96}px;--c:${r.color}">${icon(r.icon, r.color, 30)}</div>`;
 }
 function mapView(): string {
   const order = ['observation', 'insight', 'strategy', 'ideation', 'execution', 'peak'];
@@ -63,21 +76,24 @@ function mapView(): string {
     ${REALMS.map(realmLabel).join('')}
     <button class="rl locked" style="left:${px}px;top:${py + 80}px;--c:#c4b5fd">${icon('lock', '#e9d5ff', 18)}<b>قمة الإبداع</b><small>Creative Peak</small></button>
     <div class="heroOnMap" style="left:${POS.ideation[0] - 215}px;top:${POS.ideation[1] - 60}px">${hero(.9)}</div>
-    <div class="demoNav"><button data-go="idea">صناعة الفكرة</button><button data-go="boss">حارس التكرار</button><button data-go="run">مرحلة الملاحظة</button></div><button class="cta" data-go="realms">اختر عالمك القادم ◂</button></div>`;
+    <div class="demoNav"><button data-go="idea">صناعة الفكرة</button><button data-boss="OBS-05">بوس: ملك الافتراضات</button><button data-go="run">مرحلة الملاحظة</button></div><button class="cta" data-go="realms">اختر عالمك القادم ◂</button></div>`;
 }
 function realmsView(): string {
-  return `<div class="view panelbg"><h2>اختر عالمك القادم</h2><div class="cards">${REALMS.map(r => `
+  return `<div class="view panelbg"><h2>اختر عالمك القادم</h2><div class="cards">${REALMS.map(r0 => { const r = { ...r0, state: realmState(r0) }; return `
     <article class="rc ${r.state}" style="--c:${r.color};--g:${r.glow}">
       <div class="arch">${r.worlds.map(w => asset(`worlds/${w}.webp`) ? `<div class="wstrip"><img src="${asset(`worlds/${w}.webp`)}" alt=""><span>${WORLD_AR[w]} · ${WORLD_NAMES[w]}</span></div>` : '').join('') || `<svg viewBox="-130 -110 260 260"><g transform="scale(.9)">${island(r.id)}</g></svg>`}</div>
       <div class="ico">${icon(r.icon, r.color, 40)}</div><h3>${r.ar}</h3><small>${r.en}</small>
       <span class="rng" dir="ltr">${r.from} - ${r.to}</span><p>${r.worlds.length} عوالم · ${(r.to - r.from + 1)} مستوى</p>
       ${r.state === 'done' ? `<i class="mk ok">${icon('check', '#fff', 18)}</i><button class="go" data-realmgo="${r.id}">راجع</button>` : `<button class="go" data-realmgo="${r.id}">${r.state === 'current' ? 'كمّل' : 'ادخل'}</button>`}
-    </article>`).join('')}</div></div>`;
+    </article>`; }).join('')}</div></div>`;
 }
+function realmPct(id: RealmId): number { const sv = getSave(); const L = REALMS.find(r => r.id === id)!.worlds.flatMap(w => levelsOf(w)); return Math.round(L.filter(l => sv.done[l.key]).length / L.length * 100); }
 function profileView(): string {
-  return `<div class="view panelbg profile"><div class="ph">${hero(2.1)}</div><div class="pi"><h2>الشخصية</h2><h3>${PLAYER.name} <em>Lv. ${PLAYER.level}</em></h3>
-    <div class="xpbar big"><i style="width:${PLAYER.xp / PLAYER.xpMax * 100}%"></i></div>
-    ${STATS.map(s => `<div class="stat">${icon(s.icon, s.color, 26)}<span>${s.ar}</span><div class="bar"><i style="width:${s.v}%;background:${s.color}"></i></div><b>${s.v}</b></div>`).join('')}</div></div>`;
+  const sv = getSave(); const lv = levelOf(sv.xp); const map: Record<string, RealmId> = { Observation: 'observation', Ideation: 'ideation', Concepting: 'insight', Strategy: 'strategy', Execution: 'execution' };
+  return `<div class="view panelbg profile"><div class="ph">${hero(2.1)}</div><div class="pi"><h2>الشخصية</h2><h3>Mahmoud <em>Lv. ${lv}</em></h3>
+    <div class="xpbar big"><i style="width:${(sv.xp % XP_PER_LEVEL) / XP_PER_LEVEL * 100}%"></i></div>
+    ${STATS.map(st => { const v = realmPct(map[st.en]); return `<div class="stat">${icon(st.icon, st.color, 26)}<span>${st.ar}</span><div class="bar"><i style="width:${v}%;background:${st.color}"></i></div><b>${v}%</b></div>`; }).join('')}
+    <p class="note2">النسبة = تحديات خلصتها في العالم ده من 20. الـXP مشاركة مش إتقان.</p><button class="exec2" data-reset="1">مسح التقدم</button></div></div>`;
 }
 function skillsView(): string {
   const byId = Object.fromEntries(SKILLS.map(s => [s.id, s]));
@@ -90,37 +106,71 @@ function elementsView(): string {
     <article class="el" style="--c:${e.color}">${icon(e.icon, e.color, 52)}<h3>${e.ar}</h3><small>${e.en}</small><span>Lv. ${e.lv}</span></article>`).join('')}</div></div>`;
 }
 
-const TRAY = [
-  { id: 'sport', ar: 'رياضة', color: '#22c55e', icon: 'trophy' }, { id: 'wallet', ar: 'دفع إلكتروني', color: '#f59e0b', icon: 'bag' },
-  { id: 'youth', ar: 'شباب', color: '#38bdf8', icon: 'people' }, { id: 'music', ar: 'موسيقى', color: '#c084fc', icon: 'star' },
-  { id: 'family', ar: 'عيلة', color: '#fb7185', icon: 'people' }, { id: 'save', ar: 'توفير', color: '#4ade80', icon: 'bars' },
+// ---------- idea crafting (fed by pack briefs) ----------
+const BRIEFS = CHALLENGES.filter(c => !c.boss);
+const ELEMS = [
+  { id: 'obs', ar: 'ملاحظة', ic: 'eye', c: '#4ade80', hint: 'إيه الحقيقة اللي لاحظتها في الـBrief؟' },
+  { id: 'aud', ar: 'جمهور', ic: 'people', c: '#38bdf8', hint: 'مين الجمهور وإيه حالته/احتياجه؟' },
+  { id: 'ten', ar: 'توتر', ic: 'target', c: '#f87171', hint: 'إيه التوتر أو المشكلة الحقيقية؟' },
+  { id: 'ins', ar: 'إنسايت', ic: 'brain', c: '#c084fc', hint: 'إيه الإنسايت اللي بيربط الملاحظة بالتوتر؟' },
+  { id: 'tru', ar: 'حقيقة المنتج', ic: 'bag', c: '#fbbf24', hint: 'إيه الحاجة الحقيقية الوحيدة اللي المنتج بيقدمها؟' },
+  { id: 'mec', ar: 'ميكانيزم', ic: 'cube', c: '#a78bfa', hint: 'إزاي الفكرة هتتنفذ بشكل ملموس؟' },
+  { id: 'cta', ar: 'CTA', ic: 'bulb', c: '#fde047', hint: 'إيه الخطوة اللي هيعملها الجمهور؟' },
 ];
-let picked: string[] = ['sport', 'wallet', 'youth'];
-let done = false;
-const IDEAS: Record<string, string> = { 'sport+wallet+youth': 'ادفع وإنت في المدرج: تذكرة الماتش جوه المحفظة وجوايز للشباب على كل تشجيع' };
+let briefIdx = Math.max(0, BRIEFS.findIndex(c => c.world === 'ideas'));
+let ideaEls: string[] = ['ins', 'mec'];
+let ideaLines: Record<string, string> = {};
+let ideaDone = false;
 function ideaView(): string {
-  const key = [...picked].sort().join('+');
-  const title = IDEAS[['sport', 'wallet', 'youth'].filter(x => picked.includes(x)).join('+')] ?? (picked.length >= 2 ? 'فكرة جديدة من ' + picked.map(id => TRAY.find(t => t.id === id)!.ar).join(' + ') : 'اختار عنصرين على الأقل');
-  void key;
-  const chip = (id: string) => { const t = TRAY.find(x => x.id === id)!; return `<div class="chip" style="--c:${t.color}">${icon(t.icon, t.color, 44)}<b>${t.ar}</b></div>`; };
-  const eq = picked.slice(0, 3).map(chip).join('<span class="op">+</span>');
-  return `<div class="view panelbg idea"><h2>صناعة الفكرة</h2><p class="sub">ادمج العناصر المناسبة لتكوين فكرة فريدة</p>
-    <div class="eq">${eq || '<span class="empty">اختار عناصر من تحت</span>'}<span class="op">=</span><div class="result ${picked.length >= 2 ? 'ok' : ''}">${icon('trophy', '#fde047', 56)}<small>${title}</small></div></div>
-    <div class="slots">${Array.from({ length: 7 }, (_, i) => `<div class="slot">${picked[i] ? `<span>${TRAY.find(t => t.id === picked[i])!.ar}</span>` : ''}</div>`).join('')}</div>
-    <div class="tray">${TRAY.map(t => `<button class="tc ${picked.includes(t.id) ? 'sel' : ''}" data-pick="${t.id}" style="--c:${t.color}">${icon(t.icon, t.color, 30)}<span>${t.ar}</span></button>`).join('')}</div>
-    <button class="exec ${picked.length >= 2 ? '' : 'dis'}" data-exec="1">${done ? 'تم تنفيذ الفكرة ✓' : 'نفذ الفكرة ◂'}</button></div>`;
+  const b = BRIEFS[briefIdx];
+  const tray = ELEMS.map(e => `<button class="tc ${ideaEls.includes(e.id) ? 'sel' : ''}" data-ielt="${e.id}" style="--c:${e.c}">${icon(e.ic, e.c, 30)}<span>${e.ar}</span></button>`).join('');
+  const lines = ELEMS.filter(e => ideaEls.includes(e.id)).map(e => `<label class="il" style="--c:${e.c}"><b>${e.ar}</b><input data-iline="${e.id}" placeholder="${e.hint}" value="${(ideaLines[e.id] ?? '').replace(/"/g, '&quot;')}"></label>`).join('');
+  const card = ELEMS.filter(e => ideaEls.includes(e.id) && (ideaLines[e.id] ?? '').trim()).map(e => `<p><b style="color:${e.c}">${e.ar}:</b> ${ideaLines[e.id]}</p>`).join('');
+  const crit = ideaDone ? `<div class="fb"><h4>راجع فكرتك على معايير الـBrief</h4>${b.criteria.map(x => `<label><input type="checkbox"> ${x}</label>`).join('')}<p class="note">تقييم ذاتي. بطاقة الفكرة اتحفظت (${getSave().ideas.length}).</p></div>` : '';
+  return `<div class="view panelbg idea"><h2>صناعة الفكرة <small>من Brief حقيقي في حزمة المحتوى</small></h2>
+    <div class="brief"><div class="bnav"><button data-bnav="-1">▸</button><small>${b.id} · ${b.sector} · ${briefIdx + 1}/${BRIEFS.length}</small><button data-bnav="1">◂</button></div><p>${b.scenario}</p></div>
+    <div class="tray">${tray}</div><div class="ilines">${lines || '<span class="empty">اختار عناصر</span>'}</div>
+    ${card ? `<div class="icard">${img('vfx/crystal.webp', 54)}<div><h4>بطاقة الفكرة</h4>${card}</div></div>` : ''}
+    <button class="exec ${ideaEls.filter(e => (ideaLines[e] ?? '').trim().length >= 8).length >= 2 ? '' : 'dis'}" data-iexec="1">${ideaDone ? 'تم حفظ الفكرة ✓' : 'نفذ الفكرة ◂'}</button>${crit}</div>`;
 }
-let bossHp = 70, heroHp = 4, bossMsg = 'الحارس بيقول: "أي إعلان رمضاني لازم فيه فانوس وعيلة على الفطار!" إيه أقوى رد؟';
-const OPTS = [['نكرر نفس المشهد بس بألوان أحلى', false], ['نبدأ من حقيقة جديدة عن الجمهور ونقلب التوقع', true], ['نضيف مشاهير ونخلص', false]] as [string, boolean][];
+// ---------- backgrounds, mentor, rewards, fx ----------
+function bgFor(world: string, n: number): string {
+  if (world === 'w01') return asset(n < 10 ? `levels/e0${n}.webp` : 'levels/b01.webp') ?? '';
+  const m: Record<string, string> = { w02: 'levels/lv01.webp', w03: 'levels/lv02.webp', w04: 'levels/lv02.webp', w09: 'levels/lv03.webp', w10: 'levels/lv03.webp' };
+  return asset(m[world] ?? `worlds/${world}.webp`) ?? '';
+}
+const lyt = (world: string, n: number) => (world === 'w01' ? `<figure class="lyt"><img src="${bgFor(world, n)}" alt=""><figcaption>Layout study (من الـArt Pack)</figcaption></figure>` : '');
+const mentor = (i: number, say: string) => `<div class="mentor"><img src="${asset(`npcs/npc${(i % 5) + 1}.webp`) ?? ''}" alt=""><p>${say}</p></div>`;
+let reward: { title: string; xp: number; coins: number; chest: string; gem?: boolean } | null = null;
+let fx = '';
+const fxHtml = () => (fx ? `<img class="fx" src="${asset(`vfx/${fx}.webp`) ?? ''}" alt="">` : '');
+function rewardHtml(): string {
+  if (!reward) return '';
+  const r = reward;
+  return `<div class="rwd"><div class="rbox"><img class="ringfx" src="${asset('vfx/ring.webp') ?? ''}" alt=""><img class="chest" src="${asset(`rewards/${r.chest}.webp`) ?? ''}" alt=""><h3>${r.title}</h3>
+    <div class="rrow"><span>${img('rewards/xp.webp', 34)} +${r.xp} XP</span>${r.coins ? `<span>${img('rewards/coin.webp', 26)} +${r.coins}</span>` : ''}${r.gem ? `<span>${img('rewards/gem.webp', 22)} +1</span>` : ''}</div>
+    <button class="exec2" data-rclose="1">تمام</button></div></div>`;
+}
+// ---------- boss fight (multi-stage, from pack boss briefs) ----------
+let curBoss = 'OBS-05'; let bossMsg = ''; let showBrief = false; let bossReview = false;
+function bossSave(id: string) { const sv = getSave(); return (sv.bosses[id] ??= { stage: 0, answers: [], hearts: MAX_HEARTS }); }
 function bossView(): string {
-  return `<div class="view boss"><div class="bossbg"></div>
-    <div class="bhud"><div class="bname"><b>حارس التكرار</b><small>The Cliché King</small></div><div class="hpbar"><i style="width:${bossHp}%"></i></div>
-    <div class="hearts">${Array.from({ length: 4 }, (_, i) => `<span class="${i < heroHp ? 'f' : ''}">♥</span>`).join('')}</div></div>
-    <div class="bking">${king()}</div>
-    <div class="cl c1">${cliche(0)}</div><div class="cl c2">${cliche(1)}</div><div class="cl c3">${cliche(2)}</div>
-    <div class="bhero">${hero(1.5)}<div class="spark"></div></div>
-    <div class="qbox"><p>${bossMsg}</p><div class="opts">${OPTS.map((o, i) => `<button data-ans="${i}">${o[0]}</button>`).join('')}</div></div></div>`;
+  const c = CHALLENGES.find(x => x.id === curBoss)!; const art = BOSS_ART[c.id]; const { stages, split } = splitStages(c.task); const bs = bossSave(c.id); const sv = getSave();
+  const n = stages.length; const hp = bs.won ? 0 : Math.round((n - bs.stage) / n * 100);
+  const bg = art.bg ? asset(art.bg) : asset(`worlds/${WORLD_OF[c.realm] ?? 'w01'}.webp`);
+  const final = bs.stage >= n;
+  const panel = bs.won ? `<div class="qbox"><p>الحارس انهار. اتحفظ إنجازك. (XP مشاركة، مش دليل إتقان.)</p><button class="exec2" data-go="levels">رجوع للمستويات</button></div>`
+    : final ? `<div class="qbox rev"><h4>خلصت كل المراحل. راجع نفسك على المعايير</h4>${c.criteria.map(x => `<label><input type="checkbox"> ${x}</label>`).join('')}${c.reference ? `<h4>إجابة مرجعية</h4><p>${c.reference}</p>` : ''}${c.traps.map(t => `<p class="note">• ${t}</p>`).join('')}<button class="exec2" data-bossfinish="1">اعتبر الحارس هُزم</button></div>`
+    : `<div class="qbox"><div class="stg">المرحلة ${bs.stage + 1} / ${n}</div>${showBrief ? `<p class="scn">${c.scenario}</p>` : ''}<p class="task"><b>${stages[bs.stage]}</b></p>${bossMsg ? `<p class="bmsg">${bossMsg}</p>` : ''}
+      <textarea id="bans" placeholder="اكتب إجابتك للمرحلة دي…">${bs.answers[bs.stage] ?? ''}</textarea><div class="brow"><button class="exec2" data-bossgo="1">اضرب ◂</button><button class="back" data-brief="1">${showBrief ? 'اخفي الـBrief' : 'اعرض الـBrief'}</button><small>${split === 'numbered' ? 'المراحل من نص البوس نفسه' : 'المراحل مقسومة آليًا من جملة البوس'}</small></div></div>`;
+  return `<div class="view boss"><div class="bossbg" style="background-image:linear-gradient(#0a0f2acc,#0a0f2aee),url(${bg})"></div>${c.id === 'OBS-05' ? `<figure class="lyt bl"><img src="${asset('levels/b01.webp') ?? ''}" alt=""><figcaption>B01 layout study</figcaption></figure>` : ''}
+    <img class="prop pb1" src="${asset('props/p02.webp') ?? ''}" alt=""><img class="prop pb2" src="${asset('props/p08.webp') ?? ''}" alt="">
+    <div class="bhud"><div class="bname"><b>${art.name} <small>· ${c.title}</small></b><small>${art.en} · ${c.id}</small></div><div class="hpbar"><i style="width:${hp}%"></i></div>
+    <div class="hearts">${Array.from({ length: MAX_HEARTS }, (_, i) => `<span class="${i < sv.hearts ? 'f' : ''}">♥</span>`).join('')}</div></div>
+    <div class="bking"><img class="${art.pixel ? 'pix' : ''}" src="${asset(art.img) ?? ''}" alt="${art.en}"></div>
+    <div class="bhero">${hero(1.2)}</div><button class="back topback" data-go="levels">◂ رجوع</button>${fxHtml()}${panel}${rewardHtml()}</div>`;
 }
+const WORLD_OF: Record<string, string> = { observation: 'w02', insight: 'w04', strategy: 'w06', ideation: 'w08', execution: 'w10' };
 
 function runView(): string {
   return `<div class="view run"><canvas id="rc" width="1280" height="720"></canvas>
@@ -130,7 +180,9 @@ function runView(): string {
 function startRun(): void {
   const c = document.getElementById('rc') as HTMLCanvasElement | null; if (!c) return;
   const g = c.getContext('2d')!;
-  const img = new Image(); img.src = asset('hero/hero.webp') ?? '';
+  const load = (p: string) => { const i = new Image(); i.src = asset(p) ?? ''; return i; };
+  const img = load('hero/hero.webp'); const T = { ground: load('tiles/m02.webp'), plat: load('tiles/t04.webp'), arch: load('tiles/m18.webp'), lamp: load('props/p04.webp'), banner: load('props/p02.webp'), tree: load('props/p09.webp'), crate: load('tiles/m21.webp'), crystal: load('props/p08.webp'), drone: load('enemies/drone.webp'), portal: load('vfx/portal_ring.webp') };
+  const drone = { x: 700, y: 330, dir: 1 };
   const plats = [[0, 600, 520, 120], [620, 600, 300, 120], [1020, 600, 260, 120], [330, 470, 150, 22], [700, 430, 170, 22], [900, 330, 150, 22]];
   let bulbs = [[400, 420], [770, 380], [960, 280], [1100, 540]].map(b => ({ x: b[0], y: b[1], got: false }));
   const p = { x: 230, y: 380, vx: 0, vy: 0, on: false, face: 1 }; const keys: Record<string, boolean> = {};
@@ -157,48 +209,94 @@ function startRun(): void {
   function draw() {
     const sky = g.createLinearGradient(0, 0, 0, 720); sky.addColorStop(0, '#3b2a6b'); sky.addColorStop(.6, '#b86a8a'); sky.addColorStop(1, '#f2a65a'); g.fillStyle = sky; g.fillRect(0, 0, 1280, 720);
     g.fillStyle = '#2a1d4e'; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(i * 260 - 40, 600); g.lineTo(i * 260 + 90, 380 + (i % 2) * 60); g.lineTo(i * 260 + 220, 600); g.fill(); }
-    for (const [x, y, w, h] of plats) { g.fillStyle = '#5a3a22'; g.fillRect(x, y, w, h); g.fillStyle = '#4ea35a'; g.fillRect(x, y, w, 14); }
+    g.drawImage(T.tree, 60, 420, 150, 190); g.drawImage(T.lamp, 560, 380, 50, 170); g.drawImage(T.banner, 960, 420, 64, 98); g.drawImage(T.crystal, 1120, 520, 70, 66); g.drawImage(T.crate, 470, 540, 62, 62);
+    plats.forEach(([x, y, w, h], i) => { if (i < 3) { for (let tx = x; tx < x + w; tx += 160) { g.save(); g.beginPath(); g.rect(x, y - 10, w, h + 10); g.clip(); g.drawImage(T.ground, tx, y - 8, 164, 130); g.restore(); } } else { g.drawImage(T.plat, x - 6, y - 14, w + 12, 54); } });
+    drone.x += drone.dir * 2; if (drone.x > 880 || drone.x < 560) drone.dir *= -1; const dy = drone.y + Math.sin(drone.x / 20) * 14; g.drawImage(T.drone, drone.x, dy, 60, 60);
+    if (Math.hypot(drone.x + 30 - (p.x + 28), dy + 30 - (p.y + 40)) < 48) { p.x = 230; p.y = 380; p.vy = 0; }
     for (const b of bulbs) if (!b.got) { g.fillStyle = '#fde04788'; g.beginPath(); g.arc(b.x, b.y, 30, 0, 7); g.fill(); g.fillStyle = '#fde047'; g.beginPath(); g.arc(b.x, b.y, 14, 0, 7); g.fill(); g.fillRect(b.x - 6, b.y + 12, 12, 10); }
-    g.strokeStyle = bulbs.every(b => b.got) ? '#fbbf24' : '#7c6a3a'; g.lineWidth = 8; g.beginPath(); g.ellipse(portal.x + 30, portal.y + 60, 40, 70, 0, 0, 7); g.stroke();
+    g.drawImage(T.arch, portal.x - 40, portal.y - 20, 130, 142); if (bulbs.every(b => b.got)) { g.globalCompositeOperation = 'screen'; g.drawImage(T.portal, portal.x - 30, portal.y + 20, 110, 80); g.globalCompositeOperation = 'source-over'; }
     g.save(); if (p.face < 0) { g.translate(p.x + W, p.y); g.scale(-1, 1); g.drawImage(img, 0, 0, W, H); } else g.drawImage(img, p.x, p.y, W, H); g.restore();
   }
   img.onload = () => requestAnimationFrame(step);
 }
 
-function levelsView(): string {
-  const r = REALMS.find(x => x.id === curRealm)!; const list = byRealm(curRealm); const done = loadDone();
-  return `<div class="view panelbg"><h2 style="color:${r.color}">${r.ar} <small>${list.length} تحدي جاهز من ${r.to - r.from + 1} مستوى</small></h2>
-    <div class="wbanner">${r.worlds.map(w => `<div class="wstrip big"><img src="${asset(`worlds/${w}.webp`) ?? ''}" alt=""><span>${WORLD_AR[w]} · ${WORLD_NAMES[w]}</span></div>`).join('')}</div>
-    <p class="sub">كل التحديات مسودات من حزمة المحتوى، لسه مش معتمدة ولا متجربة.</p>
-    <div class="lvl">${list.length ? list.map(c => `<button class="lvb ${c.boss ? 'boss' : ''} ${done[c.id] ? 'dn' : ''}" data-ch="${c.id}"><b>${c.boss ? 'Boss' : c.id}</b><span>${c.title}</span><small>${c.sector} · صعوبة ${c.difficulty}</small>${done[c.id] ? icon('check', '#4ade80', 20) : ''}</button>`).join('') : '<p class="empty">مفيش محتوى للعالم ده لسه</p>'}</div></div>`;
+// ---------- levels (10 worlds x 10 levels) ----------
+function levelTile(l: Level): string {
+  const sv = getSave(); const dn = !!sv.done[l.key];
+  const title = l.ch ? l.ch.title : l.boss ? 'بوس: مكان محجوز' : 'مكان محجوز';
+  const sub = l.ch ? `${l.ch.sector} · صعوبة ${l.ch.difficulty}` : 'محتوى لسه هيتضاف';
+  const kind = l.ch ? (l.boss ? 'boss' : '') : 'ph';
+  return `<button class="lvb ${kind} ${dn ? 'dn' : ''}" data-lv="${l.key}"><b>${l.boss ? 'Boss' : l.n}</b><span>${title}</span><small>${sub}</small>${dn ? icon('check', '#4ade80', 20) : l.ch ? '' : img('rewards/scroll.webp', 24)}</button>`;
 }
+function levelsView(): string {
+  const r = REALMS.find(x => x.id === curRealm)!; const sv = getSave();
+  const worldBlock = (w: string) => { const L = levelsOf(w); const real = L.filter(l => !l.placeholder).length; const dn = L.filter(l => sv.done[l.key]).length;
+    return `<section class="wsec"><div class="wstrip big"><img src="${asset(`worlds/${w}.webp`) ?? ''}" alt=""><span>${WORLD_AR[w]} · ${WORLD_NAMES[w]} <em>${dn}/${L.length} · ${real} جاهز، ${L.length - real} محجوز</em></span></div><div class="lvl">${L.map(levelTile).join('')}</div></section>`; };
+  return `<div class="view panelbg lvls"><button class="back" data-go="realms">◂ العوالم</button><h2 style="color:${r.color}">${r.ar} <small>10 مستويات × عالمين. التحديات من مسودات حزمة المحتوى، لسه مش معتمدة ولا متجربة.</small></h2>${r.worlds.map(worldBlock).join('')}</div>`;
+}
+function curLevel(): Level | undefined { return [...REALMS.flatMap(r => r.worlds)].flatMap(w => levelsOf(w)).find(l => l.key === curId); }
 function challengeView(): string {
-  const c = CHALLENGES.find(x => x.id === curId)!;
-  const st = c.struct;
+  const L = curLevel(); if (!L) { view = 'levels'; return levelsView(); } const c = L.ch; const sv = getSave();
+  const bg = `<div class="chbg" style="background-image:linear-gradient(#0a0f2ab8,#0a0f2af0),url(${bgFor(L.world, L.n)})"></div>`;
+  if (!c) return `<div class="view panelbg chal">${bg}<button class="back" data-go="levels">◂ رجوع</button><h2>مستوى ${L.n} · ${WORLD_AR[L.world]} <small>${L.key}</small></h2><div class="cardx">${img('rewards/scroll.webp', 56)}<p class="scn"><b>مكان محجوز (Placeholder).</b> المستوى ده لسه مفيهوش محتوى. هيتملى من دفعات محتوى جاية. مفيش XP عليه.</p></div></div>`;
+  const st = c.struct; const done = !!sv.done[c.id];
   const body = st ? `<div class="sx">${st.items.map((it, i) => `<div class="sxr"><span>${it.label}</span><select data-sel="${i}"><option value="">اختار…</option>${st.options.map(o => `<option ${picks[i] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>${submitted ? (picks[i] === st.key[i] ? '<i class="okm">✓</i>' : `<i class="nom">✗ ${st.key[i]}</i>`) : ''}</div>`).join('')}</div>`
-    : `<textarea id="ans" placeholder="اكتب إجابتك هنا…">${picks[0] ?? ''}</textarea>`;
+    : `<textarea id="ans" placeholder="اكتب إجابتك هنا…">${(sv.answers[c.id] ?? [])[0] ?? picks[0] ?? ''}</textarea>`;
   const after = submitted ? `<div class="fb"><h4>راجع نفسك على المعايير</h4>${c.criteria.map(x => `<label><input type="checkbox"> ${x}</label>`).join('')}
     ${c.reference ? `<h4>إجابة مرجعية</h4><p>${c.reference}</p>` : ''}${c.traps.length ? `<h4>فخاخ شائعة</h4>${c.traps.map(t => `<p>• ${t}</p>`).join('')}` : ''}
     <p class="note">تقييم ذاتي فقط. مفيش تصحيح تلقائي للكتابة الحرة، والـXP مشاركة مش دليل إتقان.</p></div>` : '';
-  return `<div class="view panelbg chal"><button class="back" data-go="levels">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.status === 'draft' ? 'مسودة' : 'مرشح'}</small></h2>
+  return `<div class="view panelbg chal">${bg}<button class="back" data-go="levels">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.status === 'draft' ? 'مسودة' : 'مرشح'}${done ? ' · خلصته ✓' : ''}</small></h2>
+    ${lyt(L.world, L.n)}${mentor(L.n, submitted ? 'كويس. راجع نفسك على المعايير تحت.' : 'اقرا السيناريو كويس وبعدين رد.')}
     <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${body}
-    ${submitted ? '' : '<button class="exec2" data-submit="1">تسليم</button>'}${after}</div></div>`;
+    ${submitted ? '' : '<button class="exec2" data-submit="1">تسليم</button>'}${after}</div>${rewardHtml()}</div>`;
 }
+// ---------- gallery ----------
+let gTab = 'bosses';
+function galleryView(): string {
+  const sec = GALLERY.find(g => g.id === gTab)!;
+  const flag = (f?: string) => f === 'low' ? '<i class="fl lo">دقة واطية</i>' : f === 'ref' ? '<i class="fl rf">مرجع</i>' : f === 'notapproved' ? '<i class="fl na">مش معتمد</i>' : '';
+  return `<div class="view panelbg gal"><h2>المكتبة والأصول <small>كل ملفات الـArt Pack، وفين اتستخدمت</small></h2>
+    <div class="gtabs">${GALLERY.map(g => `<button class="${g.id === gTab ? 'on' : ''}" data-gtab="${g.id}">${g.ar} <em>${g.items.length}</em></button>`).join('')}</div>
+    <div class="ggrid">${sec.items.map(i => `<figure class="gi"><div class="gimg"><img loading="lazy" src="${asset(i.img) ?? ''}" alt=""></div><figcaption><b>${i.title}</b>${flag(i.flag)}<small>${i.src} · ${i.native}</small><span>${i.use}</span></figcaption></figure>`).join('')}</div></div>`;
+}
+
 function render(): void {
-  const body = { map: mapView, realms: realmsView, profile: profileView, skills: skillsView, elements: elementsView, idea: ideaView, boss: bossView, run: runView, levels: levelsView, challenge: challengeView }[view]();
+  const body = { map: mapView, realms: realmsView, profile: profileView, skills: skillsView, elements: elementsView, idea: ideaView, boss: bossView, bossfight: bossView, run: runView, levels: levelsView, challenge: challengeView, gallery: galleryView }[view]();
   root.innerHTML = `${body}${side()}${hud()}`;
-  root.querySelectorAll<HTMLElement>('[data-go]').forEach(b => b.addEventListener('click', () => { view = b.dataset.go as View; render(); }));
-  root.querySelectorAll<HTMLElement>('[data-realm]').forEach(b => b.addEventListener('click', () => { view = 'realms'; render(); }));
-  root.querySelectorAll<HTMLElement>('[data-pick]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.pick!; picked = picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id].slice(0, 7); done = false; render(); }));
-  root.querySelectorAll<HTMLElement>('[data-exec]').forEach(b => b.addEventListener('click', () => { if (picked.length >= 2) { done = true; render(); } }));
-  root.querySelectorAll<HTMLElement>('[data-ans]').forEach(b => b.addEventListener('click', () => { const ok = OPTS[Number(b.dataset.ans)][1]; if (ok) { bossHp = Math.max(0, bossHp - 35); bossMsg = bossHp === 0 ? 'الحارس انهار! اتكسر الكليشيه 🎉' : 'ضربة موفقة! الحارس بيرد بكليشيه تاني…'; } else { heroHp = Math.max(0, heroHp - 1); bossMsg = 'ده نفس الكليشيه. جرّب تبدأ من إنسايت حقيقي.'; } render(); }));
-  root.querySelectorAll<HTMLElement>('[data-realmgo]').forEach(b => b.addEventListener('click', () => { curRealm = b.dataset.realmgo as RealmId; view = 'levels'; render(); }));
-  root.querySelectorAll<HTMLElement>('[data-ch]').forEach(b => b.addEventListener('click', () => { curId = b.dataset.ch!; submitted = false; picks = []; view = 'challenge'; render(); }));
+  const on = (sel: string, f: (el: HTMLElement) => void) => root.querySelectorAll<HTMLElement>(sel).forEach(b => b.addEventListener('click', () => f(b)));
+  on('[data-go]', b => { view = b.dataset.go as View; if (view === 'boss') view = 'bossfight'; render(); });
+  on('[data-realmgo]', b => { curRealm = b.dataset.realmgo as RealmId; view = 'levels'; render(); });
+  on('[data-boss]', b => { curBoss = b.dataset.boss!; bossMsg = ''; showBrief = false; view = 'bossfight'; render(); });
+  on('[data-lv]', b => { const L = [...REALMS.flatMap(r => r.worlds)].flatMap(w => levelsOf(w)).find(l => l.key === b.dataset.lv)!; curId = L.key;
+    if (L.ch?.boss && BOSS_ART[L.ch.id]) { curBoss = L.ch.id; bossMsg = ''; showBrief = false; view = 'bossfight'; } else { submitted = false; picks = []; view = 'challenge'; } render(); });
+  on('[data-gtab]', b => { gTab = b.dataset.gtab!; render(); });
+  on('[data-rclose]', () => { reward = null; render(); });
+  on('[data-reset]', () => { if (confirm('تمسح كل التقدم؟')) { resetAll(); render(); } });
+  // challenge
   root.querySelectorAll<HTMLSelectElement>('[data-sel]').forEach(b => b.addEventListener('change', () => { picks[Number(b.dataset.sel)] = b.value; }));
-  root.querySelectorAll<HTMLElement>('[data-submit]').forEach(b => b.addEventListener('click', () => { const ta = document.getElementById('ans') as HTMLTextAreaElement | null; if (ta) picks[0] = ta.value; submitted = true; markDone(curId); render(); }));
+  on('[data-submit]', () => { const ta = document.getElementById('ans') as HTMLTextAreaElement | null; if (ta) picks[0] = ta.value; submitted = true; const sv = getSave(); sv.answers[curId] = [...picks]; const first = award(curId, 20, 5); persist();
+    if (first) { reward = { title: 'خلصت التحدي', xp: 20, coins: 5, chest: 'chest_wood' }; } render(); });
+  // idea
+  on('[data-ielt]', b => { const id = b.dataset.ielt!; ideaEls = ideaEls.includes(id) ? ideaEls.filter(x => x !== id) : [...ideaEls, id]; ideaDone = false; render(); });
+  root.querySelectorAll<HTMLInputElement>('[data-iline]').forEach(i => i.addEventListener('input', () => { ideaLines[i.dataset.iline!] = i.value; ideaDone = false; }));
+  on('[data-bnav]', b => { briefIdx = (briefIdx + Number(b.dataset.bnav) + BRIEFS.length) % BRIEFS.length; ideaDone = false; render(); });
+  on('[data-iexec]', () => { if (ideaEls.filter(e => (ideaLines[e] ?? '').trim().length >= 8).length < 2) return; const sv = getSave(); sv.ideas.push({ brief: BRIEFS[briefIdx].id, lines: { ...ideaLines }, ts: Date.now() }); ideaDone = true; fx = 'crystal';
+    if (award('idea:' + BRIEFS[briefIdx].id, 15, 3)) reward = { title: 'فكرة اتنفذت', xp: 15, coins: 3, chest: 'chest_purple' }; persist(); render(); });
+  // boss
+  on('[data-brief]', () => { const t = document.getElementById('bans') as HTMLTextAreaElement | null; if (t) bossSave(curBoss).answers[bossSave(curBoss).stage] = t.value; showBrief = !showBrief; render(); });
+  on('[data-bossgo]', () => {
+    const t = document.getElementById('bans') as HTMLTextAreaElement; const c = CHALLENGES.find(x => x.id === curBoss)!; const bs = bossSave(curBoss); const sv = getSave(); const n = splitStages(c.task).stages.length;
+    bs.answers[bs.stage] = t.value;
+    if (t.value.trim().length < 25) { sv.hearts = Math.max(0, sv.hearts - 1); fx = 'dust'; bossMsg = 'إجابة قصيرة. الحارس مش شايف تفكير فيها (محتاج 25 حرف على الأقل). خسرت قلب.';
+      if (sv.hearts === 0) { bs.stage = 0; bs.answers = []; sv.hearts = MAX_HEARTS; bossMsg = 'القلوب خلصت. البوس رجع من أول مرحلة وقلوبك اتجددت.'; } }
+    else { bs.stage++; fx = bs.stage >= n ? 'burst' : 'slash'; bossMsg = ''; award(`${curBoss}#s${bs.stage}`, 30, 0); }
+    persist(); render(); });
+  on('[data-bossfinish]', () => { const bs = bossSave(curBoss); bs.won = true; fx = 'burst'; if (award(curBoss, 100, 25)) reward = { title: 'هزمت البوس', xp: 100, coins: 25, chest: 'chest_gold', gem: true }; persist(); render(); });
   if (view === 'run') startRun();
+  if (fx) { const f = fx; fx = ''; setTimeout(() => { root.querySelectorAll('.fx').forEach(e => e.remove()); void f; }, 900); }
   document.documentElement.dataset.view = view;
 }
-{ const q = new URLSearchParams(location.search); if (q.get('realm')) curRealm = q.get('realm') as RealmId; if (q.get('ch')) { curId = q.get('ch')!; if (q.get('done')) { submitted = true; picks = ['B', 'Unverified', 'Z']; } } }
+{ const q = new URLSearchParams(location.search); if (q.get('realm')) curRealm = q.get('realm') as RealmId; if (q.get('boss')) { curBoss = q.get('boss')!; view = 'bossfight'; } if (q.get('lv')) { curId = q.get('lv')!; view = 'challenge'; }
+  if (q.get('ch')) { curId = q.get('ch')!; view = 'challenge'; if (q.get('done')) { submitted = true; picks = ['B', 'Unverified', 'Z']; } } if (q.get('tab')) gTab = q.get('tab')!; }
 fit(); render();
-void stage;
+void stage; void lvStats;

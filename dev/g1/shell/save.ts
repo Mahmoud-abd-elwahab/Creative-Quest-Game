@@ -1,0 +1,30 @@
+// Save data. NEW key (v2). The legacy key creative-quest-2d-v02 is never read or written.
+// Migrates the earlier shell key (v1: {challengeId: timestamp}) once.
+export interface BossSave { stage: number; answers: string[]; won?: boolean; hearts: number }
+export interface IdeaSave { brief: string; lines: Record<string, string>; ts: number }
+export interface Save { v: 2; done: Record<string, number>; xp: number; hearts: number; bosses: Record<string, BossSave>; answers: Record<string, string[]>; ideas: IdeaSave[]; coins: number }
+export const MAX_HEARTS = 4;
+const KEY = 'creative-quest-shell-save-v2', OLD = 'creative-quest-shell-progress-v1';
+const fresh = (): Save => ({ v: 2, done: {}, xp: 0, hearts: MAX_HEARTS, bosses: {}, answers: {}, ideas: [], coins: 0 });
+let cache: Save | null = null;
+export function getSave(): Save {
+  if (cache) return cache;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { cache = { ...fresh(), ...JSON.parse(raw) }; return cache!; }
+    const s = fresh();
+    const old = localStorage.getItem(OLD);
+    if (old) { s.done = JSON.parse(old); s.xp = Object.keys(s.done).length * 20; s.coins = Object.keys(s.done).length * 5; }
+    cache = s;
+  } catch { cache = fresh(); }
+  return cache!;
+}
+export function persist(): void { try { localStorage.setItem(KEY, JSON.stringify(getSave())); } catch { /* storage blocked: progress lives for this session only */ } }
+export const XP_PER_LEVEL = 200;
+export const levelOf = (xp: number) => Math.floor(xp / XP_PER_LEVEL) + 1;
+// Participation XP only. Never proof of mastery (open answers have no auto-grading).
+export function award(id: string, xp: number, coins = 0): boolean {
+  const s = getSave(); if (s.done[id]) return false;
+  s.done[id] = Date.now(); s.xp += xp; s.coins += coins; persist(); return true;
+}
+export function resetAll(): void { cache = fresh(); persist(); }
