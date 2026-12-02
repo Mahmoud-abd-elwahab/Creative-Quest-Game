@@ -1,0 +1,519 @@
+{
+  "schema": "cq-content-candidates-v1",
+  "status": "not integrated; review required",
+  "purpose": "12 substantially different cognitive operations and response formats to supplement existing 30 draft questions",
+  "quests": [
+    {
+      "id": "CQ-N31",
+      "world": "observe",
+      "skill": "OBS",
+      "difficulty": 2,
+      "mode": "match",
+      "title": "مين قال إيه؟",
+      "sector": "خدمة عملاء / غسيل ملابس",
+      "scenario": "مركز غسيل خيالي عنده 3 مصادر: A) فاتورة #104 عليها اختيار تسليم يوم الخميس. B) سجل مكالمة #104 مكتوب فيه: «ينفع أغيّر الاستلام للجمعة؟». C) استبيان مجهول قال فيه شخص واحد: «التأخير بيضايقني». ادعاءات: 1) عميل #104 طلب تغيير اليوم، 2) كل العملاء متضايقين من التأخير، 3) فاتورة #104 تسليمها الأصلي الخميس.",
+      "task": "وصل كل ادعاء بالدليل اللي بيثبته، أو حطه في خانة «غير مثبت». متفسرش سبب طلب التغيير.",
+      "interaction": "اربط 3 كروت Claims بـEvidence Cards أو Unverified",
+      "answer_shape": {
+        "1": "B",
+        "2": "Unverified",
+        "3": "A"
+      },
+      "rubric": [
+        {
+          "criterion": "يعتمد على الدليل المطابق",
+          "points": 40
+        },
+        {
+          "criterion": "يرفض التعميم من شهادة واحدة",
+          "points": 35
+        },
+        {
+          "criterion": "يفصل السلوك عن الدافع",
+          "points": 25
+        }
+      ],
+      "reviewer_reference": "1→B، 2→Unverified، 3→A. الاستبيان المجهول مش دليل يخص العميل #104، ولا يثبت حالة كل العملاء.",
+      "feedback_on_errors": {
+        "wrong_source": "ربط الادعاء برقم أو مصدر غير مطابق؛ ارجع لنوع السجل وهويته.",
+        "overgeneralization": "«كل العملاء» استنتاج أكبر من دليل شخص واحد.",
+        "motivation": "طلب تغيير الاستلام مش إثبات للدافع."
+      },
+      "novelty_signature": "OBS|match-provenance|invoice-call-anonymous-survey|unsupported-universal|card-link|D2",
+      "release_status": "candidate_needs_playtest",
+      "is_fictional": true
+    },
+    {
+      "id": "CQ-N32",
+      "world": "observe",
+      "skill": "OBS",
+      "difficulty": 3,
+      "mode": "classify",
+      "title": "ما بين الرقم والاستنتاج",
+      "sector": "Event Analytics / متجر ألعاب",
+      "scenario": "متجر ألعاب خيالي سجّل يوم الأحد 120 زيارة لصفحة المنتج، 18 ضغطوا «تفاصيل الشحن»، و4 اشتروا. يوم الاثنين 200 زيارة و25 ضغطة و8 مشتريات. الإعلان اتغيّر والمنتج نفسه ما اتغيرش؛ مفيش معلومات عن مصدر الزيارات.",
+      "task": "صنّف 4 جُمل إلى Fact / Possible Interpretation / Unsupported: (A) عدد المشتريات زاد من 4 لـ8. (B) الإعلان الجديد هو السبب المؤكد لزيادة البيع. (C) ممكن يكون مصدر الزيارات مختلف. (D) نسبة الضغط على الشحن زادت.",
+      "interaction": "اسحب 4 Statements لـ3 صناديق",
+      "answer_shape": {
+        "A": "Fact",
+        "B": "Unsupported",
+        "C": "Possible Interpretation",
+        "D": "Unsupported"
+      },
+      "rubric": [
+        {
+          "criterion": "يحسب نسب مناسبة للمقارنة",
+          "points": 40
+        },
+        {
+          "criterion": "يميز السبب من الاحتمال",
+          "points": 35
+        },
+        {
+          "criterion": "يحافظ على مصدر البيانات المتاح",
+          "points": 25
+        }
+      ],
+      "reviewer_reference": "A: Fact؛ B: Unsupported كسبب مؤكد؛ C: Possible Interpretation؛ D: Unsupported لأن 18/120=15% بينما 25/200=12.5%، يعني نسبة الضغط انخفضت.",
+      "feedback_on_errors": {
+        "false_rate": "الأعداد زادت لكن معدل الضغط على الشحن انخفض؛ لازم تستخدم المقام.",
+        "causality": "تغيير الإعلان حصل بالتزامن، ومفيش ما يعزل تأثيره.",
+        "missing_segment": "مصدر الزيارات غير معروف، فاختلاف الجمهور احتمال فقط."
+      },
+      "novelty_signature": "OBS|rate-classification|two-day-funnel|causality-denominator|drag-buckets|D3",
+      "release_status": "candidate_needs_playtest",
+      "is_fictional": true
+    },
+    {
+      "id": "CQ-N33",
+      "world": "people",
+      "skill": "AUD",
+      "difficulty": 3,
+      "mode": "choose-test",
+      "title": "مين بيقرر فعلاً؟",
+      "sector": "اشتراك تطبيق عائلي",
+      "scenario": "تطبيق تعليم موسيقى خيالي: أم بتدفع الاشتراك، ابن 15 سنة بيستخدم التطبيق، ومدرّس اقترح التطبيق. في 5 مقابلات، الأم قالت إن الدفع السنوي قرارها، والابن قال إنه مش هيستخدم الدروس الطويلة. لم تُقَس نسب الاحتفاظ.",
+      "task": "اربط Buyer / User / Influencer بالشخص المناسب، وبعدها اختار خطوة بحث واحدة تختبر احتمال إن مدة الدرس أهم من السعر في الاستمرار: (A) نسأل الأم «أكيد السعر غالي؟»، (B) نتابع استخدام جلسات قصيرة وطويلة مع مقارنة السعر ثابت، (C) نسأل المدرس عن ذوقه الموسيقي.",
+      "interaction": "مطابقة الأدوار + قرار اختبار من 3 Cards",
+      "answer_shape": {
+        "buyer": "الأم",
+        "user": "الابن",
+        "influencer": "المدرس",
+        "test": "B"
+      },
+      "rubric": [
+        {
+          "criterion": "يفصل الأدوار بوضوح",
+          "points": 40
+        },
+        {
+          "criterion": "اختبار يعزل عامل مدة الدرس قدر الإمكان",
+          "points": 35
+        },
+        {
+          "criterion": "لا يدّعي سببًا مؤكّدًا من 5 مقابلات",
+          "points": 25
+        }
+      ],
+      "reviewer_reference": "الأم Buyer، الابن User، المدرس Influencer؛ B أدق خطوة مبدئية. ما نقدرش نعتبر مدة الدرس سببًا مؤكدًا قبل الاختبار.",
+      "feedback_on_errors": {
+        "roles": "اللي بيدفع مش بالضرورة هو اللي بيستخدم أو بيقترح.",
+        "leading": "السؤال الموجّه عن السعر بيخلق انحياز.",
+        "small_n": "5 مقابلات مؤشر نوعي، مش معدل سوق."
+      },
+      "novelty_signature": "AUD|role-map-test|payer-user-influencer|decision-conflict|match-plus-choice|D3",
+      "release_status": "candidate_needs_playtest",
+      "is_fictional": true
+    },
+    {
+      "id": "CQ-N34",
+      "world": "people",
+      "skill": "TEN",
+      "difficulty": 4,
+      "mode": "construct",
+      "title": "فرصة بين رغبتين",
+      "sector": "نقل أدوات موسيقية",
+      "scenario": "خدمة نقل أدوات خيالية بتوفر اختيار نافذة تسليم بين ساعتين، بدون ضمان عدم تلف أو ضمان سرعة. عازفة مستقلة قالت: «عايزة أضمن وقت وصول الآلة عشان أرتب بروفة، لكن بخاف أقيّد يومي بموعد أكون مشغولة فيه». دي شهادة حالة واحدة.",
+      "task": "ابن Tension واحدة بين رغبتين متعارضتين. بعد كده اكتب Hypothesis محتاجة تحقق، واختار Touchpoint واحد ممكن يختبر معنى نافذة التسليم من غير اختراع Safety Claim.",
+      "interaction": "كوّن 3 بطاقات: Desire ↔ Fear ثم Hypothesis ثم Test",
+      "answer_shape": {
+        "must_include": [
+          "الرغبة في تخطيط البروفة",
+          "الخوف من الالتزام بموعد ضيق",
+          "نافذة ساعتين هي الحقيقة المتاحة",
+          "اختبار بعملاء أكثر"
+        ]
+      },
+      "rubric": [
+        {
+          "criterion": "يوضح القوتين المتعارضتين",
+          "points": 40
+        },
+        {
+          "criterion": "يتجنب تعميم دوافع شخص واحد",
+          "points": 35
+        },
+        {
+          "criterion": "يربط الاختبار بميزة مثبتة",
+          "points": 25
+        }
+      ],
+      "reviewer_reference": "مثال دفاعي: «عايزة أرتّب يوم البروفة بدقة، بس المرونة مهمة لو جدولي اتغيّر»؛ اختبار رسالتين يوضح ردود فعل عينات مماثلة على نافذة الساعتين، مع قياس اختيار مواعيدهم، دون افتراض أمان النقل.",
+      "feedback_on_errors": {
+        "fake_benefit": "الخدمة لا تثبت منع التلف ولا وصولًا أسرع.",
+        "generic": "«عايزة الراحة» مش Tension؛ لازم قوتين واضحين.",
+        "overreach": "دي حالة واحدة، إذًا صياغة فرضية مش حقيقة سوق."
+      },
+      "novelty_signature": "TEN|desire-fear-build|single-qualitative-voice|product-truth-window|construction|D4",
+      "release_status": "candidate_needs_playtest",
+      "is_fictional": true
+    },
+    {
+      "id": "CQ-N35",
+      "world": "strategy",
+      "skill": "PT",
+      "difficulty": 2,
+      "mode": "select",
+      "title": "بوابة الـClaims",
+      "sector": "منتج منظم أسلاك",
+      "scenario": "منتج مكتبي خيالي مثبت إنه يسمح بتركيب 6 كابلات في مجاري منفصلة، وبيتباع بلونين. لم تتم اختبارات سرعة أو أمان كهربائي. Claims مقترحة: A) «ينظّم لحد 6 كابلات». B) «يمنع أي ماس كهربائي». C) «أسرع تركيب في السوق». D) «متاح بلونين».",
+      "task": "اختار كل Claims اللي نقدر ننشرها من الحقائق المتاحة، وبعدها اكتب إيه نوع الدليل اللي لازم نجمعه قبل استخدام Claim عن السرعة.",
+      "interaction": "Multi-select + Evidence Needed",
+      "answer_shape": {
+        "valid": [
+          "A",
+          "D"
+        ],
+        "invalid": [
+          "B",
+          "C"
+        ],
+        "evidence_for_speed": "اختبار مقارنة واضح مع منتجات محددة وبنفس شروط التركيب"
+      },
+      "rubric": [
+        {
+          "criterion": "يختار A وD فقط",
+          "points": 40
+        },
+        {
+          "criterion": "يرفض أمان وسرعة غير مثبتين",
+          "points": 35
+        },
+        {
+          "criterion": "يحدد تجربة مقارنة صالحة",
+          "points": 25
+        }
+      ],
+      "reviewer_reference": "A وD مدعومين؛ B يحتاج اختبار سلامة متخصص وليس افتراضًا، وC يحتاج Benchmark اختبار تركيب منافس واضح وليس وصف فريق التسويق.",
+      "feedback_on_errors": {
+        "safety_claim": "تنظيم الكابلات لا يساوي منع ماس كهربائي.",
+        "superlative": "«أسرع» Claim مقارن؛ يحتاج دليل مقارنة.",
+        "partial": "اختيار A فقط ينسى Claim اللون الموثق."
+      },
+      "novelty_signature": "PT|claim-gate|spec-cards|unproven-safety-speed|multi-select|D2",
+      "release_status": "candidate_needs_playtest",
+      "is_fictional": true
+    },
+    {
+      "id": "CQ-N36",
+      "world": "strategy",
+      "skill": "BR",
+      "difficulty": 4,
+      "mode": "reconstruct",
+      "title": "دور البراند مش شعار",
+      "sector": "معمل صور فوتوغرافية",
+      "scenario": "معمل تصوير خيالي يتيح للعميل معاينة طباعة Proof قبل طباعة دفعة كاملة. لا يقدم تصحيح ألوان تلقائيًا ولا ضمان دقة ألوان كل الشاشات. العميل المستهدف مصمم بيجهز مطبوعات لمعرض.",
+      "task": "حوّل «خليك واثق من شغلك» إلى Brand Role قابل للتنفيذ، وSingle-minded Proposition، وRTB واحدة، ثم استبعد بوضوح Claim مش مسموح.",
+      "interaction": "رتّب بطاقات Role → Proposition → RTB + Claim rejected",
+      "answer_shape": {
+        "role": "يتيح مراجعة Proof قبل قرار الطباعة النهائية",
+        "proposition": "راجع شكل الطباعة قبل ما تلتزم بكمية كبيرة",
+        "rtb": "خدمة Proof معتمدة في السيناريو",
+        "reject": "ضمان تطابق اللون مع أي شاشة"
+      },
+      "rubric": [
+        {
+          "criterion": "يفصل دور البراند عن Tagline",
+          "points": 40
+        },
+        {
+          "criterion": "يربط الفائدة بخدمة Proof فعلية",
+          "points": 35
+        },
+        {
+          "criterion": "لا يخترع ضمان ألوان",
+          "points": 25
+        }
+      ],
+      "reviewer_reference": "قوة الفكرة في جعل القرار قابلًا للمراجعة: «شوف عينة قبل طباعة الدفعة» لأن Proof متاح فعلًا. مش «ألوان متطابقة 100%».",
+      "feedback_on_errors": {
+        "tagline_only": "الشعار لا يشرح دور البراند الفعلي.",
+        "false_rtb": "Proof مش ضمان تطابق مع كل شاشة.",
+        "generic_role": "«بنحسن حياة المصممين» يصلح لأي براند؛ مش دور محدد."
+      },
+      "novelty_signature": "BR|role-reconstruction|print-proof-product-truth|avoid-screen-color-guarantee|structured-writing|D4",
+      "release_status": "candidate_needs_playtest",
+      "is_fictional": true
+    },
+    {
+      "id": "CQ-N37",
+      "world": "ideas",
+      "skill": "CON",
+      "difficulty": 4,
+      "mode": "repair",
+      "title": "المنتج اختفى من الفكرة",
+      "sector": "تطبيق تقسيم نفقات رحلات",
+      "scenario": "تطبيق سفر خيالي بيقسم مصاريف المجموعة ويسمح لكل فرد يشوف نصيبه؛ مفيش تحويل فلوس داخل التطبيق. الـKV المقترح: مجموعة شباب بتضحك على جبل، والـCopy «كلنا مع بعض». ممكن لأي شركة سفر تستخدم نفس الصورة.",
+      "task": "شخّص سبب ضعف Product Integration، وبعدها ابن Concept تصويري يوضح تقسيم المصاريف كفعل داخل المشهد، مع Visual Mechanism واحد قابل للفهم بدون نص. ما تلمّحش لميزة تحويل الفلوس.",
+      "interaction": "شخّص → أعد بناء الـConcept → اربط الـMechanism بالميزة",
+      "answer_shape": {
+        "must_include": [
+          "فعل بصري يوزّع مصروف مشترك إلى أنصبة",
+          "التطبيق ظاهر بوظيفته الصحيحة",
+          "لا تحويل فلوس",
+          "فكرة مش مجرد رحلة أو أشخاص ضاحكين"
+        ]
+      },
+      "rubric": [
+        {
+          "criterion": "يحدد سبب قابلية استبدال البراند",
+          "points": 40
+        },
+        {
+          "criterion": "يبني فعل بصري جديد للميزة",
+          "points": 35
+        },
+        {
+          "criterion": "يحافظ على الحدود الوظيفية",
+          "points": 25
+        }
+      ],
+      "reviewer_reference": "مثال: إيصال نزهة طويل فوق ترابيزة بيتقسم بصريًا إلى أعمدة تحمل نصيب كل فرد، والموبايل بيُظهر الحصص فقط. المفهوم يشرح تقسيم الحساب؛ لا يدّعي تنفيذ دفع.",
+      "feedback_on_errors": {
+        "hero_generic": "جروب بيضحك = Lifestyle Stock؛ الميزة غايبة.",
+        "invented_payment": "عرض تحويل المال في التطبيق Claim غير موجود.",
+        "decorative": "استخدم انقسام الإيصال كMechanism، مش Shape Decoration."
+      },
+      "novelty_signature": "CON|concept-repair|social-trip-cost-split|brand-swappability|visual-action|D4",
+      "release_status": "candidate_needs_playtest",
+      "is_fictional": true
+    },
+    {
+      "id": "CQ-N38",
+      "world": "ideas",
+      "skill": "TERR",
+      "difficulty": 5,
+      "mode": "contrast",
+      "title": "Territories ولا 3 زوايا؟",
+      "sector": "إضاءة مكتب قابلة للتعديل",
+      "scenario": "مصباح مكتب خيالي فيه 3 درجات إضاءة مثبتة. غير موثّق إنه يحسن التركيز أو يخفف إجهاد العين. مطلوب 2 Territories مختلفين لحملة إطلاق مع توزيع 3 Static KVs على Territory المختار.",
+      "task": "ابن Territory عن تغيير الاستخدام حسب اللحظة، وTerritory آخر عن تنظيم مساحة المكتب. لكل واحد: Argument استراتيجي + دليل + Concept مرئي. قارن بوضوح؛ بعد الاختيار اكتب 3 KVs مختلفة في الفعل مش اللون.",
+      "interaction": "Territory A vs B ثم اختر واحد وابن نظام 3 KVs",
+      "answer_shape": {
+        "A": "درجات إضاءة للمواقف المختلفة",
+        "B": "تكوين مساحة شخصية مع ضوء مضبوط",
+        "shared_truth": "3 درجات إضاءة فقط",
+        "reject": [
+          "زيادة التركيز",
+          "منع إجهاد العين"
+        ]
+      },
+      "rubric": [
+        {
+          "criterion": "الفارق بين Territories في الحجة لا التنفيذ الشكلي",
+          "points": 40
+        },
+        {
+          "criterion": "كل فكرة تستعرض الوظيفة الصحيحة",
+          "points": 35
+        },
+        {
+          "criterion": "كل KV يقدّم فعلًا بصريًا مختلفًا",
+          "points": 25
+        }
+      ],
+      "reviewer_reference": "يمكن بناء Territories متعددة من نفس Product Truth. اللي مرفوض إن A أزرق وB برتقالي والرسالة واحدة، أو اختراع Claim صحي.",
+      "feedback_on_errors": {
+        "palette_only": "تغيير اللون لوحده مش اختلاف Territory.",
+        "repeated_kv": "3 زوايا لنفس Product Shot ليست 3 Executions.",
+        "unverified_health": "لا يوجد دليل لتحسين التركيز أو علاج إجهاد العين."
+      },
+      "novelty_signature": "TERR|territory-comparison|three-light-levels|unsupported-health-benefits|two-routes-to-system|D5",
+      "release_status": "candidate_needs_playtest",
+      "is_fictional": true
+    },
+    {
+      "id": "CQ-N39",
+      "world": "visual",
+      "skill": "VIS",
+      "difficulty": 3,
+      "mode": "diagnose",
+      "title": "المنتج بيتاكل في الكادر",
+      "sector": "منتج منظف أحذية",
+      "scenario": "تخيل KV 4:5: الباك تحت أقصى اليمين ومساحته 4% من الصورة، بطل الصورة كرة كرة قدم في النص، Highlight أبيض شديد فوق الباك، Headline مكوّن من 3 سطور كلها Bold. المنتج مثبت إنه منظف للأسطح الخارجية للأحذية فقط، ومفيش Claim للحماية من الماء.",
+      "task": "حدد 3 أخطاء في الـVisual Hierarchy وLighting وProduct Integration، ثم رتّب 4 نقاط نظر للمشاهد: Evidence of use / Pack / Benefit cue / Copy. اشرح ليه ترتيبك مناسب.",
+      "interaction": "Select 3 faults → reorder 4 attention targets → justify",
+      "answer_shape": {
+        "faults": [
+          "الباك حجمه/مكانه ضعيف",
+          "الـHighlight يحجب الليبل",
+          "الكرة مش دليل على التنظيف",
+          "الـHeadline ينافس المنتج"
+        ],
+        "order_options": "يسمح ببدائل مختلفة بشرط pack وproof واضحين، وعدم تغييب المعلومة القانونية"
+      },
+      "rubric": [
+        {
+          "criterion": "يكتشف مشاكل واضحة في التكوين",
+          "points": 40
+        },
+        {
+          "criterion": "يعالج المنتج والدليل معًا",
+          "points": 35
+        },
+        {
+          "criterion": "يثبت كل قرار بترتيب قراءة منطقي",
+          "points": 25
+        }
+      ],
+      "reviewer_reference": "الإصلاح مش تكبير الباك وخلاص؛ لازم فعل تنظيف مرئي وPack مقروء وإضاءة تحافظ على الليبل. ترتيب القراءة له بدائل مقبولة حسب الـConcept.",
+      "feedback_on_errors": {
+        "generic_aesthetics": "«خلّيه أجمل» مش تشخيص قابل للتنفيذ.",
+        "fake_waterproof": "تنظيف السطح لا يساوي حماية من الماء.",
+        "hierarchy": "Copy وباك صغير وهايلايت قوي بيشتتوا مركز الانتباه."
+      },
+      "novelty_signature": "VIS|hierarchy-diagnosis|4x5-text-described-image|pack-lighting-focal-order|critique-and-reorder|D3",
+      "release_status": "candidate_needs_playtest",
+      "is_fictional": true
+    },
+    {
+      "id": "CQ-N40",
+      "world": "visual",
+      "skill": "MEC",
+      "difficulty": 5,
+      "mode": "choose-mechanism",
+      "title": "الـVisual Metaphor بتكدب؟",
+      "sector": "حافظة وثائق مقاومة للرذاذ",
+      "scenario": "حافظة أوراق خيالية موثّق إنها مقاومة لرذاذ مية خفيف (splash-resistant)، ومش مقاومة للغمر في الماء. المصمم اقترح 3 أفكار: A) الحافظة في قاع حمام سباحة مع ورق جاف. B) قطرات رذاذ بتنزلق من السطح والحافظة مفتوحة وشايلين ورق ظاهر. C) حافظة عادية على ترابيزة شيك بجوار فازة.",
+      "task": "اختار الفكرة الأكثر دفاعًا، واذكر Visual Risk فيها، وعدّل الـMechanism يخلي قدرة المنتج واضحة من غير ما نبالغ فيها. صمم نسخة 9:16 بنفس الرسالة.",
+      "interaction": "اختيار من 3 Concepts → Risk → Repair → Adapt",
+      "answer_shape": {
+        "best": "B بشرط أن الحافظة المفتوحة لا تعرّض الورق ويظل عرض الاستخدام منطقيًا",
+        "reject": [
+          "A ادعاء غمر غير مدعوم",
+          "C منتج لا يظهر دليل مميز"
+        ]
+      },
+      "rubric": [
+        {
+          "criterion": "يختار مفهومًا مرتبطًا بصدق المنتج",
+          "points": 40
+        },
+        {
+          "criterion": "يلاحظ مخاطرة ظهور حافظة مفتوحة",
+          "points": 35
+        },
+        {
+          "criterion": "يطبّق نسخة 9:16 بوظيفة واضحة",
+          "points": 25
+        }
+      ],
+      "reviewer_reference": "B الأقرب للحقيقة لو اتظبطت زاوية الإغلاق وحدود الرذاذ. A يبالغ في المقاومة، وC مجرد Lifestyle بدون آلية.",
+      "feedback_on_errors": {
+        "overclaim": "رش الماء الخفيف لا يثبت مقاومة الغمر.",
+        "mechanism_missing": "الفازة أو رفاهية المشهد لا تشرح الخصوصية.",
+        "shot_logic": "لو الورق مكشوف ورذاذ عليه، الشكل يهدم الـClaim."
+      },
+      "novelty_signature": "MEC|visual-truth-selection|splash-protection|waterproof-overclaim|choose-repair-adapt|D5",
+      "release_status": "candidate_needs_playtest",
+      "is_fictional": true
+    },
+    {
+      "id": "CQ-N41",
+      "world": "campaign",
+      "skill": "CAMP",
+      "difficulty": 4,
+      "mode": "map",
+      "title": "كل منصة ليها Job",
+      "sector": "خدمة حجز قاعات اجتماعات",
+      "scenario": "منصة خيالية تسمح بعرض القاعات حسب السعة، واستعراض الأوقات المتاحة، وإرسال طلب حجز. لا يوجد دفع داخل المنصة ولا ضمان قبول الطلب. عندك 3 Static Placements: LinkedIn Feed، Instagram Story، Display Banner، وهدف واحد: رفع طلبات الحجز الأولى.",
+      "task": "وزّع Messaging Job مختلف على كل Placement (Discover / Clarify / Act) مع CTA مناسب، واكتب Visual Device موحّد، واذكر خطر واحد من تحويل «طلب حجز» إلى «حجز مؤكد».",
+      "interaction": "Drag channels to job → choose CTA → devise recurring visual device",
+      "answer_shape": {
+        "linkedIn": "Discover أو Clarify مع سعات القاعات",
+        "instagram": "Clarify أو Discover مع اختيار الوقت",
+        "display": "Act طلب حجز أول",
+        "must_not_claim": "الحجز مؤكد أو الدفع مكتمل"
+      },
+      "rubric": [
+        {
+          "criterion": "وظيفة مختلفة لكل موضع",
+          "points": 40
+        },
+        {
+          "criterion": "رسالة واحدة تتطور بدون تكرار حرفي",
+          "points": 35
+        },
+        {
+          "criterion": "يحترم الفرق بين الطلب والتأكيد",
+          "points": 25
+        }
+      ],
+      "reviewer_reference": "بدائل التوزيع مقبولة إذا CTA والـVisual يتلاءموا مع السياق؛ الأهم ما يكونوش 3 قص ولزق، ولا ندّعي تأكيد الحجز.",
+      "feedback_on_errors": {
+        "same_post": "المنصات الثلاث مش نسخة واحدة مقصوصة.",
+        "false_booking": "إرسال طلب حجز لا يساوي تأكيد الحجز.",
+        "channel_mismatch": "CTA لازم يلائم المرحلة والـPlacement."
+      },
+      "novelty_signature": "CAMP|channel-journey-mapping|request-booking-service|request-vs-confirmed|placement-roles|D4",
+      "release_status": "candidate_needs_playtest",
+      "is_fictional": true
+    },
+    {
+      "id": "CQ-N42",
+      "world": "campaign",
+      "skill": "CRIT",
+      "difficulty": 5,
+      "mode": "boss-transfer",
+      "title": "Boss: حملة تحت المراجعة",
+      "sector": "خدمة تأجير معدات تصوير",
+      "scenario": "Brief خيالي جديد: استوديو صغير يؤجر عدسات تصوير باليوم، ويعرض توافرها في جدول أسبوعي. مفيش توصيل ولا ضمان استبدال خلال ساعة. اكتشفنا من 12 مقابلة نوعية: 7 مصورين قالوا إنهم بيخشوا الجدول قبل المشروع بأسبوع؛ 4 قالوا إنهم بيحجزوا قبل التصوير بيوم. الفئات ممكن تتداخل. الميزانية 3 Static Ads.",
+      "task": "Boss من 4 مراحل: (1) Evidence/Limitations، (2) Audience Hypothesis + Product Truth + Proposition، (3) Territoryين مختلفين + Concept مرئي لكل واحد، (4) اختار Campaign System من 3 Executions واكتب 3 Risks وخطة اختبار تعلّمنا هل الـBrief قابل للتحسين.",
+      "interaction": "4-stage branching creative brief; accepts multiple supported strategies",
+      "answer_shape": {
+        "must_include": [
+          "12 مقابلة نوعية لا تعميمات سوق",
+          "بيانات 7 و4 قد تتداخل",
+          "توافر الجدول وحجز اليوم فقط موثقان",
+          "2 Territories مختلفين استراتيجيًا",
+          "3 Static Executions مختلفة وظيفيًا",
+          "لا توصيل/استبدال مضمون"
+        ]
+      },
+      "rubric": [
+        {
+          "criterion": "الاستدلال والاستراتيجية بلا ادعاءات خارج الأدلة",
+          "points": 40
+        },
+        {
+          "criterion": "اختلاف مفهومي واضح وحضور المنتج",
+          "points": 35
+        },
+        {
+          "criterion": "نظام حملة قابل للتنفيذ والتقييم",
+          "points": 25
+        }
+      ],
+      "reviewer_reference": "من المسارات الصحيحة: «اعرف المتاح قبل يوم التصوير» مع جدول العدسات كـHero Visual. مسار آخر: «اختار العدسة ليوم المشروع» يركز على قرار التأجير المؤقت. الفارق الحقيقي في الحجة، مش المشهد. كل نتيجة تُراجع وفق المعايير وليس كلمة مفتاحية.",
+      "feedback_on_errors": {
+        "false_guarantee": "لا توصيل ولا تبديل سريع موثّق.",
+        "fake_market": "المقابلات النوعية لا تثبت معدل انتشار.",
+        "routes_same": "Territories مختلفين معنى، مش Color Grade.",
+        "campaign_repeat": "ثلاث نسخ للـKV نفسه مش نظام حملة."
+      },
+      "novelty_signature": "CRIT|new-brief-synthesis|rental-lens-availability|overlapping-interviews|four-stage-boss|D5",
+      "release_status": "candidate_needs_playtest",
+      "is_fictional": true
+    }
+  ]
+}

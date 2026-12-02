@@ -1,9 +1,15 @@
+import type { RealmId } from './data';
 import { REALMS, PLAYER, STATS, ELEMENTS, SKILLS, EDGES, type Realm } from './data';
+import { CHALLENGES, byRealm, loadDone, markDone, type Challenge } from './content';
 import { icon, hero, scenery, island, peak, king, cliche } from './art';
 
-type View = 'map' | 'realms' | 'profile' | 'skills' | 'elements' | 'idea' | 'boss' | 'run';
+type View = 'map' | 'realms' | 'profile' | 'skills' | 'elements' | 'idea' | 'boss' | 'run' | 'levels' | 'challenge';
 const root = document.getElementById('game')!;
 const stage = document.getElementById('stage')!;
+let curRealm: RealmId = 'observation';
+let curId = '';
+let submitted = false;
+let picks: string[] = [];
 let view: View = (new URLSearchParams(location.search).get('view') as View) || 'map';
 
 function fit(): void {
@@ -62,7 +68,7 @@ function realmsView(): string {
       <div class="arch"><svg viewBox="-130 -110 260 260"><g transform="scale(.9)">${island(r.id)}</g></svg></div>
       <div class="ico">${icon(r.icon, r.color, 40)}</div><h3>${r.ar}</h3><small>${r.en}</small>
       <span class="rng" dir="ltr">${r.from} - ${r.to}</span><p>${r.worlds.length} عوالم · ${(r.to - r.from + 1)} مستوى</p>
-      ${r.state === 'done' ? `<i class="mk ok">${icon('check', '#fff', 18)}</i>` : `<button class="go">${r.state === 'current' ? 'كمّل' : 'ادخل'}</button>`}
+      ${r.state === 'done' ? `<i class="mk ok">${icon('check', '#fff', 18)}</i><button class="go" data-realmgo="${r.id}">راجع</button>` : `<button class="go" data-realmgo="${r.id}">${r.state === 'current' ? 'كمّل' : 'ادخل'}</button>`}
     </article>`).join('')}</div></div>`;
 }
 function profileView(): string {
@@ -155,16 +161,40 @@ function startRun(): void {
   }
   img.onload = () => requestAnimationFrame(step);
 }
+
+function levelsView(): string {
+  const r = REALMS.find(x => x.id === curRealm)!; const list = byRealm(curRealm); const done = loadDone();
+  return `<div class="view panelbg"><h2 style="color:${r.color}">${r.ar} <small>${list.length} تحدي جاهز من ${r.to - r.from + 1} مستوى</small></h2>
+    <p class="sub">كل التحديات مسودات من حزمة المحتوى، لسه مش معتمدة ولا متجربة.</p>
+    <div class="lvl">${list.length ? list.map(c => `<button class="lvb ${c.boss ? 'boss' : ''} ${done[c.id] ? 'dn' : ''}" data-ch="${c.id}"><b>${c.boss ? 'Boss' : c.id}</b><span>${c.title}</span><small>${c.sector} · صعوبة ${c.difficulty}</small>${done[c.id] ? icon('check', '#4ade80', 20) : ''}</button>`).join('') : '<p class="empty">مفيش محتوى للعالم ده لسه</p>'}</div></div>`;
+}
+function challengeView(): string {
+  const c = CHALLENGES.find(x => x.id === curId)!;
+  const st = c.struct;
+  const body = st ? `<div class="sx">${st.items.map((it, i) => `<div class="sxr"><span>${it.label}</span><select data-sel="${i}"><option value="">اختار…</option>${st.options.map(o => `<option ${picks[i] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>${submitted ? (picks[i] === st.key[i] ? '<i class="okm">✓</i>' : `<i class="nom">✗ ${st.key[i]}</i>`) : ''}</div>`).join('')}</div>`
+    : `<textarea id="ans" placeholder="اكتب إجابتك هنا…">${picks[0] ?? ''}</textarea>`;
+  const after = submitted ? `<div class="fb"><h4>راجع نفسك على المعايير</h4>${c.criteria.map(x => `<label><input type="checkbox"> ${x}</label>`).join('')}
+    ${c.reference ? `<h4>إجابة مرجعية</h4><p>${c.reference}</p>` : ''}${c.traps.length ? `<h4>فخاخ شائعة</h4>${c.traps.map(t => `<p>• ${t}</p>`).join('')}` : ''}
+    <p class="note">تقييم ذاتي فقط. مفيش تصحيح تلقائي للكتابة الحرة، والـXP مشاركة مش دليل إتقان.</p></div>` : '';
+  return `<div class="view panelbg chal"><button class="back" data-go="levels">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.status === 'draft' ? 'مسودة' : 'مرشح'}</small></h2>
+    <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${body}
+    ${submitted ? '' : '<button class="exec2" data-submit="1">تسليم</button>'}${after}</div></div>`;
+}
 function render(): void {
-  const body = { map: mapView, realms: realmsView, profile: profileView, skills: skillsView, elements: elementsView, idea: ideaView, boss: bossView, run: runView }[view]();
+  const body = { map: mapView, realms: realmsView, profile: profileView, skills: skillsView, elements: elementsView, idea: ideaView, boss: bossView, run: runView, levels: levelsView, challenge: challengeView }[view]();
   root.innerHTML = `${body}${side()}${hud()}`;
   root.querySelectorAll<HTMLElement>('[data-go]').forEach(b => b.addEventListener('click', () => { view = b.dataset.go as View; render(); }));
   root.querySelectorAll<HTMLElement>('[data-realm]').forEach(b => b.addEventListener('click', () => { view = 'realms'; render(); }));
   root.querySelectorAll<HTMLElement>('[data-pick]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.pick!; picked = picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id].slice(0, 7); done = false; render(); }));
   root.querySelectorAll<HTMLElement>('[data-exec]').forEach(b => b.addEventListener('click', () => { if (picked.length >= 2) { done = true; render(); } }));
   root.querySelectorAll<HTMLElement>('[data-ans]').forEach(b => b.addEventListener('click', () => { const ok = OPTS[Number(b.dataset.ans)][1]; if (ok) { bossHp = Math.max(0, bossHp - 35); bossMsg = bossHp === 0 ? 'الحارس انهار! اتكسر الكليشيه 🎉' : 'ضربة موفقة! الحارس بيرد بكليشيه تاني…'; } else { heroHp = Math.max(0, heroHp - 1); bossMsg = 'ده نفس الكليشيه. جرّب تبدأ من إنسايت حقيقي.'; } render(); }));
+  root.querySelectorAll<HTMLElement>('[data-realmgo]').forEach(b => b.addEventListener('click', () => { curRealm = b.dataset.realmgo as RealmId; view = 'levels'; render(); }));
+  root.querySelectorAll<HTMLElement>('[data-ch]').forEach(b => b.addEventListener('click', () => { curId = b.dataset.ch!; submitted = false; picks = []; view = 'challenge'; render(); }));
+  root.querySelectorAll<HTMLSelectElement>('[data-sel]').forEach(b => b.addEventListener('change', () => { picks[Number(b.dataset.sel)] = b.value; }));
+  root.querySelectorAll<HTMLElement>('[data-submit]').forEach(b => b.addEventListener('click', () => { const ta = document.getElementById('ans') as HTMLTextAreaElement | null; if (ta) picks[0] = ta.value; submitted = true; markDone(curId); render(); }));
   if (view === 'run') startRun();
   document.documentElement.dataset.view = view;
 }
+{ const q = new URLSearchParams(location.search); if (q.get('realm')) curRealm = q.get('realm') as RealmId; if (q.get('ch')) { curId = q.get('ch')!; if (q.get('done')) { submitted = true; picks = ['B', 'Unverified', 'Z']; } } }
 fit(); render();
 void stage;
