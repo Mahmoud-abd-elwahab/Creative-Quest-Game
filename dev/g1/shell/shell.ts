@@ -1,6 +1,7 @@
 import type { RealmId } from './data';
 import { REALMS, PLAYER, STATS, ELEMENTS, SKILLS, EDGES, type Realm } from './data';
 import { CHALLENGES, byRealm, loadDone, markDone, type Challenge } from './content';
+import { asset, WORLD_NAMES, WORLD_AR } from './assets';
 import { icon, hero, scenery, island, peak, king, cliche } from './art';
 
 type View = 'map' | 'realms' | 'profile' | 'skills' | 'elements' | 'idea' | 'boss' | 'run' | 'levels' | 'challenge';
@@ -50,7 +51,7 @@ function realmLabel(r: Realm): string {
     <div class="badgeIc" style="left:${x - 14}px;top:${y - 96}px;--c:${r.color}">${icon(r.icon, r.color, 30)}</div>`;
 }
 function mapView(): string {
-  const order = ['observation', 'insight', 'ideation', 'strategy', 'execution', 'peak'];
+  const order = ['observation', 'insight', 'strategy', 'ideation', 'execution', 'peak'];
   const pts = order.map(k => `${POS[k][0]},${POS[k][1] + 20}`).join(' ');
   const isl = REALMS.map(r => { const [x, y, s] = POS[r.id]; return `<g class="isl" transform="translate(${x} ${y}) scale(${s})">${island(r.id)}</g>`; }).join('');
   const [px, py, ps] = POS.peak;
@@ -65,7 +66,7 @@ function mapView(): string {
 function realmsView(): string {
   return `<div class="view panelbg"><h2>اختر عالمك القادم</h2><div class="cards">${REALMS.map(r => `
     <article class="rc ${r.state}" style="--c:${r.color};--g:${r.glow}">
-      <div class="arch"><svg viewBox="-130 -110 260 260"><g transform="scale(.9)">${island(r.id)}</g></svg></div>
+      <div class="arch">${r.worlds.map(w => asset(`worlds/${w}.webp`) ? `<div class="wstrip"><img src="${asset(`worlds/${w}.webp`)}" alt=""><span>${WORLD_AR[w]} · ${WORLD_NAMES[w]}</span></div>` : '').join('') || `<svg viewBox="-130 -110 260 260"><g transform="scale(.9)">${island(r.id)}</g></svg>`}</div>
       <div class="ico">${icon(r.icon, r.color, 40)}</div><h3>${r.ar}</h3><small>${r.en}</small>
       <span class="rng" dir="ltr">${r.from} - ${r.to}</span><p>${r.worlds.length} عوالم · ${(r.to - r.from + 1)} مستوى</p>
       ${r.state === 'done' ? `<i class="mk ok">${icon('check', '#fff', 18)}</i><button class="go" data-realmgo="${r.id}">راجع</button>` : `<button class="go" data-realmgo="${r.id}">${r.state === 'current' ? 'كمّل' : 'ادخل'}</button>`}
@@ -165,6 +166,7 @@ function startRun(): void {
 function levelsView(): string {
   const r = REALMS.find(x => x.id === curRealm)!; const list = byRealm(curRealm); const done = loadDone();
   return `<div class="view panelbg"><h2 style="color:${r.color}">${r.ar} <small>${list.length} تحدي جاهز من ${r.to - r.from + 1} مستوى</small></h2>
+    <div class="wbanner">${r.worlds.map(w => `<div class="wstrip big"><img src="${asset(`worlds/${w}.webp`) ?? ''}" alt=""><span>${WORLD_AR[w]} · ${WORLD_NAMES[w]}</span></div>`).join('')}</div>
     <p class="sub">كل التحديات مسودات من حزمة المحتوى، لسه مش معتمدة ولا متجربة.</p>
     <div class="lvl">${list.length ? list.map(c => `<button class="lvb ${c.boss ? 'boss' : ''} ${done[c.id] ? 'dn' : ''}" data-ch="${c.id}"><b>${c.boss ? 'Boss' : c.id}</b><span>${c.title}</span><small>${c.sector} · صعوبة ${c.difficulty}</small>${done[c.id] ? icon('check', '#4ade80', 20) : ''}</button>`).join('') : '<p class="empty">مفيش محتوى للعالم ده لسه</p>'}</div></div>`;
 }

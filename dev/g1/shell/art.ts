@@ -1,6 +1,10 @@
+import { asset } from './assets';
+const ICON_MAP: Record<string, string> = { eye: 'observation', brain: 'insight', bulb: 'hint', target: 'direction', clap: 'campaign', cube: 'concept', image: 'mechanisms', bars: 'evidence', people: 'audience', lock: 'lock', map: 'map', skills: 'quests', bag: 'inventory', list: 'quests', book: 'book', trophy: 'achievements', gear: 'settings', bolt: 'energy', gem: 'gem', check: 'complete', star: 'xp' };
 // Procedural vector art. Every icon/scene is code so real art can replace these later by file.
 const P = (d: string, extra = '') => `<path d="${d}" ${extra}/>`;
 export function icon(name: string, color = '#fff', size = 28): string {
+  const real = asset(`icons/${ICON_MAP[name] ?? name}.webp`);
+  if (real) return `<img class="ic" src="${real}" width="${size}" height="${size}" alt="">`;
   const s = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`;
   const b: Record<string, string> = {
     eye: P('M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z') + '<circle cx="12" cy="12" r="3.2"/>',
@@ -29,6 +33,8 @@ export function icon(name: string, color = '#fff', size = 28): string {
 }
 const CAPE = '#e23b3b';
 export function hero(scale = 1, flip = false): string {
+  const real = asset('hero/hero.webp');
+  if (real) return `<img class="hero" src="${real}" height="${Math.round(170 * scale)}" style="width:auto;${flip ? 'transform:scaleX(-1)' : ''}" alt="">`;
   return `<svg class="hero" viewBox="0 0 120 170" width="${120 * scale}" height="${170 * scale}" style="${flip ? 'transform:scaleX(-1)' : ''}">
   <ellipse cx="60" cy="162" rx="30" ry="6" fill="#000" opacity=".3"/>
   <path d="M38 62 C20 90 24 120 30 140 L52 120 Z" fill="${CAPE}"/><path d="M38 62 C30 82 30 100 34 118 L48 100 Z" fill="#b82a2a"/>

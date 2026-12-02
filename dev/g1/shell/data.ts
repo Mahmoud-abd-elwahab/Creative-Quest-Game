@@ -6,11 +6,11 @@ export interface Realm {
 }
 // 10 worlds / 100 levels grouped as 5 realms x 2 worlds x 10 levels.
 export const REALMS: Realm[] = [
-  { id: 'observation', ar: 'عالم الملاحظة', en: 'Observation Realm', from: 1, to: 20, color: '#4ade80', glow: '#86efac', worlds: ['obs-w1', 'obs-w2'], state: 'done', icon: 'eye' },
-  { id: 'insight', ar: 'عالم الإنسايت', en: 'Insight Realm', from: 21, to: 40, color: '#c084fc', glow: '#e9d5ff', worlds: ['ins-w1', 'ins-w2'], state: 'open', icon: 'brain' },
-  { id: 'ideation', ar: 'عالم الفكرة', en: 'Ideation Realm', from: 41, to: 60, color: '#fbbf24', glow: '#fde68a', worlds: ['ide-w1', 'ide-w2'], state: 'current', icon: 'bulb' },
-  { id: 'strategy', ar: 'عالم الاستراتيجية', en: 'Strategy Realm', from: 61, to: 80, color: '#f87171', glow: '#fecaca', worlds: ['str-w1', 'str-w2'], state: 'open', icon: 'target' },
-  { id: 'execution', ar: 'عالم التنفيذ', en: 'Execution Realm', from: 81, to: 100, color: '#38bdf8', glow: '#bae6fd', worlds: ['exe-w1', 'exe-w2'], state: 'open', icon: 'clap' },
+  { id: 'observation', ar: 'عالم الملاحظة', en: 'Observation Realm', from: 1, to: 20, color: '#4ade80', glow: '#86efac', worlds: ['w01', 'w02'], state: 'done', icon: 'eye' },
+  { id: 'insight', ar: 'عالم الإنسايت', en: 'Insight Realm', from: 21, to: 40, color: '#c084fc', glow: '#e9d5ff', worlds: ['w03', 'w04'], state: 'open', icon: 'brain' },
+  { id: 'strategy', ar: 'عالم الاستراتيجية', en: 'Strategy Realm', from: 41, to: 60, color: '#f87171', glow: '#fecaca', worlds: ['w05', 'w06'], state: 'current', icon: 'target' },
+  { id: 'ideation', ar: 'عالم الفكرة', en: 'Ideation Realm', from: 61, to: 80, color: '#fbbf24', glow: '#fde68a', worlds: ['w07', 'w08'], state: 'open', icon: 'bulb' },
+  { id: 'execution', ar: 'عالم التنفيذ', en: 'Execution Realm', from: 81, to: 100, color: '#38bdf8', glow: '#bae6fd', worlds: ['w09', 'w10'], state: 'open', icon: 'clap' },
 ];
 export const PLAYER = { name: 'Mahmoud', level: 27, xp: 12850, xpMax: 14000, energy: 120, energyMax: 120, coins: 8450, gems: 320 };
 export const STATS = [
