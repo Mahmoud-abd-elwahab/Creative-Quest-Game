@@ -10,7 +10,7 @@ import { NEW58 } from './newq';
 import { walkView, startWalk, type WalkCtx } from './walk';
 import { icon, hero, scenery, island, peak, king, cliche } from './art';
 
-type View = 'map' | 'realms' | 'profile' | 'skills' | 'elements' | 'idea' | 'boss' | 'run' | 'levels' | 'challenge' | 'gallery' | 'bossfight';
+type View = 'map' | 'realms' | 'profile' | 'skills' | 'elements' | 'idea' | 'boss' | 'run' | 'levels' | 'challenge' | 'gallery' | 'bossfight' | 'settings';
 const root = document.getElementById('game')!;
 const stage = document.getElementById('stage')!;
 let curRealm: RealmId = 'observation';
@@ -32,7 +32,7 @@ const POS: Record<string, [number, number, number]> = {
 };
 const MENU: [View, string, string, string][] = [
   ['map', 'الخريطة', 'map', ''], ['skills', 'المهارات', 'skills', ''], ['elements', 'المخزون', 'bag', ''],
-  ['daily' as View, 'التحديات اليومية', 'list', '!'], ['gallery', 'المكتبة والأصول', 'book', ''],
+  ['gallery', 'المكتبة والأصول', 'book', ''],
 ];
 
 const img = (p: string, w: number) => `<img class="spr" src="${asset(p) ?? ''}" width="${w}" alt="">`;
@@ -45,12 +45,12 @@ function hud(): string {
     <div class="res"><span class="pill hearts">${Array.from({ length: MAX_HEARTS }, (_, i) => `<i class="${i < sv.hearts ? 'f' : ''}">♥</i>`).join('')}</span>
     <span class="pill">${img('rewards/coin.webp', 22)}<b>${sv.coins}</b></span>
     <span class="pill">${img('rewards/gem.webp', 18)}<b>${bossWins}</b></span>
-    <button class="gear" aria-label="الإعدادات">${icon('gear', '#e5e7eb', 22)}</button></div>
+    <button class="gear" data-go="settings" aria-label="الإعدادات">${icon('gear', '#e5e7eb', 22)}</button></div>
   </header>`;
 }
 function side(): string {
   return `<nav class="side">${MENU.map(([v, label, ic, badge]) => `<button class="${v === view ? 'on' : ''}" ${['map','skills','elements','gallery'].includes(v) ? `data-go="${v}"` : 'data-soon="1" title="قريبًا"'}>${icon(ic, v === view ? '#7dd3fc' : '#cbd5e1', 24)}<span>${label}</span>${badge ? `<i class="badge">${badge}</i>` : ''}</button>`).join('')}
-    <button data-soon="1" title="قريبًا">${icon('trophy', '#cbd5e1', 24)}<span>الإنجازات</span></button></nav>`;
+</nav>`;
 }
 function realmState(r: Realm): Realm['state'] {
   const sv = getSave(); const real = r.worlds.flatMap(w => levelsOf(w)).filter(l => !l.placeholder);
@@ -148,12 +148,12 @@ const ELEMS = [
 let briefIdx = Math.max(0, BRIEFS.findIndex(c => c.world === 'ideas'));
 let ideaEls: string[] = ['ins', 'mec'];
 let ideaLines: Record<string, string> = {};
-let ideaDone = false;
+let ideaDone = false; const ideaDrafts: Record<number, { els: string[]; lines: Record<string, string> }> = {};
 function ideaView(): string {
   const b = BRIEFS[briefIdx];
   const tray = ELEMS.map(e => `<button class="tc ${ideaEls.includes(e.id) ? 'sel' : ''}" data-ielt="${e.id}" style="--c:${e.c}">${icon(e.ic, e.c, 30)}<span>${e.ar}</span></button>`).join('');
-  const lines = ELEMS.filter(e => ideaEls.includes(e.id)).map(e => `<label class="il" style="--c:${e.c}"><b>${e.ar}</b><input data-iline="${e.id}" placeholder="${e.hint}" value="${(ideaLines[e.id] ?? '').replace(/"/g, '&quot;')}"></label>`).join('');
-  const card = ELEMS.filter(e => ideaEls.includes(e.id) && (ideaLines[e.id] ?? '').trim()).map(e => `<p><b style="color:${e.c}">${e.ar}:</b> ${ideaLines[e.id]}</p>`).join('');
+  const lines = ELEMS.filter(e => ideaEls.includes(e.id)).map(e => `<label class="il" style="--c:${e.c}"><b>${e.ar}</b><input data-iline="${e.id}" placeholder="${e.hint}" value="${esc(ideaLines[e.id] ?? '')}"></label>`).join('');
+  const card = ELEMS.filter(e => ideaEls.includes(e.id) && (ideaLines[e.id] ?? '').trim()).map(e => `<p><b style="color:${e.c}">${e.ar}:</b> ${esc(ideaLines[e.id] ?? '')}</p>`).join('');
   const crit = ideaDone ? `<div class="fb"><h4>راجع فكرتك على معايير الـBrief</h4>${b.criteria.map(x => `<label><input type="checkbox"> ${x}</label>`).join('')}<p class="note">تقييم ذاتي. بطاقة الفكرة اتحفظت (${getSave().ideas.length}).</p></div>` : '';
   return `<div class="view panelbg idea"><h2>صناعة الفكرة <small>من Brief حقيقي في حزمة المحتوى</small></h2>
     <div class="brief"><div class="bnav"><button data-bnav="-1">▸</button><small>${b.id} · ${b.sector} · ${briefIdx + 1}/${BRIEFS.length}</small><button data-bnav="1">◂</button></div><p>${b.scenario}</p></div>
@@ -193,7 +193,7 @@ function bossView(): string {
     : final ? `<div class="qbox rev"><h4>خلصت كل المراحل. راجع نفسك على المعايير</h4>${c.criteria.map(x => `<label><input type="checkbox"> ${x}</label>`).join('')}${c.reference ? `<h4>إجابة مرجعية</h4><p>${c.reference}</p>` : ''}${c.traps.map(t => `<p class="note">• ${t}</p>`).join('')}<button class="exec2" data-bossfinish="1">اعتبر الحارس هُزم</button></div>`
     : `<div class="qbox"><div class="stg">المرحلة ${bs.stage + 1} / ${n}</div>${showBrief ? `<p class="scn">${c.scenario}</p>` : ''}<p class="task"><b>${stages[bs.stage]}</b></p>${bossMsg ? `<p class="bmsg">${bossMsg}</p>` : ''}
       <textarea id="bans" placeholder="اكتب إجابتك للمرحلة دي…">${esc(bs.answers[bs.stage] ?? '')}</textarea><div class="brow"><button class="exec2" data-bossgo="1">اضرب ◂</button><button class="back" data-brief="1">${showBrief ? 'اخفي الـBrief' : 'اعرض الـBrief'}</button><small>${split === 'data' || split === 'numbered' ? 'المراحل من نص البوس نفسه' : 'المراحل مقسومة آليًا من جملة البوس'}</small></div></div>`;
-  return `<div class="view boss"><div class="bossbg" style="background-image:linear-gradient(#0a0f2acc,#0a0f2aee),url(${bg})"></div>${c.id === 'OBS-05' ? `<figure class="lyt bl"><img src="${asset('levels/b01.webp') ?? ''}" alt=""><figcaption>B01 layout study</figcaption></figure>` : ''}
+  return `<div class="view boss"><div class="bossbg" style="background-image:linear-gradient(#0a0f2acc,#0a0f2aee),url(${bg})"></div>
     <img class="prop pb1" src="${asset('props/p02.webp') ?? ''}" alt=""><img class="prop pb2" src="${asset('props/p08.webp') ?? ''}" alt="">
     <div class="bhud"><div class="bname"><b>${art.name} <small>· ${c.title}</small></b><small>${art.en} · ${c.id}</small></div><div class="hpbar"><i style="width:${hp}%"></i></div>
     <div class="hearts">${Array.from({ length: MAX_HEARTS }, (_, i) => `<span class="${i < sv.hearts ? 'f' : ''}">♥</span>`).join('')}</div></div>
@@ -290,7 +290,7 @@ function challengeView(): string {
   const after = submitted ? `<div class="fb"><h4>${det ? 'إجابة صح' : 'خلّصت المراجعة الذاتية'}</h4>${fbTxt}${c.reference && !det ? `<h4>إجابة مرجعية</h4><p>${esc(c.reference)}</p>` : ''}${c.traps.length ? `<h4>فخاخ شائعة</h4>${c.traps.map(t => `<p>• ${esc(t)}</p>`).join('')}` : ''}
     <p class="note">${det ? 'الإجابة اتصححت تلقائيًا لأن ليها مفتاح واحد.' : 'تقييم ذاتي فقط. مفيش تصحيح آلي للكتابة الحرة، والـXP مشاركة مش دليل إتقان.'}</p></div>` : '';
   return `<div class="view panelbg chal">${bg}<button class="back" data-go="wback">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.author === 'assistant' ? 'مسودة المساعد (مش من الحزمة)' : c.status === 'draft' ? 'مسودة' : 'مرشح'}${done ? ' · خلصته ✓' : ''}</small></h2>
-    ${lyt(L.world, L.n)}${mentor(L.n, submitted ? 'كويس. راجع نفسك على المعايير تحت.' : 'اقرا السيناريو كويس وبعدين رد.')}
+    ${mentor(L.n, submitted ? 'كويس. راجع نفسك على المعايير تحت.' : 'اقرا السيناريو كويس وبعدين رد.')}
     <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${body}
     ${subMsg && !submitted ? `<p class="submsg" role="alert">${subMsg}</p>` : ''}${hintTxt}${submitted || reviewing ? '' : '<button class="exec2" data-submit="1">تسليم</button>'}${review}${after}</div>${rewardHtml()}</div>`;
 }
@@ -304,6 +304,13 @@ let attempts: Record<string, number> = {}; let wrong: boolean[] = []; let review
 const okText = (t: string): boolean => { const x = t.trim(); return x.length >= 30 && x.split(/\s+/).filter(w => w.length > 1).length >= 5 && new Set(x.replace(/\s/g, '')).size >= 8; };
 const DEV = new URLSearchParams(location.search).get('dev') === '1';
 const isLocked = (key: string) => !DEV && lockInfo(key, getSave().done).locked;
+function settingsView(): string {
+  return `<div class="view panelbg profile"><div class="pi" style="margin:120px auto;max-width:640px"><h2>الإعدادات والحفظ</h2>
+    <p class="note2">التقدم بيتحفظ في المتصفح ده بس. صدّر نسخة احتياطية قبل ما تمسح بيانات المتصفح أو تغيّر الجهاز.</p>
+    <p class="note2" id="setmsg">${esc(setMsg)}</p>
+    <div class="brow"><button class="exec2" data-export="1">تصدير التقدم (JSON)</button><label class="exec2" style="cursor:pointer">استيراد تقدم<input type="file" accept="application/json,.json" id="impf" style="display:none"></label><button class="exec2" data-reset="1">مسح التقدم</button></div></div></div>`;
+}
+let setMsg = '';
 function galleryView(): string {
   const sec = GALLERY.find(g => g.id === gTab)!;
   const flag = (f?: string) => f === 'low' ? '<i class="fl lo">دقة واطية</i>' : f === 'ref' ? '<i class="fl rf">مرجع</i>' : f === 'notapproved' ? '<i class="fl na">مش معتمد</i>' : '';
@@ -322,13 +329,20 @@ function openLevel(key: string): void {
 const wctx: WalkCtx = { openLevel: (k) => { fromWalk = true; openLevel(k); }, render: () => render(), dev: DEV };
 let fromWalk = false;
 function render(): void {
-  const body = { map: () => walkView(wctx), realms: realmsView, profile: profileView, skills: skillsView, elements: elementsView, idea: ideaView, boss: bossView, bossfight: bossView, run: runView, levels: levelsView, challenge: challengeView, gallery: galleryView }[view]();
+  const body = { map: () => walkView(wctx), realms: realmsView, profile: profileView, skills: skillsView, elements: elementsView, idea: ideaView, boss: bossView, bossfight: bossView, run: runView, levels: levelsView, challenge: challengeView, gallery: galleryView, settings: settingsView }[view]();
   root.innerHTML = `${body}${side()}${hud()}`;
   const on = (sel: string, f: (el: HTMLElement) => void) => root.querySelectorAll<HTMLElement>(sel).forEach(b => b.addEventListener('click', () => f(b)));
   on('[data-go]', b => { if (b.dataset.go === 'wback') { view = fromWalk ? 'map' : 'levels'; render(); return; } fromWalk = b.dataset.go === 'map' ? false : fromWalk; view = b.dataset.go as View; if (view === 'boss') view = 'bossfight'; render(); });
   on('[data-realmgo]', b => { fromWalk = false; curRealm = b.dataset.realmgo as RealmId; view = 'levels'; render(); });
   on('[data-boss]', b => { if (isLocked(b.dataset.boss!)) { const li = lockInfo(b.dataset.boss!, getSave().done); notice = `البوس مقفول. خلّص مستوى ${li.need!.n} في ${WORLD_AR[li.need!.world]} الأول.`; curRealm = 'observation'; view = 'levels'; render(); return; } curBoss = b.dataset.boss!; bossMsg = ''; showBrief = false; view = 'bossfight'; render(); });
   on('[data-lv]', b => openLevel(b.dataset.lv!));
+  on('[data-export]', () => { const blob = new Blob([JSON.stringify(getSave())], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'creative-quest-save.json'; a.click(); setMsg = 'اتصدّر الملف.'; render(); });
+  document.getElementById('impf')?.addEventListener('change', async ev => { const f = (ev.target as HTMLInputElement).files?.[0]; if (!f) return;
+    try { const j = JSON.parse(await f.text()); const num = (x: unknown) => typeof x === 'number' && isFinite(x) && x >= 0;
+      if (j?.v !== 2 || typeof j.done !== 'object' || j.done === null || !num(j.xp) || !num(j.coins)) throw new Error('bad'); 
+      if (!confirm('الاستيراد هيستبدل تقدمك الحالي. تكمل؟')) return;
+      const cur = getSave(); Object.assign(cur, { done: j.done, xp: j.xp, coins: j.coins, hearts: num(j.hearts) ? Math.min(MAX_HEARTS, j.hearts) : MAX_HEARTS, bosses: j.bosses ?? {}, answers: j.answers ?? {}, ideas: Array.isArray(j.ideas) ? j.ideas : [] }); persist(); setMsg = 'اتستورد التقدم.'; }
+    catch { setMsg = 'الملف مش صالح. ما اتغيّرش حاجة.'; } render(); });
   on('[data-gtab]', b => { gTab = b.dataset.gtab!; render(); });
   on('[data-rclose]', () => { reward = null; render(); });
   on('[data-reset]', () => { if (confirm('تمسح كل التقدم؟')) { resetAll(); render(); } });
@@ -355,8 +369,8 @@ function render(): void {
   // idea
   on('[data-ielt]', b => { const id = b.dataset.ielt!; ideaEls = ideaEls.includes(id) ? ideaEls.filter(x => x !== id) : [...ideaEls, id]; ideaDone = false; render(); });
   root.querySelectorAll<HTMLInputElement>('[data-iline]').forEach(i => i.addEventListener('input', () => { ideaLines[i.dataset.iline!] = i.value; ideaDone = false; }));
-  on('[data-bnav]', b => { briefIdx = (briefIdx + Number(b.dataset.bnav) + BRIEFS.length) % BRIEFS.length; ideaDone = false; render(); });
-  on('[data-iexec]', () => { if (ideaEls.filter(e => (ideaLines[e] ?? '').trim().length >= 8).length < 2) return; const sv = getSave(); sv.ideas.push({ brief: BRIEFS[briefIdx].id, lines: { ...ideaLines }, ts: Date.now() }); ideaDone = true; fx = 'crystal';
+  on('[data-bnav]', b => { ideaDrafts[briefIdx] = { els: ideaEls, lines: ideaLines }; const nx = (briefIdx + Number(b.dataset.bnav) + BRIEFS.length) % BRIEFS.length; const dr = ideaDrafts[nx]; ideaEls = dr ? dr.els : ['ins', 'mec']; ideaLines = dr ? dr.lines : {}; briefIdx = (briefIdx + Number(b.dataset.bnav) + BRIEFS.length) % BRIEFS.length; ideaDone = false; render(); });
+  on('[data-iexec]', () => { if (ideaEls.filter(e => (ideaLines[e] ?? '').trim().split(/\s+/).filter(w => w.length > 1).length >= 3).length < 2) return; const sv = getSave(); sv.ideas.push({ brief: BRIEFS[briefIdx].id, lines: { ...ideaLines }, ts: Date.now() }); ideaDone = true; fx = 'crystal';
     if (award('idea:' + BRIEFS[briefIdx].id, 15, 3)) reward = { title: 'فكرة اتنفذت', xp: 15, coins: 3, chest: 'chest_purple' }; persist(); render(); });
   // boss
   on('[data-brief]', () => { const t = document.getElementById('bans') as HTMLTextAreaElement | null; if (t) bossSave(curBoss).answers[bossSave(curBoss).stage] = t.value; showBrief = !showBrief; render(); });

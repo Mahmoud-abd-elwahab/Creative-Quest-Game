@@ -29,6 +29,12 @@ Arrow keys or A/D = move. Space, Up or W = jump. X or K = attack. On touch scree
 ## Progression
 Levels unlock in order (w01 to w10); bosses unlock after their realm levels. Losing all hearts in a boss restarts that boss from stage 1 (answers kept). `?dev=1` in the URL bypasses locks for testing.
 
+## How levels work
+- Choice levels (select / match / order / multi-select) are checked automatically against a single key. Blank or wrong answers give no XP and do not complete the level; a hint appears after the first miss, and the right answer is shown after 3 misses (you still have to enter it to finish).
+- Open-answer levels have NO automatic grading. You write at least ~30 characters / 5 words, then rate your own answer on each rubric criterion and compare with the reference. The level completes after that self-review. XP is participation, not mastery.
+- Bosses have explicit stages (from the content data). Trivial, blank or copied stage answers lose a heart; at 0 hearts the same boss restarts from stage 1 (answers kept).
+- Settings (gear icon): export / import progress as JSON, reset.
+
 ## Status
-All challenge texts are DRAFTS, not approved and not playtested. Levels marked "مسودة المساعد" were written by the
-assistant in the pack's style and need the owner's review. Placeholders are marked "مكان محجوز".
+Content: 42 original items (unchanged) + 58 candidate items placed exactly by the supplied slot map (03-level-slot-map-100.json). All are unreviewed candidates, not approved and not playtested by learners. Four of the 11 bosses reuse existing boss art (named in the UI).
+Tests: see tests/ (Playwright scripts) and TEST-RESULTS.md.

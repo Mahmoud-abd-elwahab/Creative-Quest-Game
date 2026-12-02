@@ -98,3 +98,4 @@ textarea{width:100%;height:120px;border-radius:10px;border:1px solid #475569;bac
 .wlist{position:absolute;right:16px;top:90px;z-index:6;padding:8px 14px;border-radius:10px;background:#0b1530ee;border:1px solid #38bdf8;color:#e0f2fe;font-weight:700}
 .submsg{margin:8px 0;padding:8px 12px;border-radius:10px;background:#7f1d1d;color:#fff;font-weight:700}
 .shw{display:block;color:#fde68a;margin-top:2px}.mo{display:block;padding:6px 8px;margin:4px 0;border-radius:8px;background:#0b1530aa;font-weight:600}.rrow{display:flex;gap:10px;align-items:center;margin:6px 0}.rrow span{flex:1}.hnt{margin:8px 0;padding:6px 10px;border-radius:8px;background:#1e3a5f;color:#bae6fd;font-weight:600}.fbk{padding:6px 10px;border-radius:8px;background:#14532d;font-weight:600}.fbk.weak{background:#7f1d1d}.fbk.partial{background:#78350f}
+.chal .cardx{margin-bottom:40px}
