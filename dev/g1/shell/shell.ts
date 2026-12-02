@@ -14,8 +14,10 @@ let picks: string[] = [];
 let view: View = (new URLSearchParams(location.search).get('view') as View) || 'map';
 
 function fit(): void {
-  const s = Math.min(innerWidth / 1280, innerHeight / 720);
-  root.style.transform = `translate(-50%,-50%) scale(${s})`;
+  // Portrait phones: rotate the 16:9 stage 90deg so it fills the screen (player turns the phone sideways, or we show it rotated).
+  const portrait = innerHeight > innerWidth;
+  const s = portrait ? Math.min(innerHeight / 1280, innerWidth / 720) : Math.min(innerWidth / 1280, innerHeight / 720);
+  root.style.transform = `translate(-50%,-50%) ${portrait ? 'rotate(90deg) ' : ''}scale(${s})`;
 }
 addEventListener('resize', fit);
 
@@ -128,7 +130,7 @@ function runView(): string {
 function startRun(): void {
   const c = document.getElementById('rc') as HTMLCanvasElement | null; if (!c) return;
   const g = c.getContext('2d')!;
-  const img = new Image(); img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(hero(1).replace('class="hero"', 'xmlns="http://www.w3.org/2000/svg"'));
+  const img = new Image(); img.src = asset('hero/hero.webp') ?? '';
   const plats = [[0, 600, 520, 120], [620, 600, 300, 120], [1020, 600, 260, 120], [330, 470, 150, 22], [700, 430, 170, 22], [900, 330, 150, 22]];
   let bulbs = [[400, 420], [770, 380], [960, 280], [1100, 540]].map(b => ({ x: b[0], y: b[1], got: false }));
   const p = { x: 230, y: 380, vx: 0, vy: 0, on: false, face: 1 }; const keys: Record<string, boolean> = {};
