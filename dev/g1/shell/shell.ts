@@ -38,7 +38,7 @@ function hud(): string {
   const sv = getSave(); const lv = levelOf(sv.xp); const into = sv.xp % XP_PER_LEVEL; const bossWins = Object.values(sv.bosses).filter(b => b.won).length;
   return `<header class="hud">
     <div class="logo"><div class="logoEn">CREATIVE<br><span>QUEST</span></div><div class="logoAr">رحلة المبدع</div></div>
-    <button class="avatar" data-go="profile" aria-label="الشخصية"><div class="face">${hero(.34)}</div></button>
+    <button class="avatar" data-go="profile" aria-label="الشخصية"><div class="face"><img class="bust" src="${asset('hero/px_bust.webp') ?? ''}" alt=""></div></button>
     <div class="xpbox"><div class="lv">Lv. ${lv}</div><div class="xpbar"><i style="width:${into / XP_PER_LEVEL * 100}%"></i></div><small>XP ${sv.xp} · ${into} / ${XP_PER_LEVEL}</small></div>
     <div class="res"><span class="pill hearts">${Array.from({ length: MAX_HEARTS }, (_, i) => `<i class="${i < sv.hearts ? 'f' : ''}">♥</i>`).join('')}</span>
     <span class="pill">${img('rewards/coin.webp', 22)}<b>${sv.coins}</b></span>

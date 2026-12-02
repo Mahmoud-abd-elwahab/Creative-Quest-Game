@@ -33,7 +33,7 @@ export function icon(name: string, color = '#fff', size = 28): string {
 }
 const CAPE = '#e23b3b';
 export function hero(scale = 1, flip = false): string {
-  const real = asset('hero/hero.webp');
+  const real = asset('hero/px_stand.webp');
   if (real) return `<img class="hero" src="${real}" height="${Math.round(170 * scale)}" style="width:auto;${flip ? 'transform:scaleX(-1)' : ''}" alt="">`;
   return `<svg class="hero" viewBox="0 0 120 170" width="${120 * scale}" height="${170 * scale}" style="${flip ? 'transform:scaleX(-1)' : ''}">
   <ellipse cx="60" cy="162" rx="30" ry="6" fill="#000" opacity=".3"/>
