@@ -1,0 +1,3423 @@
+{
+  "schemaVersion": "cq-content-proposal-2",
+  "status": "candidate",
+  "questions": [
+    {
+      "id": "CQ-NEW-W01-04",
+      "slotKey": "w01-4",
+      "worldId": "w01",
+      "level": 4,
+      "title": "اللحظة الناقصة",
+      "primarySkill": "OBS",
+      "difficulty": 1,
+      "mechanic": "single-select",
+      "scenario": "كاميرا محل أحذية سجلت دخول عميل 12:10، خروجه 12:14، وإيصال شراء لحساب آخر 12:13. مفيش ربط بين الكاميرا والإيصال.",
+      "task": "اختار اللقطة اللي ينفع نكتبها كسجل عن العميل نفسه.",
+      "learningObjective": "تطبيق OBS من خلال single-select؛ تمييز الشخص",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "OBS/single-select/w01-04/اللحظة الناقصة",
+      "sourcePrinciple": "evidence",
+      "assessmentMode": "deterministic",
+      "rubric": [
+        {
+          "criterion": "تمييز الشخص",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تحديد الفترة",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "رفض دمج السجلات",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "B: دخل وخرج في الأوقات المسجلة، لا نعرف اشترى ولا لأ.",
+      "hint": "رقم الإيصال مش مربوط بالشخص.",
+      "feedback": {
+        "weak": "التزامن مش هوية. ارجع لسجل الكاميرا وحده.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. رقم الإيصال مش مربوط بالشخص.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim.",
+      "structured": {
+        "options": {
+          "A": "اشترى العميل حذاء الساعة 12:13",
+          "B": "دخل 12:10 وخرج 12:14؛ الشراء غير معلوم",
+          "C": "العميل خرج لأن السعر غالي"
+        },
+        "correct": [
+          "B"
+        ]
+      }
+    },
+    {
+      "id": "CQ-NEW-W01-05",
+      "slotKey": "w01-5",
+      "worldId": "w01",
+      "level": 5,
+      "title": "خريطة الرف",
+      "primarySkill": "OBS",
+      "difficulty": 1,
+      "mechanic": "multi-select",
+      "scenario": "رسم توضيحي لرف: عبوة A يمين الرف وارتفاعها 20 سم، B في المنتصف 15 سم، بطاقة السعر أسفل B، فراغ أعلى A. لا توجد متابعة لحركة العين.",
+      "task": "اختار بالضبط 3 أوصاف مكانية نقدر نرسمها من النص.",
+      "learningObjective": "تطبيق OBS من خلال multi-select؛ تحديد المواقع",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "OBS/multi-select/w01-05/خريطة الرف",
+      "sourcePrinciple": "visual",
+      "assessmentMode": "deterministic",
+      "rubric": [
+        {
+          "criterion": "تحديد المواقع",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "عدم اختراع نظرة العميل",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "قراءة النسب",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "A وC وE؛ الوضع والارتفاع والفراغ، مش الجاذبية البصرية.",
+      "hint": "فرق بين مكان العنصر وتأثيره.",
+      "feedback": {
+        "weak": "الهيمنة أو التفضيل مش مثبتين من ترتيب الرف.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. فرق بين مكان العنصر وتأثيره.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim.",
+      "structured": {
+        "options": {
+          "A": "A على يمين الرف",
+          "B": "B أكثر جذبًا للعين",
+          "C": "B أقصر من A بـ5 سم",
+          "D": "السعر سبب اختيار B",
+          "E": "فيه فراغ أعلى A"
+        },
+        "correct": [
+          "A",
+          "C",
+          "E"
+        ],
+        "selection_count": 3
+      }
+    },
+    {
+      "id": "CQ-NEW-W01-06",
+      "slotKey": "w01-6",
+      "worldId": "w01",
+      "level": 6,
+      "title": "إعادة بناء الإيصال",
+      "primarySkill": "OBS",
+      "difficulty": 2,
+      "mechanic": "order",
+      "scenario": "طلبات خدمة خيالية: رقم 81 أُنشئ 9:05، اتلغى 9:10، رقم 82 أُنشئ 9:02 واتدفع 9:08. وصلت إشعارات 82 و81 بترتيب عكسي.",
+      "task": "رتّب أحداث الطلب 81 فقط من البداية للنهاية، ثم احط حد الاستنتاج.",
+      "learningObjective": "تطبيق OBS من خلال order؛ تتبع نفس الرقم",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "OBS/order/w01-06/إعادة بناء الإيصال",
+      "sourcePrinciple": "evidence",
+      "assessmentMode": "deterministic",
+      "rubric": [
+        {
+          "criterion": "تتبع نفس الرقم",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تسلسل صحيح",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "سبب غير معلوم",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "C ثم A ثم D؛ إنشاء، إلغاء، من غير استنتاج السبب.",
+      "hint": "استعمل رقم الطلب مش ترتيب وصول الإشعارات.",
+      "feedback": {
+        "weak": "ترتيب وصول الخبر ممكن يختلف عن ترتيب الحدث.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. استعمل رقم الطلب مش ترتيب وصول الإشعارات.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim.",
+      "structured": {
+        "options": {
+          "A": "81 اتلغى 9:10",
+          "B": "82 اتدفع 9:08",
+          "C": "81 أُنشئ 9:05",
+          "D": "السبب غير معروف من السجل"
+        },
+        "correct": [
+          "C",
+          "A",
+          "D"
+        ],
+        "exclude": [
+          "B"
+        ]
+      }
+    },
+    {
+      "id": "CQ-NEW-W01-07",
+      "slotKey": "w01-7",
+      "worldId": "w01",
+      "level": 7,
+      "title": "منطقة العدسة",
+      "primarySkill": "OBS",
+      "difficulty": 2,
+      "mechanic": "match",
+      "scenario": "إعلان لماركة شنط خيالية في شاشة متجر: تسجيل زائر بيقف 6 ثواني؛ لقطة منفصلة للشعار؛ تصريح من البائع إن الشعار سبب الوقفة. لا eye tracking.",
+      "task": "وصل كل دليل بالسؤال اللي يقدر يجاوب عليه، واستبعد سؤال سبب الوقوف.",
+      "learningObjective": "تطبيق OBS من خلال match؛ اختيار أداة قياس مناسبة",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "OBS/match/w01-07/منطقة العدسة",
+      "sourcePrinciple": "visual",
+      "assessmentMode": "deterministic",
+      "rubric": [
+        {
+          "criterion": "اختيار أداة قياس مناسبة",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "فصل تصريح عن سلوك",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تحديد المجهول",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "A→مدة الوقفة؛ B→وجود الشعار؛ C→تصريح البائع فقط؛ السبب غير معلوم.",
+      "hint": "إيه الدليل اللي بيرصد عين الزائر فعلًا؟",
+      "feedback": {
+        "weak": "وجود عنصر في الكادر مش معناه إنه سبب الانتباه.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. إيه الدليل اللي بيرصد عين الزائر فعلًا؟",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim.",
+      "structured": {
+        "items": {
+          "A": "سجل الوقوف 6 ثواني",
+          "B": "لقطة الشعار",
+          "C": "تصريح البائع"
+        },
+        "options": {
+          "duration": "مدة الوقفة",
+          "visible": "وجود الشعار",
+          "report": "ما قاله البائع فقط",
+          "cause": "سبب الوقوف المثبت"
+        },
+        "correct": {
+          "A": "duration",
+          "B": "visible",
+          "C": "report"
+        },
+        "unused": [
+          "cause"
+        ]
+      }
+    },
+    {
+      "id": "CQ-NEW-W01-08",
+      "slotKey": "w01-8",
+      "worldId": "w01",
+      "level": 8,
+      "title": "الصفر مش فراغ",
+      "primarySkill": "OBS",
+      "difficulty": 2,
+      "mechanic": "missing-data",
+      "scenario": "سجل تجربة عيّنات لمنتج عناية: في الاستمارة A خانة «اشترى» = لا، B الخانة فاضية، C = نعم. النموذج مش بيفرض الإجابة. مفيش متابعة تانية.",
+      "task": "اعمل 3 بطاقات بالحالة المعروفة: نعم، لا، غير معروف. اكتب إيه اللي يتغير لو المودل حسب الفراغ لا، وحدد طريقة تسجيل لاحقة.",
+      "learningObjective": "تطبيق OBS من خلال missing-data؛ تمييز عدم الحدث عن نقص البيانات",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "OBS/missing-data/w01-08/الصفر مش فراغ",
+      "sourcePrinciple": "evidence",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "تمييز عدم الحدث عن نقص البيانات",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حدود المعدل",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "إصلاح التسجيل",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "A لا، B غير معروف، C نعم. اعتبار الفراغ لا هيضيف حالة عدم شراء من غير دليل. اجعل غير معروف حالة صريحة واسأل متابعة محايدة.",
+      "hint": "الخانة الفاضية ممكن تكون نسيان، مش رفض.",
+      "feedback": {
+        "weak": "غياب دليل الشراء مش دليل إنه ما اشتراش.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. الخانة الفاضية ممكن تكون نسيان، مش رفض.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W01-09",
+      "slotKey": "w01-9",
+      "worldId": "w01",
+      "level": 9,
+      "title": "ملاحظ مش مخرج",
+      "primarySkill": "OBS",
+      "difficulty": 3,
+      "mechanic": "repair-text",
+      "scenario": "ملخص باحث: «الناس بتفضل الفخامة» مبني على 5 طلبات لرؤية داخل سيارة و2 طلب فتح الشنطة من 12 زيارة، مفيش مقابلات.",
+      "task": "حوّل التقرير لـ3 جمل منفصلة: سجل، حد القياس، سؤال متابعة محايد واحد.",
+      "learningObjective": "تطبيق OBS من خلال repair-text؛ التزام بالأرقام",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "OBS/repair-text/w01-09/ملاحظ مش مخرج",
+      "sourcePrinciple": "evidence",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "التزام بالأرقام",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حدود العينة",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "سؤال غير موجّه",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "5 من 12 طلبوا رؤية الداخل و2 فتح الشنطة؛ دوافع غير موثقة؛ اسأل: إيه اللي كنت بتدور عليه وإنت بتشوف العربية؟",
+      "hint": "لو شلت كلمة فخامة، إيه اللي يفضل؟",
+      "feedback": {
+        "weak": "اللغة الوصفية لازم تبقى قابلة للتحقق، مش تشخيص ذوق.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. لو شلت كلمة فخامة، إيه اللي يفضل؟",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W01-10",
+      "slotKey": "w01-10",
+      "worldId": "w01",
+      "level": 10,
+      "title": "Boss: أمين السجل",
+      "primarySkill": "OBS",
+      "difficulty": 3,
+      "mechanic": "boss",
+      "scenario": "مركز أدوات خيالي: سجل 01 يفيد استلام مفك وإرجاعه، سجل 02 يفيد استفسار عن رأس بديل، ورقة عامة عليها «تجربة سهلة». موظف بيقول إن كل العملاء مبتدئين.",
+      "task": "1) اختر السجلات اللي تثبت أفعالًا. 2) اربط كل سجل بحدود الاستنتاج. 3) اكتب ملاحظة واحدة وسؤال بحث يكشف الخبرة من غير توجيه.",
+      "learningObjective": "تطبيق OBS من خلال boss؛ التوثيق",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "OBS/boss/w01-10/Boss: أمين السجل",
+      "sourcePrinciple": "evidence",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "التوثيق",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حدود كل مصدر",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "بحث قابل للتمييز",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "01 استلام وإرجاع، 02 استفسار؛ الورقة مش سلوك. السؤال عن آخر مهمة نفذها العميل والأداة المستخدمة.",
+      "hint": "جرب تميّز بين ما حدث وما قاله الموظف.",
+      "feedback": {
+        "weak": "البوس لا ينهزم بطول الإجابة؛ لازم تربط القرار بدليل.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. جرب تميّز بين ما حدث وما قاله الموظف.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim.",
+      "stages": [
+        {
+          "id": "CQ-NEW-W01-10-P1",
+          "action": "اختر السجلات اللي تثبت أفعالًا.",
+          "criterion": "التوثيق",
+          "assessmentMode": "rubric_self_review_unverified",
+          "onSuccess": "advance_after_review",
+          "onRetry": "show_specific_hint_keep_work"
+        },
+        {
+          "id": "CQ-NEW-W01-10-P2",
+          "action": "اربط كل سجل بحدود الاستنتاج.",
+          "criterion": "حدود كل مصدر",
+          "assessmentMode": "rubric_self_review_unverified",
+          "onSuccess": "advance_after_review",
+          "onRetry": "show_specific_hint_keep_work"
+        },
+        {
+          "id": "CQ-NEW-W01-10-P3",
+          "action": "اكتب ملاحظة واحدة وسؤال بحث يكشف الخبرة من غير توجيه.",
+          "criterion": "بحث قابل للتمييز",
+          "assessmentMode": "rubric_self_review_unverified",
+          "onSuccess": "advance_after_review",
+          "onRetry": "show_specific_hint_keep_work"
+        }
+      ]
+    },
+    {
+      "id": "CQ-NEW-W02-04",
+      "slotKey": "w02-4",
+      "worldId": "w02",
+      "level": 4,
+      "title": "تجربة بمتغير واحد",
+      "primarySkill": "OBS",
+      "difficulty": 2,
+      "mechanic": "single-select",
+      "scenario": "متجر نظارات عايز يعرف هل تغيير مكان السعر يحسن قراءة العرض. عنده نفس التصميم ونفس العرض ونفس الجمهور التجريبي.",
+      "task": "اختار اختبار يسمح بعزل أثر مكان السعر.",
+      "learningObjective": "تطبيق OBS من خلال single-select؛ متغير واحد",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "OBS/single-select/w02-04/تجربة بمتغير واحد",
+      "sourcePrinciple": "evidence",
+      "assessmentMode": "deterministic",
+      "rubric": [
+        {
+          "criterion": "متغير واحد",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "نفس الشروط",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "قياس فهم العرض",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "B: نفس العناصر بالضبط مع اختلاف موضع السعر فقط.",
+      "hint": "شيل أي تغيير تاني غير الموضع.",
+      "feedback": {
+        "weak": "لو غيرنا الـCopy واللون مع المكان، النتيجة مش بتعزل الموضع.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. شيل أي تغيير تاني غير الموضع.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim.",
+      "structured": {
+        "options": {
+          "A": "غير مكان السعر ولونه وراجع التحويل",
+          "B": "اعرض تصميمين بنفس كل الشروط مع اختلاف مكان السعر فقط واختبر فهمه",
+          "C": "اعرض كل تصميم في يوم مختلف بعرض مختلف"
+        },
+        "correct": [
+          "B"
+        ]
+      }
+    },
+    {
+      "id": "CQ-NEW-W02-05",
+      "slotKey": "w02-5",
+      "worldId": "w02",
+      "level": 5,
+      "title": "الخبر اللي كبر",
+      "primarySkill": "OBS",
+      "difficulty": 3,
+      "mechanic": "rank",
+      "scenario": "شركة توصيل خيالية معاها: 12 شكوى موثقة في يوم، تعليق فردي «الدنيا دايمًا بتتأخر»، تقرير داخلي بلا عدد طلبات.",
+      "task": "رتّب المصادر حسب صلاحيتها لتأكيد وجود شكاوى محددة، ثم اكتب معلومة لازمة لحساب معدلها.",
+      "learningObjective": "تطبيق OBS من خلال rank؛ ترتيب حسب السؤال",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "OBS/rank/w02-05/الخبر اللي كبر",
+      "sourcePrinciple": "evidence",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "ترتيب حسب السؤال",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "denominator",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تقييد التعميم",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "السجل الموثق أولًا؛ التعليق شاهد فردي؛ التقرير المبهم أضعف. إجمالي الطلبات في نفس اليوم.",
+      "hint": "مش كل دليل أقوى لكل سؤال.",
+      "feedback": {
+        "weak": "متستخدمش انطباع فردي لقياس معدل شكاوى السوق.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. مش كل دليل أقوى لكل سؤال.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W02-06",
+      "slotKey": "w02-6",
+      "worldId": "w02",
+      "level": 6,
+      "title": "التقرير المقطوع",
+      "primarySkill": "OBS",
+      "difficulty": 3,
+      "mechanic": "counterfactual",
+      "scenario": "متجر إلكتروني لقى إن 40% من اللي وصلوا للدفع خرجوا. في نفس الأسبوع حصل تغيير في رسوم التوصيل لكن مش متاح مسار كل مستخدم.",
+      "task": "اكتب نتيجتين لو ظهرت بيانات لاحقة، واحدة تدعم فرضية الرسوم وواحدة تضعفها؛ صمم log بسيط.",
+      "learningObjective": "تطبيق OBS من خلال counterfactual؛ شرط يدعم",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "OBS/counterfactual/w02-06/التقرير المقطوع",
+      "sourcePrinciple": "evidence",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "شرط يدعم",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "شرط يفنّد",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تسجيل عند نقطة القرار",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "خروج بعد رؤية الرسوم وارتفاعه مع زيادتها يدعم؛ خروج قبل ظهور الرسوم يضعف؛ سجل موضع الخروج وقيمة الرسوم.",
+      "hint": "حدد اللحظة اللي العميل شاف فيها الرسوم.",
+      "feedback": {
+        "weak": "مش كفاية تقول «نسألهم السبب» من غير اختبار بديل.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. حدد اللحظة اللي العميل شاف فيها الرسوم.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W02-07",
+      "slotKey": "w02-7",
+      "worldId": "w02",
+      "level": 7,
+      "title": "ميزانية الأدلة",
+      "primarySkill": "OBS",
+      "difficulty": 3,
+      "mechanic": "resource-allocation",
+      "scenario": "مسموح لك 30 دقيقة قبل Brief لخدمة تأجير معدات. البيانات بتقول إن 9 طلبات وصلت لصفحة السعر و3 بس بعتت طلب. متاح: مراجعة سجل الأخطاء 10د، مقابلات خروج 20د، سؤال موظف 10د، مراجعة ألوان المنافس 15د.",
+      "task": "وزّع 30 دقيقة على دليلين أو ثلاثة لاختبار عائق تقني أو تردد في القيمة، ووضح إيه اللي مش هتعرفه.",
+      "learningObjective": "تطبيق OBS من خلال resource-allocation؛ اختيار مصادر تفصل الفرضيات",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "OBS/resource-allocation/w02-07/ميزانية الأدلة",
+      "sourcePrinciple": "planning",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "اختيار مصادر تفصل الفرضيات",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "احترام الوقت",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حدود المعرفة",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "سجل الأخطاء + مقابلات خروج؛ يفرق فشل تقني عن تردد مصرح به. مش تقدير انتشار السوق.",
+      "hint": "الاختبار مش لازم يحسم كل مشكلة.",
+      "feedback": {
+        "weak": "البحث في ألوان المنافس مش بيكشف سبب الخروج الحالي.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. الاختبار مش لازم يحسم كل مشكلة.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W02-08",
+      "slotKey": "w02-8",
+      "worldId": "w02",
+      "level": 8,
+      "title": "اختبار فهم الإعلان",
+      "primarySkill": "OBS",
+      "difficulty": 3,
+      "mechanic": "design-test",
+      "scenario": "اتنين KVs لمنتج تدريب: A فيه استعارة بصرية، B فيه Demo واضح. فريقك بيحب A؛ مفيش قياس فهم.",
+      "task": "صمم اختبار 5 ثواني يخلي الشخص يشرح الرسالة من غير ما تسأله «عجبك؟»، وحدد إيه اللي يخليك ترفض A.",
+      "learningObjective": "تطبيق OBS من خلال design-test؛ قياس فهم",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "OBS/design-test/w02-08/اختبار فهم الإعلان",
+      "sourcePrinciple": "quality",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "قياس فهم",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "مقارنة عادلة",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "شرط قرار مسبق",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "عرض عشوائي بنفس المدة؛ اسأل إيه الخدمة وإيه اللي بتقدمه؛ لو الفائدة بتتفهم غلط أو البراند مش معروف، A محتاج تعديل.",
+      "hint": "الإعجاب مش بديل للفهم.",
+      "feedback": {
+        "weak": "متقيسش تفضيل فريق التصميم وتعتبره فهم جمهور.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. الإعجاب مش بديل للفهم.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W02-09",
+      "slotKey": "w02-9",
+      "worldId": "w02",
+      "level": 9,
+      "title": "دليل ضد اتجاهك",
+      "primarySkill": "OBS",
+      "difficulty": 4,
+      "mechanic": "reversal",
+      "scenario": "فريق يقترح إعلان «الدفع السريع» لأن مستخدمين قالوا التطبيق مريح. تجربة متساوية: 8 من 10 كملوا بمساعدة شرح الرسوم، 4 من 10 كملوا من غيره. لا زمن دفع.",
+      "task": "راجع الاستراتيجية المفضلة، اكتب نتيجة التجربة وأقرب اتجاه تجريبي بديل وبيان لا يسمح بنشره.",
+      "learningObjective": "تطبيق OBS من خلال reversal؛ قبول دليل مخالف",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "OBS/reversal/w02-09/دليل ضد اتجاهك",
+      "sourcePrinciple": "planning",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "قبول دليل مخالف",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "توجيه عملي",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "رفض وعد غير مثبت",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "الشرح مرتبط بإكمال أكثر في التجربة؛ اختبر وضوح الرسوم كاتجاه؛ لا claim سرعة أو نسبة سوقية.",
+      "hint": "مفيش زمن في أي سجل.",
+      "feedback": {
+        "weak": "متتمسكش بالسرعة علشان الـKV بتاعها جميل.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. مفيش زمن في أي سجل.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W03-04",
+      "slotKey": "w03-4",
+      "worldId": "w03",
+      "level": 4,
+      "title": "مين هيفتح الباب؟",
+      "primarySkill": "AUD",
+      "difficulty": 2,
+      "mechanic": "match",
+      "scenario": "مورد كراسي مكتب B2B خيالي: الموظف المسؤول عن الاستلام محتاج أبعاد الشحنة؛ مدير المالية محتاج سعر وفاتورة؛ مسؤول المشتريات محتاج المواصفات؛ الموظف اللي هيستخدم الكرسي محتاج يجرب الضبط. المورد بيقدر يوفر الأربع حاجات في الـBrief.",
+      "task": "وزّع 4 Evidence Cards على أصحاب القرار: مين يستلم أي دليل في مسار البيع؟",
+      "learningObjective": "تطبيق AUD من خلال match؛ ملاءمة دليل للدور",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "AUD/match/w03-04/مين هيفتح الباب؟",
+      "sourcePrinciple": "planning",
+      "assessmentMode": "deterministic",
+      "rubric": [
+        {
+          "criterion": "ملاءمة دليل للدور",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تغطية Gatekeepers",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "عدم خلق claim",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "الاستلام=أبعاد الشحنة؛ المالية=السعر والفاتورة؛ المشتريات=المواصفات؛ المستخدم=عرض الضبط. ده تصميم مسار تواصل مش تصنيف Buyer/User فقط.",
+      "hint": "فكر في قرار كل طرف والمعلومة اللي توقفه.",
+      "feedback": {
+        "weak": "نفس الرسالة للجميع مش بتزيل العوائق في سلسلة القرار.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. فكر في قرار كل طرف والمعلومة اللي توقفه.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim.",
+      "structured": {
+        "items": {
+          "shipment": "أبعاد الشحنة",
+          "invoice": "السعر والفاتورة",
+          "spec": "المواصفات",
+          "adjust": "عرض ضبط الكرسي"
+        },
+        "options": {
+          "receiving": "مسؤول الاستلام",
+          "finance": "مدير المالية",
+          "procurement": "المشتريات",
+          "user": "المستخدم"
+        },
+        "correct": {
+          "shipment": "receiving",
+          "invoice": "finance",
+          "spec": "procurement",
+          "adjust": "user"
+        }
+      }
+    },
+    {
+      "id": "CQ-NEW-W03-05",
+      "slotKey": "w03-5",
+      "worldId": "w03",
+      "level": 5,
+      "title": "لحظة قبل القرار",
+      "primarySkill": "AUD",
+      "difficulty": 2,
+      "mechanic": "journey-map",
+      "scenario": "خدمة اشتراك وجبات خيالية: العميل يفتح الصفحة وقت العمل، يحفظ المنيو، يسأل بالليل عن إيقاف الاشتراك، يقرر الجمعة. المواعيد من 4 سجلات.",
+      "task": "اعمل 4 بطاقات Journey: لحظة، احتياج محتمل، رسالة أو Touchpoint، معلومة ناقصة. ركز على لحظة واحدة.",
+      "learningObjective": "تطبيق AUD من خلال journey-map؛ سياق لكل لحظة",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "AUD/journey-map/w03-05/لحظة قبل القرار",
+      "sourcePrinciple": "planning",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "سياق لكل لحظة",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "فرضية لا حقيقة",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "اختيار لحظة قابلة للتأثير",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "وقت السؤال عن الإيقاف: وضح شروط التوقف الحقيقية في صفحة FAQ، وافحص لو المرونة فعلاً سبب القرار.",
+      "hint": "مش كل خطوة Purchase.",
+      "feedback": {
+        "weak": "الجمهور مش persona ثابتة؛ الاحتياج يتغير مع اللحظة.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. مش كل خطوة Purchase.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W03-06",
+      "slotKey": "w03-6",
+      "worldId": "w03",
+      "level": 6,
+      "title": "غير المشتري",
+      "primarySkill": "AUD",
+      "difficulty": 3,
+      "mechanic": "interview-design",
+      "scenario": "متجر أجهزة قهوة عنده آراء إيجابية من 8 مشترين، لكن 12 زائر قارنوا جهازين ومش اشتروا. المنتج بفلتر قابل للفك فقط، السعر غير مقارن.",
+      "task": "اكتب بروتوكول من 3 أسئلة للناس اللي ما اشتروش، كل سؤال يكشف قرارًا مختلفًا، من غير افتراض السعر.",
+      "learningObjective": "تطبيق AUD من خلال interview-design؛ أسئلة عن الماضي",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "AUD/interview-design/w03-06/غير المشتري",
+      "sourcePrinciple": "planning",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "أسئلة عن الماضي",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تمييز بدائل",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "منع توجيه السعر",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "إيه البديل اللي قارنته؟ فين وقفت؟ إيه المعلومة اللي كانت هتساعدك؟",
+      "hint": "اسأل عن حدث فعلي مش نية عامة.",
+      "feedback": {
+        "weak": "الرضا من مشترين فقط ما يشرحش سبب عدم الشراء.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. اسأل عن حدث فعلي مش نية عامة.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W03-07",
+      "slotKey": "w03-7",
+      "worldId": "w03",
+      "level": 7,
+      "title": "الجمهور الغلط للإعلان",
+      "primarySkill": "AUD",
+      "difficulty": 3,
+      "mechanic": "choose-and-defend",
+      "scenario": "برنامج تدريب B2B خيالي: 6 موظفين طلبوا محتوى عملي، و3 مدراء طلبوا تقرير حضور؛ فريق المبيعات يقدر يرسل تقرير حضور فقط. هدف أول موجة طلب Demo من صاحب الميزانية.",
+      "task": "اختار صاحب الرسالة الأولى، واكتب رسالة ثانوية للمستخدم. لا تدعي نتيجة تعلم.",
+      "learningObjective": "تطبيق AUD من خلال choose-and-defend؛ ربط الهدف بالدور",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "AUD/choose-and-defend/w03-07/الجمهور الغلط للإعلان",
+      "sourcePrinciple": "strategy",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "ربط الهدف بالدور",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "عدم اختراع benefit",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "رسائل متمايزة",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "مدير مسؤول عن القرار: عرض Demo + تقرير حضور؛ الموظف: تجربة محتوى عملي لو موجود داخل الـDemo؛ القياس طلب Demo.",
+      "hint": "مين عنده سلطة طلب الـDemo؟",
+      "feedback": {
+        "weak": "متخلطش حاجة الموظف مع مبرر قرار المدير.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. مين عنده سلطة طلب الـDemo؟",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W03-08",
+      "slotKey": "w03-8",
+      "worldId": "w03",
+      "level": 8,
+      "title": "نفس الشخص، ظرف جديد",
+      "primarySkill": "AUD",
+      "difficulty": 3,
+      "mechanic": "scenario-switch",
+      "scenario": "مكتبة أدوات رقمية: نفس مصمم يستخدم Template جاهز قبل Deadline، وبيدور على Inspiration لما عنده أسبوع. الخدمة فيها بحث وفلاتر ومعاينة، لا توليد.",
+      "task": "صمم رسالتين مرتبطتين بالظرف، ووضح نقطة التحول اللي تخلي نفس الشخص ينتقل بينهما.",
+      "learningObjective": "تطبيق AUD من خلال scenario-switch؛ حالة استخدام",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "AUD/scenario-switch/w03-08/نفس الشخص، ظرف جديد",
+      "sourcePrinciple": "planning",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "حالة استخدام",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "ميزة حقيقية",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "Trigger واضح",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "قبل Deadline: فلتر للعثور على قالب مناسب؛ في الاستكشاف: معاينة تنويعات قبل اختيار؛ الزمن مش موثق كوفر مضمون.",
+      "hint": "متحتاجش تعمل Persona جديدة لنفس الفرد.",
+      "feedback": {
+        "weak": "التقسيم هنا حسب الحاجة اللحظية، مش الخبرة أو العمر.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. متحتاجش تعمل Persona جديدة لنفس الفرد.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W03-09",
+      "slotKey": "w03-9",
+      "worldId": "w03",
+      "level": 9,
+      "title": "فرصة مش صوت عالي",
+      "primarySkill": "AUD",
+      "difficulty": 4,
+      "mechanic": "budget-priority",
+      "scenario": "خدمة اشتراك كتب: 40 استفسار سعر، 10 استفسارات توصيل، 8 طلبات تجربة عينة. الهدف 20 زيارة مؤهلة، ومتاحة عينة مجانية من فصل، لا خصم أو تغيير توصيل.",
+      "task": "وزّع 3 وحدات مجهود على Touchpoints، اختار رسالة أولى واذكر احتمال يخلي الاختيار يتغير.",
+      "learningObjective": "تطبيق AUD من خلال budget-priority؛ ربط القدرة بالفرصة",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "AUD/budget-priority/w03-09/فرصة مش صوت عالي",
+      "sourcePrinciple": "strategy",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "ربط القدرة بالفرصة",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تحديد مقياس",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "عدم مساواة العدد بالجدوى",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "رسالة العينة لاختبار ملاءمة المحتوى؛ محتوى توضيح السعر الحقيقي كدعم؛ لو استفسار السعر يمثل أغلب المؤهلين، أعد الأولوية.",
+      "hint": "أي سؤال نقدر نجاوب عليه بميزة حقيقية؟",
+      "feedback": {
+        "weak": "الحاجة الأكثر تكرارًا مش دائمًا الفرصة اللي البراند يقدر يخدمها.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. أي سؤال نقدر نجاوب عليه بميزة حقيقية؟",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W03-10",
+      "slotKey": "w03-10",
+      "worldId": "w03",
+      "level": 10,
+      "title": "Boss: حارس الأدوار",
+      "primarySkill": "AUD",
+      "difficulty": 4,
+      "mechanic": "boss",
+      "scenario": "خدمة تجهيز مكاتب صغيرة: صاحب الشركة يختار الميزانية، موظف يستخدم المكتب، مسؤول المشتريات يقارن المقاسات. منتج مكتب بأبعاد ثابتة ومخطط تركيب متاح، لا تركيب منزلي.",
+      "task": "1) رتب مسار القرار حسب كل دور. 2) ابن رسالة لكل دور مرتبطة بدليل. 3) اختر أول Touchpoint وفرضية بحث لاختبار ترتيب الرسائل.",
+      "learningObjective": "تطبيق AUD من خلال boss؛ خريطة أدوار",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "AUD/boss/w03-10/Boss: حارس الأدوار",
+      "sourcePrinciple": "planning",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "خريطة أدوار",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "رسائل مدعومة",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "اختبار أولوية",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "صاحب الشركة يشوف ملاءمة الميزانية الفعلية بعد معرفة السعر؛ المشتريات مخطط الأبعاد؛ الموظف تجربة احتياج المساحة. لا claim تركيب.",
+      "hint": "نفس المنتج لكن قرار كل طرف مختلف.",
+      "feedback": {
+        "weak": "مش كفاية 3 نسخ من سطر «مكتب عملي».",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. نفس المنتج لكن قرار كل طرف مختلف.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim.",
+      "stages": [
+        {
+          "id": "CQ-NEW-W03-10-P1",
+          "action": "رتب مسار القرار حسب كل دور.",
+          "criterion": "خريطة أدوار",
+          "assessmentMode": "rubric_self_review_unverified",
+          "onSuccess": "advance_after_review",
+          "onRetry": "show_specific_hint_keep_work"
+        },
+        {
+          "id": "CQ-NEW-W03-10-P2",
+          "action": "ابن رسالة لكل دور مرتبطة بدليل.",
+          "criterion": "رسائل مدعومة",
+          "assessmentMode": "rubric_self_review_unverified",
+          "onSuccess": "advance_after_review",
+          "onRetry": "show_specific_hint_keep_work"
+        },
+        {
+          "id": "CQ-NEW-W03-10-P3",
+          "action": "اختر أول Touchpoint وفرضية بحث لاختبار ترتيب الرسائل.",
+          "criterion": "اختبار أولوية",
+          "assessmentMode": "rubric_self_review_unverified",
+          "onSuccess": "advance_after_review",
+          "onRetry": "show_specific_hint_keep_work"
+        }
+      ]
+    },
+    {
+      "id": "CQ-NEW-W04-04",
+      "slotKey": "w04-4",
+      "worldId": "w04",
+      "level": 4,
+      "title": "تكلفة القرار",
+      "primarySkill": "TEN",
+      "difficulty": 2,
+      "mechanic": "single-select",
+      "scenario": "من مقابلة خيالية: «عايز أجهز الوجبة بنفسي، بس مش عايز أضيع وقت في اختيار المكونات». براند خليط توابل جاهز له وصفة محددة.",
+      "task": "اختار صياغة Tension تحفظ الطرفين من غير اختراع سلوك.",
+      "learningObjective": "تطبيق TEN من خلال single-select؛ طرفان متعارضان",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "TEN/single-select/w04-04/تكلفة القرار",
+      "sourcePrinciple": "recipe",
+      "assessmentMode": "deterministic",
+      "rubric": [
+        {
+          "criterion": "طرفان متعارضان",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "سياق",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "بلا تعميم",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "C: عايز أحس إني اللي بعمل الأكل، لكن اختيار كل مكون بيستهلك وقتي في اللحظة دي.",
+      "hint": "التوتر مش مجرد «الوقت قليل».",
+      "feedback": {
+        "weak": "صياغة التوتر محتاجة رغبة وشيء ينازعها.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. التوتر مش مجرد «الوقت قليل».",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim.",
+      "structured": {
+        "options": {
+          "A": "كل الناس بتكره الطبخ",
+          "B": "وقت الطبخ قليل",
+          "C": "عايز أعمل الأكل بنفسي لكن اختيار كل مكون بياخد وقت في اللحظة دي",
+          "D": "المبتدئين لازم يشتروا الخليط"
+        },
+        "correct": [
+          "C"
+        ]
+      }
+    },
+    {
+      "id": "CQ-NEW-W04-05",
+      "slotKey": "w04-5",
+      "worldId": "w04",
+      "level": 5,
+      "title": "قيمة الحاجة اللي هتضيع",
+      "primarySkill": "BAR",
+      "difficulty": 3,
+      "mechanic": "tradeoff",
+      "scenario": "ورشة مشتركة للهواة فيها حجز طاولة عمل بالساعة وإظهار الأوقات المتاحة. عميل قال: «عايز أشتغل على مشروعي في الويك إند، بس لو روحت ولقيت المكان مشغول هضيع المشوار». مفيش حجز فوري مضمون.",
+      "task": "حوّل كلامه إلى Desire وBarrier وConsequence، وحدد نقطة تدخل البراند من غير وعد غير مضمون.",
+      "learningObjective": "تطبيق BAR من خلال tradeoff؛ فصل العناصر",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "BAR/tradeoff/w04-05/قيمة الحاجة اللي هتضيع",
+      "sourcePrinciple": "planning",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "فصل العناصر",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "علاقة سببية محتملة",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "قدرة فعلية",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "Desire وقت للمشروع؛ Barrier عدم معرفة التوفر؛ Consequence احتمال مشوار ضايع؛ Brand Role إظهار الأوقات وطلب حجز، لا ضمان فوري.",
+      "hint": "وضح المشكلة قبل ما تختار الحل.",
+      "feedback": {
+        "weak": "عرض التوفر مش نفس ضمان قبول الحجز.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. وضح المشكلة قبل ما تختار الحل.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W04-06",
+      "slotKey": "w04-6",
+      "worldId": "w04",
+      "level": 6,
+      "title": "التوتر الحقيقي أو الكليشيه",
+      "primarySkill": "TEN",
+      "difficulty": 3,
+      "mechanic": "rank-repair",
+      "scenario": "ثلاث جمل لبراند حجز مساحة عمل: A كل الناس تحب النجاح، B عايز أركز بس البيت فيه مقاطعات، C كل العاملين عن بعد عايزين عزلة. الدليل مقابلة شخص واحد قال B.",
+      "task": "رتب الجمل حسب صلاحيتها كفرضية قابلة للاختبار، ثم أصلح أضعف تعميم.",
+      "learningObjective": "تطبيق TEN من خلال rank-repair؛ خصوصية",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "TEN/rank-repair/w04-06/التوتر الحقيقي أو الكليشيه",
+      "sourcePrinciple": "planning",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "خصوصية",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حدود الدليل",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "إصلاح التعميم",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "B أقوى؛ A عام وغير تشخيصي؛ C تعميم غير مثبت. أصلحه: بعض من تمت مقابلتهم قد يحتاجوا مساحة تقلل المقاطعات.",
+      "hint": "لو الجملة تنفع لكل منتج، هل فعلاً بتكشف صراع؟",
+      "feedback": {
+        "weak": "الـTension مش كلمة عاطفية واسعة.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. لو الجملة تنفع لكل منتج، هل فعلاً بتكشف صراع؟",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W04-07",
+      "slotKey": "w04-7",
+      "worldId": "w04",
+      "level": 7,
+      "title": "الصراع اللي بيختلف باللحظة",
+      "primarySkill": "TEN",
+      "difficulty": 3,
+      "mechanic": "switch-context",
+      "scenario": "خدمة تأجير فساتين: عميلة قالت عايزة شكل جديد في مناسبة، وقلقانة من المقاس قبلها. الخدمة تسمح بمعاينة المقاس في المحل قبل التأجير، لا توصيل.",
+      "task": "اعمل موقفين قبل المناسبة بيظهر فيهم صراع مختلف أو مختلف الشدة. اختار موقف واحد قابل للمعالجة.",
+      "learningObjective": "تطبيق TEN من خلال switch-context؛ تغيير السياق",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "TEN/switch-context/w04-07/الصراع اللي بيختلف باللحظة",
+      "sourcePrinciple": "strategy",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "تغيير السياق",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "صراع ذو طرفين",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "أولوية قابلة للتنفيذ",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "قبل أسبوع: رغبة شكل جديد مقابل التأكد من المقاس؛ قبل المناسبة بساعات: رغبة سرعة مقابل وقت المعاينة. المسار الأول قابل للخدمة.",
+      "hint": "اسأل إمتى القلق مهم.",
+      "feedback": {
+        "weak": "متبيعش سرعة أو توصيل غير موجودين.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. اسأل إمتى القلق مهم.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W04-08",
+      "slotKey": "w04-8",
+      "worldId": "w04",
+      "level": 8,
+      "title": "البديل اللي الجمهور بيختاره",
+      "primarySkill": "BAR",
+      "difficulty": 4,
+      "mechanic": "alternative-map",
+      "scenario": "مساحة قراءة مدفوعة: بدائل العميل مقهى، البيت، المكتبة العامة. عندها مقاعد فردية محجوزة بالساعة. 4 مقابلات قالت إن الزحام أزعجهم في المقهى؛ لا بيانات عن المكتبة.",
+      "task": "اعمل خريطة 3 بدائل: إمتى يناسب كل واحد، وما الفرضية التي تجعل المقعد المحجوز مهمًا؟ اقترح سؤال مقارنة.",
+      "learningObjective": "تطبيق BAR من خلال alternative-map؛ بدائل واقعية",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "BAR/alternative-map/w04-08/البديل اللي الجمهور بيختاره",
+      "sourcePrinciple": "planning",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "بدائل واقعية",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حدود الدليل",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "ربط القرار بالميزة",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "المقهى للقاء، البيت للراحة، المكتبة قد تناسب التركيز حسب شروطها؛ الحجز يضمن معرفة المقعد ضمن الـBrief فقط، اختبر قيمة المعرفة المسبقة.",
+      "hint": "المنافس مش دايمًا براند مشابه.",
+      "feedback": {
+        "weak": "متوصفش البدائل كلها أسوأ من المنتج بلا دليل.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. المنافس مش دايمًا براند مشابه.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W04-09",
+      "slotKey": "w04-9",
+      "worldId": "w04",
+      "level": 9,
+      "title": "مشكلة يتمنى العميل حلها",
+      "primarySkill": "TEN",
+      "difficulty": 4,
+      "mechanic": "negative-space-brief",
+      "scenario": "خدمة اشتراك صيانة دراجة تتيح مواعيد ثابتة واختيار الورشة. مقابلات: شخص يحب إصلاح دراجته بنفسه وآخر لا يحب توقفها أيامًا. مفيش مدة إصلاح مضمونة.",
+      "task": "كوّن Tension لكل شخص واختار واحد لخطة تواصل أولية. اكتب الـAnti-brief: 3 حاجات ممنوع الوعد بيها.",
+      "learningObjective": "تطبيق TEN من خلال negative-space-brief؛ تمييز صراعين",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "TEN/negative-space-brief/w04-09/مشكلة يتمنى العميل حلها",
+      "sourcePrinciple": "strategy",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "تمييز صراعين",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تركيز واحد",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حدود الوعد",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "الأول تحكم شخصي مقابل احتياج دعم؛ التاني استخدام مستمر مقابل عدم يقين موعد؛ اختبر موعد معروف، لا مدة إصلاح أو أرخص أو جودة مضمونة.",
+      "hint": "مفيش تعميم إن كل راكبي الدراجات عايزين نفس الحاجة.",
+      "feedback": {
+        "weak": "اختيار الاتجاه لازم يستند لقدرة الخدمة مش للتعبير الأجمل.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. مفيش تعميم إن كل راكبي الدراجات عايزين نفس الحاجة.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W05-04",
+      "slotKey": "w05-4",
+      "worldId": "w05",
+      "level": 4,
+      "title": "سلسلة الـSo What",
+      "primarySkill": "INS",
+      "difficulty": 2,
+      "mechanic": "chain",
+      "scenario": "حقيبة عمل خيالية فيها فتحة جانبية للبطاقة والمفاتيح؛ لا اختبارات سرعة. 3 مستخدمين قالوا إنهم بيدوروا على البطاقة عند بوابة المكتب.",
+      "task": "ابنِ 3 حلقات: Fact → consequence محتملة → human meaning. حدد الحلقة اللي تحتاج اختبار.",
+      "learningObjective": "تطبيق INS من خلال chain؛ صلة كل حلقة",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "INS/chain/w05-04/سلسلة الـSo What",
+      "sourcePrinciple": "planning",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "صلة كل حلقة",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "فرضية معلّمة",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "اختبار للحلقة",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "فتحة جانبية → وصول للبطاقة دون فتح الحجرة الرئيسية → قد تقل لحظة البحث عند الدخول. اختبر سهولة الاستخدام، لا وقت مضمون.",
+      "hint": "اسأل «وإيه يعني؟» على الميزة مرتين.",
+      "feedback": {
+        "weak": "الميزة مش Insight لوحدها.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. اسأل «وإيه يعني؟» على الميزة مرتين.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W05-05",
+      "slotKey": "w05-5",
+      "worldId": "w05",
+      "level": 5,
+      "title": "المفارقة مش الشعار",
+      "primarySkill": "INS",
+      "difficulty": 3,
+      "mechanic": "rival-insights",
+      "scenario": "خدمة تدوير كتب: 5 أشخاص محتفظين بكتب لن يرجعوا لها، 3 منهم قالوا «يمكن أحتاجها». الخدمة تتيح بيع كتاب مستعمل، لا استعارة مستقبلية.",
+      "task": "اقترح تفسيرين مختلفين للاحتفاظ؛ ثم Insight مشروطة وإيه الدليل اللي يفرق.",
+      "learningObjective": "تطبيق INS من خلال rival-insights؛ اختلاف التفسيرين",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "INS/rival-insights/w05-05/المفارقة مش الشعار",
+      "sourcePrinciple": "planning",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "اختلاف التفسيرين",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "استدلال محدود",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "فاصل اختبار",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "احتمال قيمة عاطفية مقابل توقع احتياج مستقبلي؛ لو الاحتياج متوقع، قد يريد تحرير المساحة دون فقد الخيار. اختبر أسباب الاحتفاظ وأمثلة رجوع لكتاب.",
+      "hint": "مش كل احتفاظ سببه تعلق عاطفي.",
+      "feedback": {
+        "weak": "الـInsight لازم تكشف منطق، مش تكرر «الناس بتحب كتبها».",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. مش كل احتفاظ سببه تعلق عاطفي.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W05-06",
+      "slotKey": "w05-6",
+      "worldId": "w05",
+      "level": 6,
+      "title": "أثر الدليل المضاد",
+      "primarySkill": "INS",
+      "difficulty": 3,
+      "mechanic": "evidence-update",
+      "scenario": "فرضيتك: «المستخدمين بيتجنبوا طلب خدمة إصلاح بسبب عدم وضوح التكلفة». مقابلة جديدة مع 4 ناس: 3 عارفين السعر لكن مش عارفين يسيبوا الجهاز فين؛ واحد مش عارف السعر.",
+      "task": "اعمل تحديث للفرضية: Keep / revise / reject مع سبب وبيانات تحتاجها قبل استراتيجية.",
+      "learningObjective": "تطبيق INS من خلال evidence-update؛ تغيير متناسب",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "INS/evidence-update/w05-06/أثر الدليل المضاد",
+      "sourcePrinciple": "evidence",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "تغيير متناسب",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "عدم تعميم",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "بحث محدد",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "Revise: مكان التسليم قد يكون عائقًا مستقلًا أهم في العينة الجديدة؛ ما تلغيش السعر من السوق؛ اختبر نقطة التسليم عند غير المشترين.",
+      "hint": "الدليل الجديد يضيق الفرضية مش يستبدل سوق كامل.",
+      "feedback": {
+        "weak": "متعتبرش عينة 4 حكم نهائي.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. الدليل الجديد يضيق الفرضية مش يستبدل سوق كامل.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W05-07",
+      "slotKey": "w05-7",
+      "worldId": "w05",
+      "level": 7,
+      "title": "من دافع لفرصة",
+      "primarySkill": "INS",
+      "difficulty": 3,
+      "mechanic": "inference-ladder",
+      "scenario": "براند صوص خيالي بثلاث نكهات؛ كل عبوة عليها مرحلة استخدام واحدة معروفة. تجربة نوعية: مبتدئون سألوا «أحطه إمتى؟»، وآخرون تجاهلوا بطاقة وصفة طويلة.",
+      "task": "حدد Insightين محتملين حسب الخبرة، وابنِ تجربة تفرق بين إرشاد مفيد وحِمل معلومات زائد.",
+      "learningObjective": "تطبيق INS من خلال inference-ladder؛ فرضية متمايزة",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "INS/inference-ladder/w05-07/من دافع لفرصة",
+      "sourcePrinciple": "recipe",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "فرضية متمايزة",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "عدم ادعاء فعالية",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "اختبار نظيف",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "مبتدئ يحتاج قرارًا واحدًا؛ خبير قد يفضل إشارات مختصرة؛ قارن KV بقرار واحد مقابل بطاقة مفصلة بنفس المنتج والطبق.",
+      "hint": "المفيد مش بالضرورة الأطول.",
+      "feedback": {
+        "weak": "ما تكتبش وصفة مختلقة أو تضمن طعم أفضل.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. المفيد مش بالضرورة الأطول.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W05-08",
+      "slotKey": "w05-8",
+      "worldId": "w05",
+      "level": 8,
+      "title": "اختبر منطق الـInsight",
+      "primarySkill": "INS",
+      "difficulty": 4,
+      "mechanic": "falsifier",
+      "scenario": "منتج زجاجة مياه بعلامات قياس؛ 6 مستخدمين قالوا بيشربوا لما يشوفوا الزجاجة، لكن مفيش قياس استهلاك. فريق يقترح «العلامات بتخلي الناس تشرب أكتر».",
+      "task": "ابن فرضية بديلة عن وجود الزجاجة نفسه، واختبارًا يفصل العلامات عن وجودها، وحدد مقياسين.",
+      "learningObjective": "تطبيق INS من خلال falsifier؛ تثبيت عوامل",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "INS/falsifier/w05-08/اختبر منطق الـInsight",
+      "sourcePrinciple": "evidence",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "تثبيت عوامل",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "قياس سلوك",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تمييز السبب",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "نفس زجاجتين إحداهما بعلامات وأخرى بدون، نفس السياق؛ قياس تذكر/كمية فعلية في عينة مناسبة؛ لا claim زيادة شرب.",
+      "hint": "هل ظهور الزجاجة كفاية؟",
+      "feedback": {
+        "weak": "التجربة لا تبدأ من نتيجة مرغوبة.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. هل ظهور الزجاجة كفاية؟",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W05-09",
+      "slotKey": "w05-9",
+      "worldId": "w05",
+      "level": 9,
+      "title": "Insight قابل للاستخدام",
+      "primarySkill": "INS",
+      "difficulty": 4,
+      "mechanic": "creative-implication",
+      "scenario": "نظام اشتراك وجبات يتيح اختيار أيام الأسبوع. في 5 مقابلات لعمال ورديات متغيرة، اتنين قالوا إن الجدول بيتغير فجأة. لا إيقاف بعد الموعد.",
+      "task": "اكتب Insight شرطية ثم فرضية اتجاهين للتواصل: واحد عن التخطيط وواحد عن الاختيار، واختر الأكثر ارتباطًا بالقدرة الحالية.",
+      "learningObjective": "تطبيق INS من خلال creative-implication؛ صلة بالجمهور",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "INS/creative-implication/w05-09/Insight قابل للاستخدام",
+      "sourcePrinciple": "strategy",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "صلة بالجمهور",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تمييز اتجاهين",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حدود المنتج",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "اختيار الأيام عند التخطيط يقلل الالتزام بأيام غير مناسبة، محتاج تحقق؛ لا تعد بتعديل مفاجئ بعد الموعد.",
+      "hint": "الميزة اختيار أيام، مش حرية إلغاء بلا حدود.",
+      "feedback": {
+        "weak": "لو الاتجاه يعتمد على خدمة غير موجودة فهو مش جاهز.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. الميزة اختيار أيام، مش حرية إلغاء بلا حدود.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W05-10",
+      "slotKey": "w05-10",
+      "worldId": "w05",
+      "level": 10,
+      "title": "Boss: مرآة الإنسايت",
+      "primarySkill": "INS",
+      "difficulty": 4,
+      "mechanic": "boss",
+      "scenario": "أداة أرشفة صور خيالية تدعم Tags والبحث بالاسم. 3 مستخدمين يعيدوا تنزيل نفس الصورة، واتنين قالوا مش فاكرين اسم الملف؛ مفيش بيانات وقت أو توفير مساحة.",
+      "task": "1) فصل السلوك عن تفسيره. 2) اكتب تفسيرين متنافسين واختبارًا لكل. 3) ابن Insight شرطية وفرصة تواصل مبنية على Tags، مع معيار رفض.",
+      "learningObjective": "تطبيق INS من خلال boss؛ دليل واضح",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "INS/boss/w05-10/Boss: مرآة الإنسايت",
+      "sourcePrinciple": "planning",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "دليل واضح",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "منافسة فرضيات",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "فرصة مرتبطة بوظيفة",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "مشكلة تذكر الاسم مقابل عادة تحميل جديدة؛ اختبار مهمات بحث مع Tags وبدونها؛ فرصة «تلاقي الصورة بالطريقة اللي صنفتها بيها» إذا أثبتت المهمة قيمتها.",
+      "hint": "اختبر الـTags مش جودة التصميم.",
+      "feedback": {
+        "weak": "البوس يقبل أي Insight مدعومة، مش استنتاج واحد محفوظ.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. اختبر الـTags مش جودة التصميم.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim.",
+      "stages": [
+        {
+          "id": "CQ-NEW-W05-10-P1",
+          "action": "فصل السلوك عن تفسيره.",
+          "criterion": "دليل واضح",
+          "assessmentMode": "rubric_self_review_unverified",
+          "onSuccess": "advance_after_review",
+          "onRetry": "show_specific_hint_keep_work"
+        },
+        {
+          "id": "CQ-NEW-W05-10-P2",
+          "action": "اكتب تفسيرين متنافسين واختبارًا لكل.",
+          "criterion": "منافسة فرضيات",
+          "assessmentMode": "rubric_self_review_unverified",
+          "onSuccess": "advance_after_review",
+          "onRetry": "show_specific_hint_keep_work"
+        },
+        {
+          "id": "CQ-NEW-W05-10-P3",
+          "action": "ابن Insight شرطية وفرصة تواصل مبنية على Tags، مع معيار رفض.",
+          "criterion": "فرصة مرتبطة بوظيفة",
+          "assessmentMode": "rubric_self_review_unverified",
+          "onSuccess": "advance_after_review",
+          "onRetry": "show_specific_hint_keep_work"
+        }
+      ]
+    },
+    {
+      "id": "CQ-NEW-W06-04",
+      "slotKey": "w06-4",
+      "worldId": "w06",
+      "level": 4,
+      "title": "هدف ولا Tactic",
+      "primarySkill": "PROP",
+      "difficulty": 2,
+      "mechanic": "match",
+      "scenario": "خدمة توصيل أدوات مكتبية: الإدارة عايزة 30 طلبًا مؤهلًا؛ الـPlanner يقترح إزالة غموض الحد الأدنى؛ الفريق يقترح Carousel؛ العرض يوضح حدًا أدنى ثابتًا.",
+      "task": "وصل أربع بطاقات: Business Objective / Communication Objective / Proposition / Tactic.",
+      "learningObjective": "تطبيق PROP من خلال match؛ تمييز المستويات",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "PROP/match/w06-04/هدف ولا Tactic",
+      "sourcePrinciple": "strategy",
+      "assessmentMode": "deterministic",
+      "rubric": [
+        {
+          "criterion": "تمييز المستويات",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "ترابطها",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "صياغة قابلة للدفاع",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "30 طلب=Business؛ فهم الحد الأدنى=Communication؛ تعرف الحد قبل الطلب=Proposition؛ Carousel=Tactic.",
+      "hint": "الفورمات مش هدف.",
+      "feedback": {
+        "weak": "لو خليت Carousel هدفًا هتقيس عدد التصاميم بدل النتيجة.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. الفورمات مش هدف.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim.",
+      "structured": {
+        "items": {
+          "a": "30 طلبًا مؤهلًا",
+          "b": "إزالة غموض الحد الأدنى",
+          "c": "تعرف الحد قبل الطلب",
+          "d": "Carousel"
+        },
+        "options": {
+          "business": "Business Objective",
+          "communication": "Communication Objective",
+          "proposition": "Proposition",
+          "tactic": "Tactic"
+        },
+        "correct": {
+          "a": "business",
+          "b": "communication",
+          "c": "proposition",
+          "d": "tactic"
+        }
+      }
+    },
+    {
+      "id": "CQ-NEW-W06-05",
+      "slotKey": "w06-5",
+      "worldId": "w06",
+      "level": 5,
+      "title": "Category Growth ولا Share",
+      "primarySkill": "PROP",
+      "difficulty": 3,
+      "mechanic": "choose-and-defend",
+      "scenario": "خدمة إعادة تعبئة منظف في متجر: العملاء الحاليون بيشتروا منظفًا جاهزًا، وسجل المتجر يبين إن 6 سألوا عن إمكانية إحضار العبوة الفارغة. المنتج قابل لإعادة التعبئة، مفيش فرق سعر موثق.",
+      "task": "اختار هدف أول موجة: توسيع استخدام الـRefill أم خطف حصة من منافس؟ اكتب تغير الإدراك المطلوب ومقياس مناسب.",
+      "learningObjective": "تطبيق PROP من خلال choose-and-defend؛ اختيار استراتيجي",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "PROP/choose-and-defend/w06-05/Category Growth ولا Share",
+      "sourcePrinciple": "strategy",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "اختيار استراتيجي",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "دليل للفكرة",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "مقياس مطابق",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "ابدأ بفرضية توسيع الـRefill: وضح إمكانية إعادة استخدام العبوة؛ قس طلبات/محاولات تعبئة جديدة، لا سعر أو أثر بيئي كمي.",
+      "hint": "هل المشكلة إن الناس مش عارفة النوع ده أصلًا؟",
+      "feedback": {
+        "weak": "متخترعش تفوقًا على منافس من غير مقارنة.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. هل المشكلة إن الناس مش عارفة النوع ده أصلًا؟",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W06-06",
+      "slotKey": "w06-6",
+      "worldId": "w06",
+      "level": 6,
+      "title": "أولوية الحجة",
+      "primarySkill": "PT",
+      "difficulty": 3,
+      "mechanic": "rank",
+      "scenario": "كرسي خيالي له ارتفاع قابل للتعديل، عرض مقعد محدد، لونين. جمهور طلب معلومات لمواءمة مكتب ضيق، ولا توجد دراسة راحة أو صحة.",
+      "task": "رتّب Support Points حسب أهميتها للحجة الحالية، وصغ Proposition واحدة لا تعد براحة طبية.",
+      "learningObjective": "تطبيق PT من خلال rank؛ أهمية السياق",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "PT/rank/w06-06/أولوية الحجة",
+      "sourcePrinciple": "strategy",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "أهمية السياق",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "ترتيب قابل للدفاع",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حدود claims",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "عرض المقعد أولًا لتقييم المساحة، الارتفاع ثانيًا لملاءمة المكتب، اللون لاحقًا؛ اعرف أبعاده واضبط الارتفاع حسب مكتبك.",
+      "hint": "ماذا يحتاج المتلقي يعرفه قبل القرار؟",
+      "feedback": {
+        "weak": "اللون مش RTB لمساحة ضيقة.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. ماذا يحتاج المتلقي يعرفه قبل القرار؟",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W06-07",
+      "slotKey": "w06-7",
+      "worldId": "w06",
+      "level": 7,
+      "title": "ميزة عادية بدون USP",
+      "primarySkill": "BR",
+      "difficulty": 3,
+      "mechanic": "category-reframe",
+      "scenario": "صابون يد خيالي يجي في عبوة 250 مل وله مضخة. المنافسين في الـBrief عندهم نفس النوع؛ لا دليل فعالية أفضل. فرصة: نقطة استخدام مشتركة في المكتب.",
+      "task": "ابن اتجاهًا يخلق مناسبة استخدام ذات معنى من حقيقة عادية، واذكر إيه اللي محتاج بحث.",
+      "learningObjective": "تطبيق BR من خلال category-reframe؛ زاوية لا USP مخترع",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "BR/category-reframe/w06-07/ميزة عادية بدون USP",
+      "sourcePrinciple": "mechanisms",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "زاوية لا USP مخترع",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "ربط واقعي",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "اختبار جمهور",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "لحظة الانتقال من مساحة مشتركة لمكتبك: اجعل وجود المضخة إشارة لاستخدام متاح؛ لا claim تعقيم/أقوى. اختبر relevance للموقف.",
+      "hint": "ممكن تميّز طريقة التواصل من غير ادعاء تميز المنتج.",
+      "feedback": {
+        "weak": "اختراع أداء أعلى يفشل حتى لو الـConcept قوي.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. ممكن تميّز طريقة التواصل من غير ادعاء تميز المنتج.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W06-08",
+      "slotKey": "w06-8",
+      "worldId": "w06",
+      "level": 8,
+      "title": "حجة ولا Memory Device",
+      "primarySkill": "PROP",
+      "difficulty": 4,
+      "mechanic": "constraint-choice",
+      "scenario": "مقهى خيالي قدامه 2s OOH، اسمه جديد، منتجه قهوة بلا ميزة مثبتة، شعار حرف دائري. في الفرع توجد قائمة واضحة لكن لوحة OOH ما ينفعش تحمل تفاصيل.",
+      "task": "اختار هل الأولوية حجة عقلانية ولا Mnemonic لبناء التعرف؟ اقترح استراتيجية وقياس مناسب لكل بديل.",
+      "learningObjective": "تطبيق PROP من خلال constraint-choice؛ قرار مرتبط بالوسيط",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "PROP/constraint-choice/w06-08/حجة ولا Memory Device",
+      "sourcePrinciple": "strategy",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "قرار مرتبط بالوسيط",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "معيار لكل مسار",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "لا تفوق مختلق",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "Mnemonic واضح مرتبط بالقهوة والاسم منطقي مبدئيًا في 2s؛ قياس التعرف على البراند والفئة. حجة عقلانية تحتاج benefit مثبت ومساحة.",
+      "hint": "مش كل إعلان محتاج يقنع بكل حاجة في ثانيتين.",
+      "feedback": {
+        "weak": "الـMnemonic اللي لا يربطك بالفئة مجرد زخرفة.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. مش كل إعلان محتاج يقنع بكل حاجة في ثانيتين.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W06-09",
+      "slotKey": "w06-9",
+      "worldId": "w06",
+      "level": 9,
+      "title": "اعكس قرار العميل",
+      "primarySkill": "BR",
+      "difficulty": 4,
+      "mechanic": "brief-repair",
+      "scenario": "Brief لتطبيق حجز صالون: «قولوا أرخص وأسرع وأسهل»؛ المؤكد إظهار المواعيد المتاحة وطلب حجز يحتاج تأكيد. الهدف تقليل المكالمات غير اللازمة.",
+      "task": "اكتب Brief بديل فيه One Thing وRTB وMandatories وقرار تسليم من الـClient لازم يتأكد.",
+      "learningObjective": "تطبيق BR من خلال brief-repair؛ حجة واحدة",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "BR/brief-repair/w06-09/اعكس قرار العميل",
+      "sourcePrinciple": "strategy",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "حجة واحدة",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تمييز طلب من تأكيد",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "سؤال dependency",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "اعرف المواعيد المتاحة وابعث طلبك؛ RTB عرض مواعيد؛ mandatory طلب غير مؤكد حتى الرد؛ راجع آلية تحديث المواعيد.",
+      "hint": "ما تساويش إظهار الموعد بضمانه.",
+      "feedback": {
+        "weak": "المشكلة مش عدد الـClaims، المشكلة إنهم غير مثبتين.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. ما تساويش إظهار الموعد بضمانه.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W07-04",
+      "slotKey": "w07-4",
+      "worldId": "w07",
+      "level": 4,
+      "title": "إعادة تعريف المناسبة",
+      "primarySkill": "TERR",
+      "difficulty": 3,
+      "mechanic": "occasion-reframe",
+      "scenario": "مخبز خيالي يبيع خبزًا فرديًا وعائليًا. كل الإعلانات في الـBrief للوجبات العائلية؛ لا بيانات تفضيل. الهدف تجربة المقاس الفردي.",
+      "task": "ابن Territory يغير مناسبة الاستخدام بدل تكرار صور السفرة، وقدم فرضية تحقق.",
+      "learningObjective": "تطبيق TERR من خلال occasion-reframe؛ تغيير إطار الاستعمال",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "TERR/occasion-reframe/w07-04/إعادة تعريف المناسبة",
+      "sourcePrinciple": "strategy",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "تغيير إطار الاستعمال",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حقيقة المنتج",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تحقق",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "وجبة فردية وقت استراحة قصيرة؛ الرسالة المقاس يناسب قرار شراء فردي دون ادعاء طزاجة أو شبع؛ اختبر مناسبة الاستراحة.",
+      "hint": "ابدأ من المناسبة، مش من زاوية الكاميرا.",
+      "feedback": {
+        "weak": "تغيير السفرة من بيت لكافيه وحده مش Territory.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. ابدأ من المناسبة، مش من زاوية الكاميرا.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W07-05",
+      "slotKey": "w07-5",
+      "worldId": "w07",
+      "level": 5,
+      "title": "اختبار الاستبدال",
+      "primarySkill": "TERR",
+      "difficulty": 3,
+      "mechanic": "brand-swap",
+      "scenario": "أداة تحكم في إضاءة مكتب لها 3 درجات مثبتة؛ اقتراح Territory: «أضف لمسة سحر لكل يوم» مع صورة نجوم.",
+      "task": "نفذ Brand Swap Test: ماذا لو كان منتج شاي؟ استبدل الحجة باتجاه يثبت درجات الإضاءة؛ بدون Claim مزاج.",
+      "learningObjective": "تطبيق TERR من خلال brand-swap؛ اكتشاف generic",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "TERR/brand-swap/w07-05/اختبار الاستبدال",
+      "sourcePrinciple": "quality",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "اكتشاف generic",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "ربط ميزة",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تجنب أثر نفسي غير مثبت",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "السطر ينفع للشاي؛ بديل: اختيار الضوء حسب المهمة، بخط بصري يربط 3 درجات بثلاث لحظات عمل.",
+      "hint": "بدل اللوجو وشوف هل الفكرة بتفضل نفسها.",
+      "feedback": {
+        "weak": "لو تقدر تبدل المنتج من غير خسارة المعنى، الاتجاه محتاج ضبط.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. بدل اللوجو وشوف هل الفكرة بتفضل نفسها.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W07-06",
+      "slotKey": "w07-6",
+      "worldId": "w07",
+      "level": 6,
+      "title": "مساحة المسارات",
+      "primarySkill": "TERR",
+      "difficulty": 4,
+      "mechanic": "matrix",
+      "scenario": "خدمة طباعة صور تتيح اختيار حجمين ومعاينة قبل التأكيد. جمهور مبدئي: ناس بتجهز هدية وناس بتجهز حائط. مفيش ضمان مطابقة اللون.",
+      "task": "اعمل Matrix 2×2: جمهور × قيمة ممكنة (وضوح الحجم / معاينة التكوين)، واختار خليتين لاستخراج Territory مختلفين.",
+      "learningObjective": "تطبيق TERR من خلال matrix؛ تغير الحجة",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "TERR/matrix/w07-06/مساحة المسارات",
+      "sourcePrinciple": "strategy",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "تغير الحجة",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "قابلية فصل",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "قيد اللون",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "هدية×وضوح الحجم: قرار مقاس الهدية؛ حائط×معاينة: تجربة التكوين قبل الطباعة. مش مجرد صورتين من نفس الفكرة.",
+      "hint": "الاتجاهين لازم يغيروا سبب الاهتمام.",
+      "feedback": {
+        "weak": "تغيير الجمهور فقط مع نفس الوعد مش كفاية.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. الاتجاهين لازم يغيروا سبب الاهتمام.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W07-07",
+      "slotKey": "w07-7",
+      "worldId": "w07",
+      "level": 7,
+      "title": "منطق الاستبعاد",
+      "primarySkill": "TERR",
+      "difficulty": 4,
+      "mechanic": "negative-brief",
+      "scenario": "خدمة حجز معمل تسجيل تتيح معاينة قائمة المعدات والمواعيد. العميل عايز «استوديو المشاهير». لا دليل مشاهير أو جودة صوت.",
+      "task": "كوّن 3 Territories من معرفة المعدات أو اختيار الموعد أو تحضير الجلسة، ثم استبعد واحد بسبب ضعف proof أو فائدة مكررة.",
+      "learningObjective": "تطبيق TERR من خلال negative-brief؛ تنوع الحجج",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "TERR/negative-brief/w07-07/منطق الاستبعاد",
+      "sourcePrinciple": "quality",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "تنوع الحجج",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "استبعاد مبرر",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حقائق محدودة",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "مسارات: اعرف الأدوات قبل الوصول؛ اختار الموعد؛ حضّر اختياراتك من قائمة المعدات. الأخير قد يكرر الأول لو مفيش وظيفة تحضير مستقلة.",
+      "hint": "مش مطلوب تحتفظ بكل الأفكار.",
+      "feedback": {
+        "weak": "استبعاد اتجاه ضعيف جزء من Creative Thinking.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. مش مطلوب تحتفظ بكل الأفكار.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W07-08",
+      "slotKey": "w07-8",
+      "worldId": "w07",
+      "level": 8,
+      "title": "صناعة أفكار بالـForced Connection",
+      "primarySkill": "CON",
+      "difficulty": 4,
+      "mechanic": "forced-connection",
+      "scenario": "مظلة خيالية قابلة للطي بمقبض قابل للتعليق. عناصر بعيدة: علامة كتاب، مسرح ستارة، خطاف. لا دليل مقاومة رياح.",
+      "task": "اختار عنصرين مختلفين وولّد Conceptين بالربط القسري مع ميزة التعليق/الطي. استبعد التشابه الشكلي اللي ملوش معنى.",
+      "learningObjective": "تطبيق CON من خلال forced-connection؛ رابط وظيفي",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "CON/forced-connection/w07-08/صناعة أفكار بالـForced Connection",
+      "sourcePrinciple": "mechanisms",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "رابط وظيفي",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تباعد الحلين",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "رفض استعارة فارغة",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "الخطاف: مكان انتظار المظلة عند الدخول؛ الستارة: انتقال من وضع مفتوح لوضع محفوظ، لو المشهد مفهوم. علامة كتاب بدون علاقة مفيدة تُستبعد.",
+      "hint": "إيه الوظيفة المشتركة، مش الشكل بس؟",
+      "feedback": {
+        "weak": "الدمج العشوائي لا يساوي Idea.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. إيه الوظيفة المشتركة، مش الشكل بس؟",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W07-09",
+      "slotKey": "w07-9",
+      "worldId": "w07",
+      "level": 9,
+      "title": "التحدي المضاد للاتجاه",
+      "primarySkill": "TERR",
+      "difficulty": 4,
+      "mechanic": "inversion",
+      "scenario": "خدمة دورات قصيرة فيها Preview مجاني ومدة كل درس. المنافسين في الـBrief يركزوا على عدد الكورسات. الجمهور متردد يختار برنامجًا طويلًا؛ دليل مقابلات محدود.",
+      "task": "اعكس إطار «المزيد أفضل» لمسار عن الاختيار الواعي، وابن مسار آخر عن وضوح الالتزام، ثم اختبر فرق الحجتين.",
+      "learningObjective": "تطبيق TERR من خلال inversion؛ إعادة framing",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "TERR/inversion/w07-09/التحدي المضاد للاتجاه",
+      "sourcePrinciple": "strategy",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "إعادة framing",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تمييز اختيار عن وقت",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "اختبار الفهم",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "المسار الأول اختبر المحتوى قبل اختيار؛ الثاني اعرف مدة الدرس لتخطط. الاتنين يخدموا قرارات مختلفة؛ قس فهم كل فائدة.",
+      "hint": "المزيد من الكورسات مش Truth عن الملاءمة.",
+      "feedback": {
+        "weak": "لو المسارين بيقولوا فقط «اختار بسهولة» ادمج أو أعد بناء واحد.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. المزيد من الكورسات مش Truth عن الملاءمة.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W07-10",
+      "slotKey": "w07-10",
+      "worldId": "w07",
+      "level": 10,
+      "title": "Boss: حارس المسارات",
+      "primarySkill": "TERR",
+      "difficulty": 4,
+      "mechanic": "boss",
+      "scenario": "براند شريط تغليف خيالي له تدريج بالسنتيمتر على ظهره ومساحة يكتب عليها اسم الشحنة. الهدف طلب عينات من أصحاب متاجر صغيرة. مفيش دليل توفير وقت أو مقاومة تمزق.",
+      "task": "1) ابن Territory عن معرفة طول القطعة وTerritory عن تعريف الشحنة. 2) قدم Idea Seed مرئي لكل حجة. 3) نفذ Brand Swap واختار مسار لأول موجة بناءً على المشكلة اللي هتختبرها، مع Trade-off.",
+      "learningObjective": "تطبيق TERR من خلال boss؛ اختلاف حقيقي",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "TERR/boss/w07-10/Boss: حارس المسارات",
+      "sourcePrinciple": "quality",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "اختلاف حقيقي",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "مفهوم قابل للعرض",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "قرار ومخاطرة",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "مسار القياس: الشريط يتحول لخط قياس مرئي على الكرتونة؛ مسار تعريف الشحنة: الكتابة على الشريط جزء من فصل الطلبات المتشابهة. اختبر أي قرار أهم عند المتجر، ولا تعد بتوفير وقت أو تحمل أعلى.",
+      "hint": "متختارش على أساس الألوان أو الستايل.",
+      "feedback": {
+        "weak": "لو غيرت العناوين فقط ومشهد المنتج نفسه، راجع الـArgument.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. متختارش على أساس الألوان أو الستايل.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim.",
+      "stages": [
+        {
+          "id": "CQ-NEW-W07-10-P1",
+          "action": "ابن Territory عن معرفة طول القطعة وTerritory عن تعريف الشحنة.",
+          "criterion": "اختلاف حقيقي",
+          "assessmentMode": "rubric_self_review_unverified",
+          "onSuccess": "advance_after_review",
+          "onRetry": "show_specific_hint_keep_work"
+        },
+        {
+          "id": "CQ-NEW-W07-10-P2",
+          "action": "قدم Idea Seed مرئي لكل حجة.",
+          "criterion": "مفهوم قابل للعرض",
+          "assessmentMode": "rubric_self_review_unverified",
+          "onSuccess": "advance_after_review",
+          "onRetry": "show_specific_hint_keep_work"
+        },
+        {
+          "id": "CQ-NEW-W07-10-P3",
+          "action": "نفذ Brand Swap واختار مسار لأول موجة بناءً على المشكلة اللي هتختبرها، مع Trade-off.",
+          "criterion": "قرار ومخاطرة",
+          "assessmentMode": "rubric_self_review_unverified",
+          "onSuccess": "advance_after_review",
+          "onRetry": "show_specific_hint_keep_work"
+        }
+      ]
+    },
+    {
+      "id": "CQ-NEW-W08-04",
+      "slotKey": "w08-4",
+      "worldId": "w08",
+      "level": 4,
+      "title": "الديمو الصامت",
+      "primarySkill": "MEC",
+      "difficulty": 3,
+      "mechanic": "demonstration",
+      "scenario": "علبة تخزين خيالية بغطاء شفاف يبين المحتوى، بلا Claim حفظ طزاجة. مطلوب Static يفهم في 3 ثواني بدون نص.",
+      "task": "ارسم أو وصف لقطة واحدة تثبت الرؤية من الخارج، بدون أسهم شرح أو أثر غير حقيقي.",
+      "learningObjective": "تطبيق MEC من خلال demonstration؛ الفعل المرئي",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "MEC/demonstration/w08-04/الديمو الصامت",
+      "sourcePrinciple": "mechanisms",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "الفعل المرئي",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "مصداقية",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "قراءة فورية",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "مجموعة علب مغلقة ومحتوى واضح من أعلى؛ لقطة لحظة الاختيار من غير فتح؛ المنتج هو دليل الفائدة.",
+      "hint": "محتاج المشاهد يشوف الفرق بنفسه.",
+      "feedback": {
+        "weak": "لو الغطاء اتشال في كل اللقطات، اختفى دليل الفائدة.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. محتاج المشاهد يشوف الفرق بنفسه.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W08-05",
+      "slotKey": "w08-5",
+      "worldId": "w08",
+      "level": 5,
+      "title": "Visual Simile مش تشابه وخلاص",
+      "primarySkill": "MEC",
+      "difficulty": 4,
+      "mechanic": "shape-to-meaning",
+      "scenario": "أداة تنظيم كابلات بفتحات منفصلة، هدفها فصل مسارات الأسلاك على المكتب. ثلاثة مراجع لفظية: مسارات قطار، نجمة، خاتم. مفيش Claim منع تلف.",
+      "task": "اختار مرجع له علاقة وظيفية، وابتكر لقطة باستغلال الـCrop والـPerspective من غير تشويه المنتج.",
+      "learningObjective": "تطبيق MEC من خلال shape-to-meaning؛ وظيفة مشتركة",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "MEC/shape-to-meaning/w08-05/Visual Simile مش تشابه وخلاص",
+      "sourcePrinciple": "mechanisms",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "وظيفة مشتركة",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "Crop منطقي",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حفاظ على الحقيقة",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "مسارات القطار: الكابلات تمتد كخطوط واضحة منفصلة من الفتحات؛ استخدم top view؛ النجمة مجرد شبه بلا معنى.",
+      "hint": "اسأل ليه اخترنا التشابه ده تحديدًا؟",
+      "feedback": {
+        "weak": "تشابه الشكل وحده مش Mechanism.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. اسأل ليه اخترنا التشابه ده تحديدًا؟",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W08-06",
+      "slotKey": "w08-6",
+      "worldId": "w08",
+      "level": 6,
+      "title": "المبالغة المسموح بيها",
+      "primarySkill": "MEC",
+      "difficulty": 4,
+      "mechanic": "repair-exaggeration",
+      "scenario": "كشاف مكتب قابل لتوجيه الشعاع من غير بيانات مسافة. فكرة: ضوء الكشاف يحول مدينة كاملة لنهار.",
+      "task": "صلح المبالغة بحيث تكبر أثر التوجيه على مساحة العمل فقط. قدم بديلًا حقيقيًا غير مجازي.",
+      "learningObjective": "تطبيق MEC من خلال repair-exaggeration؛ حقيقة البداية",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "MEC/repair-exaggeration/w08-06/المبالغة المسموح بيها",
+      "sourcePrinciple": "quality",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "حقيقة البداية",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حدود المبالغة",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "بديل مباشر",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "مبالغة بصرية داخل مكتب: بقعة الضوء تكشف منطقة محددة كخشبة مسرح؛ Demo حقيقي نفس الطاولة مع تغيير الاتجاه. لا إضاءة مدينة.",
+      "hint": "كبر المعنى مش الأداء الفعلي.",
+      "feedback": {
+        "weak": "المشهد يخلق وعد قدرة غير مثبتة لو اتسع للمدينة.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. كبر المعنى مش الأداء الفعلي.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W08-07",
+      "slotKey": "w08-7",
+      "worldId": "w08",
+      "level": 7,
+      "title": "الفكرة اللي النص يكملها",
+      "primarySkill": "CON",
+      "difficulty": 4,
+      "mechanic": "visual-verbal",
+      "scenario": "مفتاح أداة تنظيم مواعيد يخلي المستخدم يعرض مواعيده في تقويم أسبوعي. Visual عبارة عن 7 كروت مواعيد مرتبة، وسطر «رتب مواعيدك».",
+      "task": "ابتكر علاقة Visual/Copy تخلي عنصر يكمل التاني بدل ما يكرره. اكتب نسختين، واحدة Visual-first وواحدة Copy-first.",
+      "learningObjective": "تطبيق CON من خلال visual-verbal؛ إضافة معنى",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "CON/visual-verbal/w08-07/الفكرة اللي النص يكملها",
+      "sourcePrinciple": "visual",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "إضافة معنى",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حفاظ على الحقيقة",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تمييز ترتيب القراءة",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "Visual-first كروت أيام في وضع قابل للقراءة وسطر يحدد معنى معرفة الأسبوع قبل بدء اليوم؛ Copy-first سؤال عن اليوم المناسب والـVisual يجاوب. لا claim إشعار تلقائي.",
+      "hint": "لو شلت السطر، إيه اللي ضاع؟",
+      "feedback": {
+        "weak": "كتابة وصف للصورة بتكرر نفس الطبقة من المعنى.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. لو شلت السطر، إيه اللي ضاع؟",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W08-08",
+      "slotKey": "w08-8",
+      "worldId": "w08",
+      "level": 8,
+      "title": "طرح جزء من الفكرة",
+      "primarySkill": "CON",
+      "difficulty": 4,
+      "mechanic": "inference-gap",
+      "scenario": "خدمة حجز ملعب تعرض التوقيتات المتاحة. مطلوب إعلان يستدعي مشاركة ذهنية، من غير غموض شديد أو حجز مؤكد.",
+      "task": "صمم Concept من عنصر ناقص أو أثر مرئي يخلي المشاهد يكمل المعنى، واكتب اختبار فهم قبل استخدامه.",
+      "learningObjective": "تطبيق CON من خلال inference-gap؛ اكتشاف مرتبط بالوعد",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "CON/inference-gap/w08-08/طرح جزء من الفكرة",
+      "sourcePrinciple": "quality",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "اكتشاف مرتبط بالوعد",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "إشارة كافية",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "اختبار فهم",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "جدول مواعيد في شكل خط ملعب، ساعة واضحة داخل خانة متاحة؛ سؤال اختبار: إيه اللي تقدر تعمله؟ لازم يفهم مشاهدة المتاح أو طلب الحجز فقط.",
+      "hint": "خلي الفجوة صغيرة، مش لغز مالوش حل.",
+      "feedback": {
+        "weak": "لو الفهم لا يحصل إلا بشرح المصمم، الفكرة مش جاهزة.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. خلي الفجوة صغيرة، مش لغز مالوش حل.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W08-09",
+      "slotKey": "w08-9",
+      "worldId": "w08",
+      "level": 9,
+      "title": "فكرة تتولد منها أفكار",
+      "primarySkill": "CON",
+      "difficulty": 4,
+      "mechanic": "generative-rule",
+      "scenario": "فرشاة تنظيف زجاجة طويلة لها رأس يصل للقاع، بلا اختبار جودة مقارنة. مطلوب سلسلة 3 Posts من قاعدة إبداعية واحدة.",
+      "task": "ابتكر Visual Rule تتكرر مع تغير لحظة الاستخدام، واكتب 3 مشاهد بمعنى مختلف؛ بعدين اختبر إذا المشهد الثالث إجباري ومكرر.",
+      "learningObjective": "تطبيق CON من خلال generative-rule؛ قاعدة قابلة للتوليد",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "CON/generative-rule/w08-09/فكرة تتولد منها أفكار",
+      "sourcePrinciple": "campaign",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "قاعدة قابلة للتوليد",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "اختلاف الوظيفة",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حدود المنتج",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "قاعدة «الجزء اللي مش باين» تظهر وصول الرأس لقاع ثلاث عبوات ملائمة للأبعاد المذكورة في الـBrief؛ لو مفيش ثلاثة سياقات مثبتة اعمل 2 أقوى بدل ادعاء جديد.",
+      "hint": "التكرار للـMechanism، مش نفس الكادر.",
+      "feedback": {
+        "weak": "متضغطش على فكرة ضعيفة علشان تجيب العدد.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. التكرار للـMechanism، مش نفس الكادر.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W09-07",
+      "slotKey": "w09-7",
+      "worldId": "w09",
+      "level": 7,
+      "title": "قص الكادر يبني المعنى",
+      "primarySkill": "VIS",
+      "difficulty": 4,
+      "mechanic": "crop-compare",
+      "scenario": "حافظة مفاتيح لها جيب مخصص قابل للغلق. الصورة A wide بتبين مكتب كامل؛ B close بتبين فتح الجيب؛ C macro بتبين السحاب من غير سياق. الهدف شرح مكان المفتاح في نظرة.",
+      "task": "اختار Crop رئيسي وتاني مساعد، وحدد عنصر ماينفعش يتقص. ارسم نسب تقريبية داخل 4:5.",
+      "learningObjective": "تطبيق VIS من خلال crop-compare؛ Crop يخدم الدليل",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "VIS/crop-compare/w09-07/قص الكادر يبني المعنى",
+      "sourcePrinciple": "visual",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "Crop يخدم الدليل",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تسلسل",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حماية العلامة",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "B رئيسي مع جزء من المفتاح والحافظة؛ A ثانوي للسياق؛ C وحده مش دليل كافي. حافظ على علامة المنتج لو مطلوبة.",
+      "hint": "الـMacro ممكن يخفي المعنى بدل ما يقويه.",
+      "feedback": {
+        "weak": "القرار مش أكبر صورة؛ القرار إيه اللي يشرح الوظيفة.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. الـMacro ممكن يخفي المعنى بدل ما يقويه.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W09-08",
+      "slotKey": "w09-8",
+      "worldId": "w09",
+      "level": 8,
+      "title": "Fat-free KV",
+      "primarySkill": "VIS",
+      "difficulty": 4,
+      "mechanic": "reduction",
+      "scenario": "لمنتج توابل خيالي تعليمات مرحلة استعمال مؤكدة. KV فيه طبق، 3 عبوات، 5 خطوات وصفة، Copy طويل، شعار وCTA. هدف أول فريم تحديد عبوة واحدة في لحظة واحدة.",
+      "task": "احذف أو انقل عناصر لسطح تاني، وابن 3 مستويات Hierarchy، واكتب اختبار لو شلنا الوصفة تمامًا.",
+      "learningObjective": "تطبيق VIS من خلال reduction؛ إزالة مدروسة",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "VIS/reduction/w09-08/Fat-free KV",
+      "sourcePrinciple": "recipe",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "إزالة مدروسة",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حماية الدليل والهوية",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "اختبار الفهم",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "أول فريم فعل إضافة العبوة المحددة، اسم/Pack واضح، action cue. الخطوات للكاروسيل. اختبر مطابقة العبوة بالمرحلة وتذكر البراند.",
+      "hint": "كل عنصر محتفظ بيه لازم يبقى له وظيفة.",
+      "feedback": {
+        "weak": "الاختصار اللي يشيل إشارة المرحلة يفقد الهدف.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. كل عنصر محتفظ بيه لازم يبقى له وظيفة.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W09-09",
+      "slotKey": "w09-9",
+      "worldId": "w09",
+      "level": 9,
+      "title": "اجتماع الـProduction",
+      "primarySkill": "VIS",
+      "difficulty": 5,
+      "mechanic": "production-triage",
+      "scenario": "KV خيالي لمكنسة: صورة المنتج الأصلية مقاس صغير، شكل الفوهة غير قابل للتغيير، يوم تصوير واحد. اقتراح AI بيغير الفوهة ويضيف قطع غير موجودة. هدف توضيح تبديل ملحق مثبت في الـBrief.",
+      "task": "اختار Production approach، حدد 4 نقاط QA وFallback إذا الأصل مش كفاية، وارسم قرار الإضاءة.",
+      "learningObjective": "تطبيق VIS من خلال production-triage؛ حماية الهوية",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "VIS/production-triage/w09-09/اجتماع الـProduction",
+      "sourcePrinciple": "visual",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "حماية الهوية",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "إظهار الميزة",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "حل إنتاج واقعي",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "تصوير ملحق حقيقي أو Composite بالأصل؛ تحقق شكل الفوهة والملحق والنسب والظل؛ fallback صورة مقربة موثقة أو طلب packshot أفضل؛ إضاءة مشتركة.",
+      "hint": "الصورة المبهرة لا تعوض تغيير المنتج.",
+      "feedback": {
+        "weak": "لو الملحق اتخترع، الإعلان مش إثبات للوظيفة.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. الصورة المبهرة لا تعوض تغيير المنتج.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W10-06",
+      "slotKey": "w10-6",
+      "worldId": "w10",
+      "level": 6,
+      "title": "منصة ولا قالب",
+      "primarySkill": "CAMP",
+      "difficulty": 4,
+      "mechanic": "continuity-map",
+      "scenario": "خدمة ورشة إصلاح أجهزة تتيح تحديد موعد تشخيص وقراءة قائمة الأعطال اللي بتتعامل معاها. حملة A تعرض نفس الـKV بثلاث ألوان؛ B تغير وظيفة كل Asset تحت فكرة «اعرف خطوة التشخيص قبل ما تبدأ».",
+      "task": "قارن الاتجاهين من زاوية Repeatability وExtendibility، وصمم قطعة رابعة مختلفة الوظيفة بنفس المنصة.",
+      "learningObjective": "تطبيق CAMP من خلال continuity-map؛ استمرار المعنى",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "CAMP/continuity-map/w10-06/منصة ولا قالب",
+      "sourcePrinciple": "campaign",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "استمرار المعنى",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "وظيفة جديدة",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "عدم وعد نتيجة",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "B: awareness لقائمة الأعطال، consideration لتحديد الموعد، action لطلبه. قطعة رابعة FAQ يوضح التشخيص وليس إصلاح مضمون؛ الثابت خطوة التشخيص.",
+      "hint": "الاتساق مش التطابق.",
+      "feedback": {
+        "weak": "القالب الواحد حتى لو جميل مش Campaign Platform.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. الاتساق مش التطابق.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W10-07",
+      "slotKey": "w10-7",
+      "worldId": "w10",
+      "level": 7,
+      "title": "KPI ضد الغرور",
+      "primarySkill": "CRIT",
+      "difficulty": 5,
+      "mechanic": "experiment-triage",
+      "scenario": "اختبار حملتين لحجز ورشة: A حصل على 1000 زيارة و20 طلبًا مؤهلًا، B 600 زيارة و24 طلبًا مؤهلًا، الإنفاق متساوي، مصدر الزيارات مختلف. الهدف طلبات مؤهلة.",
+      "task": "قارن معدلات الطلب والتكلفة النسبية، حدد قرارًا مؤقتًا واختبارًا تالياً يعزل الـCreative عن المصدر.",
+      "learningObjective": "تطبيق CRIT من خلال experiment-triage؛ حساب",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "CRIT/experiment-triage/w10-07/KPI ضد الغرور",
+      "sourcePrinciple": "campaign",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "حساب",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تقييد السببية",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "تجربة تالية",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "A=2%، B=4%. B له طلبات أكثر بنفس الإنفاق، لكن المصدر مختلف؛ أعد توزيع عشوائي على نفس المصدر قبل نسب الأثر للإعلان.",
+      "hint": "الزيارة الأقل لا تعني أداء أضعف.",
+      "feedback": {
+        "weak": "الـCTR أو حجم الزيارة مش الهدف هنا.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. الزيارة الأقل لا تعني أداء أضعف.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    },
+    {
+      "id": "CQ-NEW-W10-08",
+      "slotKey": "w10-8",
+      "worldId": "w10",
+      "level": 8,
+      "title": "النقد اللي بيعمل فرق",
+      "primarySkill": "CRIT",
+      "difficulty": 5,
+      "mechanic": "client-review",
+      "scenario": "عميل براند مصابيح طلب أكبر شعار، 4 Claims، صورة موديل و3 منتجات. الهدف المختار إظهار تغير اتجاه الضوء في منتج واحد. التصوير جاهز للمنتج فقط؛ لا بيانات مقارنة.",
+      "task": "اكتب Review محترم للعميل: Keep/Change/Remove، Trade-off واحد، ونسختين توضيحيتين: المقترح والمقبول كحل وسط. وضح معيار اختبار.",
+      "learningObjective": "تطبيق CRIT من خلال client-review؛ حماية هدف العميل",
+      "fictional": true,
+      "status": "candidate_needs_review_and_playtest",
+      "semanticSignature": "CRIT/client-review/w10-08/النقد اللي بيعمل فرق",
+      "sourcePrinciple": "visual",
+      "assessmentMode": "rubric_self_review_unverified",
+      "rubric": [
+        {
+          "criterion": "حماية هدف العميل",
+          "weight": 40,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "مفاوضة عملية",
+          "weight": 35,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        },
+        {
+          "criterion": "اختبار قبل اعتماد",
+          "weight": 25,
+          "scale": {
+            "0": "غير متحقق أو غلط",
+            "1": "متحقق جزئيًا مع نقص مؤثر",
+            "2": "متحقق ومبرر بوضوح"
+          }
+        }
+      ],
+      "reviewerReference": "Keep المنتج والاتجاه والهوية؛ Change حجم الشعار حسب hierarchy؛ Remove claims غير مثبتة وتعدد المنتجات غير لازم؛ حل وسط Frame ثانٍ للمنتجات المعتمدة؛ اختبر فهم حركة الضوء والبراند.",
+      "hint": "ارفض العنصر على أساس وظيفته، مش ذوقك.",
+      "feedback": {
+        "weak": "لو مجرد «التصميم هيبقى زحمة» من غير أثر على الفهم، النقد مش كافي.",
+        "partial": "راجع المعيار اللي ناقصك، وطبّقه على نفس السيناريو قبل الانتقال. ارفض العنصر على أساس وظيفته، مش ذوقك.",
+        "strong": "الحل مثال قابل للدفاع لو استوفى المعايير الثلاثة وحافظ على حدود الدليل. قارن بالحل المرجعي؛ فيه بدائل ممكن تكون صحيحة."
+      },
+      "rewardPolicy": "No XP for blank or unchecked response. Deterministic correctness / documented self-review completion only; no mastery claim."
+    }
+  ]
+}

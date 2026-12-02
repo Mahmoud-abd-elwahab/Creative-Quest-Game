@@ -1,29 +1,19 @@
 // 10 worlds x 10 levels. Slots are filled from the 42 pack items; the rest are clearly marked placeholders.
 import { CHALLENGES, type Challenge } from './content';
 import { REALMS, type RealmId } from './data';
-import { DRAFT_SLOTS } from './drafts';
+import { NEW58, SLOTS } from './newq';
 
 export interface Level { key: string; world: string; n: number; ch?: Challenge; boss: boolean; placeholder: boolean }
-const nonBoss = (r: RealmId) => CHALLENGES.filter(c => c.realm === r && !c.boss).sort((a, b) => a.difficulty - b.difficulty || a.id.localeCompare(b.id));
-const bossesOf = (r: RealmId) => CHALLENGES.filter(c => c.realm === r && c.boss).sort((a, b) => a.id.localeCompare(b.id));
 const WORLD_LEVELS: Record<string, Level[]> = {};
 
-for (const r of REALMS) {
-  const items = nonBoss(r.id), bosses = bossesOf(r.id);
-  let [a, b]: Challenge[][] = [[], []];
-  if (r.id === 'execution') { a = items.filter(c => c.world === 'visual'); b = items.filter(c => c.world === 'campaign'); }
-  else { a = items.slice(0, Math.ceil(items.length / 2)); b = items.slice(Math.ceil(items.length / 2)); }
-  const bossA = r.id === 'execution' ? bosses.find(c => c.world === 'visual') : undefined;
-  const bossB = r.id === 'execution' ? bosses.filter(c => c.world === 'campaign') : bosses;
-  [[r.worlds[0], a, bossA ? [bossA] : []], [r.worlds[1], b, bossB]].forEach(([w, list, bs]) => {
-    const ws = w as string; const L: Level[] = [];
-    for (let n = 1; n <= 10; n++) L.push({ key: `${ws}-${n}`, world: ws, n, boss: n === 10, placeholder: true });
-    (list as Challenge[]).forEach((c, i) => { L[i] = { key: c.id, world: ws, n: i + 1, ch: c, boss: false, placeholder: false }; });
-    (DRAFT_SLOTS[ws] ?? []).forEach(d => { const idx = Number(d.id.slice(-2)) - 1; if (L[idx]?.placeholder) L[idx] = { key: d.id, world: ws, n: idx + 1, ch: d, boss: false, placeholder: false }; });
-    const bl = bs as Challenge[];
-    if (bl.length) { const last = bl[bl.length - 1]; L[9] = { key: last.id, world: ws, n: 10, ch: last, boss: true, placeholder: false }; if (bl.length > 1) L[8] = { key: bl[0].id, world: ws, n: 9, ch: bl[0], boss: true, placeholder: false }; }
-    WORLD_LEVELS[ws] = L;
-  });
+for (const r of REALMS) for (const ws of r.worlds) {
+  const L: Level[] = [];
+  for (let n = 1; n <= 10; n++) {
+    const sl = SLOTS.find(s => s.worldId === ws && s.level === n);
+    const ch = sl ? (NEW58[sl.challengeId] ?? CHALLENGES.find(c => c.id === sl.challengeId)) : undefined;
+    L.push(ch && sl ? { key: ch.id, world: ws, n, ch, boss: sl.boss, placeholder: false } : { key: `${ws}-${n}`, world: ws, n, boss: n === 10, placeholder: true });
+  }
+  WORLD_LEVELS[ws] = L;
 }
 export const levelsOf = (world: string): Level[] => WORLD_LEVELS[world];
 export const allLevels = (): Level[] => Object.values(WORLD_LEVELS).flat();

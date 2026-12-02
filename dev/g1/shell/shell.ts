@@ -2,10 +2,11 @@ import type { RealmId } from './data';
 import { REALMS, STATS, ELEMENTS, SKILLS, EDGES, type Realm } from './data';
 import { CHALLENGES, byRealm } from './content';
 import { getSave, persist, award, levelOf, XP_PER_LEVEL, MAX_HEARTS, resetAll } from './save';
-import { lockInfo, nextOpen, levelsOf, stats as lvStats, type Level } from './levels';
+import { ORDER, lockInfo, nextOpen, levelsOf, stats as lvStats, type Level } from './levels';
 import { splitStages, BOSS_ART } from './boss';
 import { GALLERY } from './gallery';
 import { asset, WORLD_NAMES, WORLD_AR } from './assets';
+import { NEW58 } from './newq';
 import { walkView, startWalk, type WalkCtx } from './walk';
 import { icon, hero, scenery, island, peak, king, cliche } from './art';
 
@@ -181,16 +182,17 @@ function rewardHtml(): string {
 // ---------- boss fight (multi-stage, from pack boss briefs) ----------
 let curBoss = 'OBS-05'; let bossMsg = ''; let showBrief = false; let bossReview = false;
 function bossSave(id: string) { const sv = getSave(); return (sv.bosses[id] ??= { stage: 0, answers: [], hearts: MAX_HEARTS }); }
+const bossStages = (c: { task: string; stageData?: { action: string }[] }) => c.stageData ? { stages: c.stageData.map(x => x.action), split: 'data' as const } : splitStages(c.task);
 function bossView(): string {
   if (isLocked(curBoss)) { view = 'levels'; return levelsView(); }
-  const c = CHALLENGES.find(x => x.id === curBoss)!; const art = BOSS_ART[c.id]; const { stages, split } = splitStages(c.task); const bs = bossSave(c.id); const sv = getSave();
+  const c = chById(curBoss); const art = BOSS_ART[c.id]; const { stages, split } = bossStages(c); const bs = bossSave(c.id); const sv = getSave();
   const n = stages.length; const hp = bs.won ? 0 : Math.round((n - bs.stage) / n * 100);
   const bg = art.bg ? asset(art.bg) : asset(`worlds/${WORLD_OF[c.realm] ?? 'w01'}.webp`);
   const final = bs.stage >= n;
   const panel = bs.won ? `<div class="qbox"><p>الحارس انهار. اتحفظ إنجازك. (XP مشاركة، مش دليل إتقان.)</p><button class="exec2" data-go="wback">رجوع</button></div>`
     : final ? `<div class="qbox rev"><h4>خلصت كل المراحل. راجع نفسك على المعايير</h4>${c.criteria.map(x => `<label><input type="checkbox"> ${x}</label>`).join('')}${c.reference ? `<h4>إجابة مرجعية</h4><p>${c.reference}</p>` : ''}${c.traps.map(t => `<p class="note">• ${t}</p>`).join('')}<button class="exec2" data-bossfinish="1">اعتبر الحارس هُزم</button></div>`
     : `<div class="qbox"><div class="stg">المرحلة ${bs.stage + 1} / ${n}</div>${showBrief ? `<p class="scn">${c.scenario}</p>` : ''}<p class="task"><b>${stages[bs.stage]}</b></p>${bossMsg ? `<p class="bmsg">${bossMsg}</p>` : ''}
-      <textarea id="bans" placeholder="اكتب إجابتك للمرحلة دي…">${bs.answers[bs.stage] ?? ''}</textarea><div class="brow"><button class="exec2" data-bossgo="1">اضرب ◂</button><button class="back" data-brief="1">${showBrief ? 'اخفي الـBrief' : 'اعرض الـBrief'}</button><small>${split === 'numbered' ? 'المراحل من نص البوس نفسه' : 'المراحل مقسومة آليًا من جملة البوس'}</small></div></div>`;
+      <textarea id="bans" placeholder="اكتب إجابتك للمرحلة دي…">${esc(bs.answers[bs.stage] ?? '')}</textarea><div class="brow"><button class="exec2" data-bossgo="1">اضرب ◂</button><button class="back" data-brief="1">${showBrief ? 'اخفي الـBrief' : 'اعرض الـBrief'}</button><small>${split === 'data' || split === 'numbered' ? 'المراحل من نص البوس نفسه' : 'المراحل مقسومة آليًا من جملة البوس'}</small></div></div>`;
   return `<div class="view boss"><div class="bossbg" style="background-image:linear-gradient(#0a0f2acc,#0a0f2aee),url(${bg})"></div>${c.id === 'OBS-05' ? `<figure class="lyt bl"><img src="${asset('levels/b01.webp') ?? ''}" alt=""><figcaption>B01 layout study</figcaption></figure>` : ''}
     <img class="prop pb1" src="${asset('props/p02.webp') ?? ''}" alt=""><img class="prop pb2" src="${asset('props/p08.webp') ?? ''}" alt="">
     <div class="bhud"><div class="bname"><b>${art.name} <small>· ${c.title}</small></b><small>${art.en} · ${c.id}</small></div><div class="hpbar"><i style="width:${hp}%"></i></div>
@@ -276,20 +278,30 @@ function challengeView(): string {
   const L = curLevel(); if (!L) { view = 'levels'; return levelsView(); } const c = L.ch; const sv = getSave();
   const bg = `<div class="chbg" style="background-image:linear-gradient(#0a0f2ab8,#0a0f2af0),url(${bgFor(L.world, L.n)})"></div>`;
   if (!c) return `<div class="view panelbg chal">${bg}<button class="back" data-go="wback">◂ رجوع</button><h2>مستوى ${L.n} · ${WORLD_AR[L.world]} <small>${L.key}</small></h2><div class="cardx">${img('rewards/scroll.webp', 56)}<p class="scn"><b>مكان محجوز (Placeholder).</b> المستوى ده لسه مفيهوش محتوى. هيتملى من دفعات محتوى جاية. مفيش XP عليه.</p></div></div>`;
-  const st = c.struct; const done = !!sv.done[c.id];
-  const body = st ? `<div class="sx">${st.items.map((it, i) => `<div class="sxr"><span>${it.label}</span><select data-sel="${i}"><option value="">اختار…</option>${st.options.map(o => `<option ${picks[i] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>${submitted ? (picks[i] === st.key[i] ? '<i class="okm">✓</i>' : `<i class="nom">✗ ${st.key[i]}</i>`) : ''}</div>`).join('')}</div>`
-    : `<textarea id="ans" placeholder="اكتب إجابتك هنا…">${(sv.answers[c.id] ?? [])[0] ?? picks[0] ?? ''}</textarea>`;
-  const after = submitted ? `<div class="fb"><h4>راجع نفسك على المعايير</h4>${c.criteria.map(x => `<label><input type="checkbox"> ${x}</label>`).join('')}
-    ${c.reference ? `<h4>إجابة مرجعية</h4><p>${c.reference}</p>` : ''}${c.traps.length ? `<h4>فخاخ شائعة</h4>${c.traps.map(t => `<p>• ${t}</p>`).join('')}` : ''}
-    <p class="note">تقييم ذاتي فقط. مفيش تصحيح تلقائي للكتابة الحرة، والـXP مشاركة مش دليل إتقان.</p></div>` : '';
+  const st = c.struct; const done = !!sv.done[c.id]; const att = attempts[c.id] ?? 0; const show = att >= 3 && !submitted;
+  const body = st ? `<div class="sx">${st.items.map((it, i) => `<div class="sxr"><span>${esc(it.label)}</span><select data-sel="${i}"><option value="">اختار…</option>${st.options.map(o => `<option ${picks[i] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>${submitted ? '<i class="okm">✓</i>' : wrong[i] === true ? '<i class="nom">✗ مش صح</i>' : wrong[i] === false ? '<i class="okm">✓</i>' : ''}${show ? `<small class="shw">الصح: ${esc(st.key[i])}</small>` : ''}</div>`).join('')}</div>`
+    : c.multi ? `<div class="sx multi"><p class="note">اختار ${c.multi.count} بالظبط.</p>${c.multi.options.map(o => `<label class="mo"><input type="checkbox" data-multi="${esc(o)}" ${picks.includes(o) ? 'checked' : ''} ${submitted ? 'disabled' : ''}> ${esc(o)}</label>`).join('')}${show ? `<small class="shw">الصح: ${c.multi.key.map(esc).join(' | ')}</small>` : ''}</div>`
+    : `<textarea id="ans" ${reviewing || submitted ? 'readonly' : ''} placeholder="اكتب إجابتك هنا…">${esc((sv.answers[c.id] ?? [])[0] ?? picks[0] ?? '')}</textarea>`;
+  const det = !!(st || c.multi);
+  const fbTxt = (c.feedback && lastFb) ? `<p class="fbk ${lastFb}">${esc(c.feedback[lastFb as 'weak' | 'partial' | 'strong'])}</p>` : '';
+  const hintTxt = !submitted && att >= 1 && c.hint ? `<p class="hnt">تلميح: ${esc(c.hint)}</p>` : '';
+  const review = (!det && reviewing && !submitted) ? `<div class="fb rv"><h4>مراجعة ذاتية: قيّم إجابتك على كل معيار (ده تقييمك إنت، مش تصحيح آلي)</h4>${c.criteria.map((x, i) => `<div class="rrow"><span>${esc(x)}</span><select data-rate="${i}"><option value="">قيّم…</option><option value="0" ${ratings[i] === 0 ? 'selected' : ''}>مش متحقق</option><option value="1" ${ratings[i] === 1 ? 'selected' : ''}>جزئي</option><option value="2" ${ratings[i] === 2 ? 'selected' : ''}>متحقق</option></select></div>`).join('')}
+    ${c.reference ? `<h4>إجابة مرجعية للمقارنة</h4><p>${esc(c.reference)}</p>` : ''}${c.hint ? `<p class="hnt">تلميح: ${esc(c.hint)}</p>` : ''}<div class="brow"><button class="exec2" data-confirm="1">أكّد المراجعة وخلّص المستوى</button><button class="back" data-revise="1">عدّل إجابتي</button></div></div>` : '';
+  const after = submitted ? `<div class="fb"><h4>${det ? 'إجابة صح' : 'خلّصت المراجعة الذاتية'}</h4>${fbTxt}${c.reference && !det ? `<h4>إجابة مرجعية</h4><p>${esc(c.reference)}</p>` : ''}${c.traps.length ? `<h4>فخاخ شائعة</h4>${c.traps.map(t => `<p>• ${esc(t)}</p>`).join('')}` : ''}
+    <p class="note">${det ? 'الإجابة اتصححت تلقائيًا لأن ليها مفتاح واحد.' : 'تقييم ذاتي فقط. مفيش تصحيح آلي للكتابة الحرة، والـXP مشاركة مش دليل إتقان.'}</p></div>` : '';
   return `<div class="view panelbg chal">${bg}<button class="back" data-go="wback">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.author === 'assistant' ? 'مسودة المساعد (مش من الحزمة)' : c.status === 'draft' ? 'مسودة' : 'مرشح'}${done ? ' · خلصته ✓' : ''}</small></h2>
     ${lyt(L.world, L.n)}${mentor(L.n, submitted ? 'كويس. راجع نفسك على المعايير تحت.' : 'اقرا السيناريو كويس وبعدين رد.')}
     <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${body}
-    ${submitted ? '' : '<button class="exec2" data-submit="1">تسليم</button>'}${after}</div>${rewardHtml()}</div>`;
+    ${subMsg && !submitted ? `<p class="submsg" role="alert">${subMsg}</p>` : ''}${hintTxt}${submitted || reviewing ? '' : '<button class="exec2" data-submit="1">تسليم</button>'}${review}${after}</div>${rewardHtml()}</div>`;
 }
 // ---------- gallery ----------
 let gTab = 'bosses';
 let notice = '';
+const chById = (id: string) => NEW58[id] ?? CHALLENGES.find(x => x.id === id)!;
+let subMsg = ''; const sv0 = () => getSave();
+const esc = (t: string): string => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+let attempts: Record<string, number> = {}; let wrong: boolean[] = []; let reviewing = false; let ratings: number[] = []; let lastFb = '';
+const okText = (t: string): boolean => { const x = t.trim(); return x.length >= 30 && x.split(/\s+/).filter(w => w.length > 1).length >= 5 && new Set(x.replace(/\s/g, '')).size >= 8; };
 const DEV = new URLSearchParams(location.search).get('dev') === '1';
 const isLocked = (key: string) => !DEV && lockInfo(key, getSave().done).locked;
 function galleryView(): string {
@@ -303,8 +315,8 @@ function galleryView(): string {
 function openLevel(key: string): void {
   const L = [...REALMS.flatMap(r => r.worlds)].flatMap(w => levelsOf(w)).find(l => l.key === key)!;
   if (isLocked(L.key)) { const li = lockInfo(L.key, getSave().done); notice = `المستوى مقفول. خلّص مستوى ${li.need!.n} في ${WORLD_AR[li.need!.world]} الأول (بالترتيب).`; render(); return; }
-  curId = L.key;
-  if (L.ch?.boss && BOSS_ART[L.ch.id]) { curBoss = L.ch.id; bossMsg = ''; showBrief = false; view = 'bossfight'; } else { submitted = false; picks = []; view = 'challenge'; }
+  curId = L.key; subMsg = ''; reviewing = false; ratings = []; wrong = []; lastFb = '';
+  if (L.ch?.boss && BOSS_ART[L.ch.id]) { curBoss = L.ch.id; bossMsg = ''; showBrief = false; view = 'bossfight'; } else { submitted = !!getSave().done[L.key]; picks = [...(getSave().answers[L.key] ?? [])]; view = 'challenge'; }
   render();
 }
 const wctx: WalkCtx = { openLevel: (k) => { fromWalk = true; openLevel(k); }, render: () => render(), dev: DEV };
@@ -322,8 +334,24 @@ function render(): void {
   on('[data-reset]', () => { if (confirm('تمسح كل التقدم؟')) { resetAll(); render(); } });
   // challenge
   root.querySelectorAll<HTMLSelectElement>('[data-sel]').forEach(b => b.addEventListener('change', () => { picks[Number(b.dataset.sel)] = b.value; }));
-  on('[data-submit]', () => { const ta = document.getElementById('ans') as HTMLTextAreaElement | null; if (ta) picks[0] = ta.value; submitted = true; const sv = getSave(); sv.answers[curId] = [...picks]; const first = award(curId, 20, 5); persist();
-    if (first) { reward = { title: 'خلصت التحدي', xp: 20, coins: 5, chest: 'chest_wood' }; } render(); });
+  root.querySelectorAll<HTMLInputElement>('[data-multi]').forEach(i => i.addEventListener('change', () => { const v = i.dataset.multi!; picks = i.checked ? [...picks, v] : picks.filter(x => x !== v); }));
+  root.querySelectorAll<HTMLSelectElement>('[data-rate]').forEach(b => b.addEventListener('change', () => { ratings[Number(b.dataset.rate)] = b.value === '' ? NaN : Number(b.value); }));
+  on('[data-revise]', () => { reviewing = false; render(); });
+  const finish = (c0: NonNullable<ReturnType<typeof curLevel>>['ch'] & object, fb: string) => { lastFb = fb; submitted = true; reviewing = false; const sv = getSave(); sv.answers[curId] = [...picks]; const first = award(curId, 20, 5); persist(); if (first) reward = { title: 'خلصت التحدي', xp: 20, coins: 5, chest: 'chest_wood' }; void c0; render(); };
+  on('[data-confirm]', () => { const c0 = curLevel()?.ch; if (!c0) return; if (c0.criteria.some((_, i) => !(ratings[i] >= 0))) { subMsg = 'قيّم كل المعايير الأول.'; render(); return; }
+    const avg = c0.criteria.reduce((t, _, i) => t + ratings[i], 0) / c0.criteria.length; sv0().answers[curId + '#review'] = ratings.map(String); subMsg = ''; finish(c0, avg >= 1.5 ? 'strong' : avg >= .8 ? 'partial' : 'weak'); });
+  on('[data-submit]', () => { const c0 = curLevel()?.ch; if (!c0) return; const ta = document.getElementById('ans') as HTMLTextAreaElement | null; if (ta) picks[0] = ta.value;
+    if (c0.struct) {
+      if (c0.struct.items.some((_, i) => !picks[i])) { subMsg = 'اختار إجابة لكل سطر الأول وبعدين سلّم.'; render(); return; }
+      wrong = c0.struct.key.map((k, i) => picks[i] !== k);
+      if (wrong.some(Boolean)) { attempts[curId] = (attempts[curId] ?? 0) + 1; lastFb = 'weak'; subMsg = (c0.feedback?.weak ?? 'فيه إجابات غلط. راجع السيناريو وجرّب تاني.') + ' (مفيش XP لحد ما تصح.)'; render(); return; }
+      subMsg = ''; finish(c0, 'strong'); return; }
+    if (c0.multi) {
+      if (picks.length !== c0.multi.count) { subMsg = `اختار ${c0.multi.count} بالظبط.`; render(); return; }
+      if (picks.some(p => !c0.multi!.key.includes(p))) { attempts[curId] = (attempts[curId] ?? 0) + 1; subMsg = (c0.feedback?.weak ?? 'اختيارك فيه غلط.') + ' (مفيش XP لحد ما تصح.)'; render(); return; }
+      subMsg = ''; finish(c0, 'strong'); return; }
+    if (!okText(picks[0] ?? '')) { subMsg = 'اكتب إجابتك الأول: على الأقل جملتين قصيرتين (حوالي 30 حرف و5 كلمات). التسليم الفاضي أو الكلام العشوائي مش بيخلّص المستوى ومفيش XP.'; render(); return; }
+    sv0().answers[curId] = [picks[0]]; persist(); subMsg = ''; reviewing = true; ratings = []; render(); });
   // idea
   on('[data-ielt]', b => { const id = b.dataset.ielt!; ideaEls = ideaEls.includes(id) ? ideaEls.filter(x => x !== id) : [...ideaEls, id]; ideaDone = false; render(); });
   root.querySelectorAll<HTMLInputElement>('[data-iline]').forEach(i => i.addEventListener('input', () => { ideaLines[i.dataset.iline!] = i.value; ideaDone = false; }));
@@ -333,9 +361,9 @@ function render(): void {
   // boss
   on('[data-brief]', () => { const t = document.getElementById('bans') as HTMLTextAreaElement | null; if (t) bossSave(curBoss).answers[bossSave(curBoss).stage] = t.value; showBrief = !showBrief; render(); });
   on('[data-bossgo]', () => {
-    const t = document.getElementById('bans') as HTMLTextAreaElement; const c = CHALLENGES.find(x => x.id === curBoss)!; const bs = bossSave(curBoss); const sv = getSave(); const n = splitStages(c.task).stages.length;
+    const t = document.getElementById('bans') as HTMLTextAreaElement; const c = chById(curBoss); const bs = bossSave(curBoss); const sv = getSave(); const n = bossStages(c).stages.length;
     bs.answers[bs.stage] = t.value;
-    if (t.value.trim().length < 25) { sv.hearts = Math.max(0, sv.hearts - 1); fx = 'dust'; bossMsg = 'إجابة قصيرة. الحارس مش شايف تفكير فيها (محتاج 25 حرف على الأقل). خسرت قلب.';
+    if (!okText(t.value) || bs.answers.some((a, i) => i !== bs.stage && i < bs.stage && a && a.trim() === t.value.trim())) { sv.hearts = Math.max(0, sv.hearts - 1); fx = 'dust'; bossMsg = 'إجابة فاضية أو قصيرة أو مكررة من مرحلة قبلها. الحارس مش شايف تفكير فيها (محتاج على الأقل 30 حرف و5 كلمات). خسرت قلب.';
       if (sv.hearts === 0) { bs.stage = 0; sv.hearts = MAX_HEARTS; bossMsg = 'القلوب خلصت. هتعيد نفس المستوى ده (البوس) من أول مرحلة فيه، وقلوبك اتجددت. إجاباتك لسه محفوظة تقدر تعدّلها. تقدمك في المستويات اللي قبله ما اتأثرش.'; } }
     else { bs.stage++; fx = bs.stage >= n ? 'burst' : 'slash'; bossMsg = ''; award(`${curBoss}#s${bs.stage}`, 30, 0); }
     persist(); render(); });
@@ -349,3 +377,4 @@ function render(): void {
   if (DEV && q.get('ch')) { curId = q.get('ch')!; view = 'challenge'; if (q.get('done')) { submitted = true; picks = ['B', 'Unverified', 'Z']; } } if (q.get('tab')) gTab = q.get('tab')!; }
 fit(); render();
 void stage; void lvStats; void mapView;
+(window as unknown as { __cq: unknown }).__cq = { order: () => ORDER.map(l => ({ k: l.key, boss: l.boss, ph: l.placeholder, kind: l.ch ? (l.ch.struct ? 'select' : l.ch.multi ? 'multi' : 'open') : 'none', key: l.ch?.struct?.key ?? l.ch?.multi?.key, n: l.ch?.criteria.length })), dev: DEV };

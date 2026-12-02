@@ -1,0 +1,1005 @@
+{
+  "schemaVersion": "cq-slot-map-proposal-1",
+  "slots": [
+    {
+      "worldId": "w01",
+      "level": 1,
+      "slotId": "w01-01",
+      "previousRuntimeKey": "OBS-01",
+      "challengeId": "OBS-01",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w01",
+      "level": 2,
+      "slotId": "w01-02",
+      "previousRuntimeKey": "OBS-02",
+      "challengeId": "OBS-02",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w01",
+      "level": 3,
+      "slotId": "w01-03",
+      "previousRuntimeKey": "CQ-N31",
+      "challengeId": "CQ-N31",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w01",
+      "level": 4,
+      "slotId": "w01-04",
+      "previousRuntimeKey": "w01-4",
+      "challengeId": "CQ-NEW-W01-04",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w01",
+      "level": 5,
+      "slotId": "w01-05",
+      "previousRuntimeKey": "w01-5",
+      "challengeId": "CQ-NEW-W01-05",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w01",
+      "level": 6,
+      "slotId": "w01-06",
+      "previousRuntimeKey": "w01-6",
+      "challengeId": "CQ-NEW-W01-06",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w01",
+      "level": 7,
+      "slotId": "w01-07",
+      "previousRuntimeKey": "w01-7",
+      "challengeId": "CQ-NEW-W01-07",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w01",
+      "level": 8,
+      "slotId": "w01-08",
+      "previousRuntimeKey": "w01-8",
+      "challengeId": "CQ-NEW-W01-08",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w01",
+      "level": 9,
+      "slotId": "w01-09",
+      "previousRuntimeKey": "w01-9",
+      "challengeId": "CQ-NEW-W01-09",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w01",
+      "level": 10,
+      "slotId": "w01-10",
+      "previousRuntimeKey": "w01-10",
+      "challengeId": "CQ-NEW-W01-10",
+      "origin": "new_candidate_58",
+      "boss": true,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w02",
+      "level": 1,
+      "slotId": "w02-01",
+      "previousRuntimeKey": "OBS-03",
+      "challengeId": "OBS-03",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w02",
+      "level": 2,
+      "slotId": "w02-02",
+      "previousRuntimeKey": "OBS-04",
+      "challengeId": "OBS-04",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w02",
+      "level": 3,
+      "slotId": "w02-03",
+      "previousRuntimeKey": "CQ-N32",
+      "challengeId": "CQ-N32",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w02",
+      "level": 4,
+      "slotId": "w02-04",
+      "previousRuntimeKey": "w02-4",
+      "challengeId": "CQ-NEW-W02-04",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w02",
+      "level": 5,
+      "slotId": "w02-05",
+      "previousRuntimeKey": "w02-5",
+      "challengeId": "CQ-NEW-W02-05",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w02",
+      "level": 6,
+      "slotId": "w02-06",
+      "previousRuntimeKey": "w02-6",
+      "challengeId": "CQ-NEW-W02-06",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w02",
+      "level": 7,
+      "slotId": "w02-07",
+      "previousRuntimeKey": "w02-7",
+      "challengeId": "CQ-NEW-W02-07",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w02",
+      "level": 8,
+      "slotId": "w02-08",
+      "previousRuntimeKey": "w02-8",
+      "challengeId": "CQ-NEW-W02-08",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w02",
+      "level": 9,
+      "slotId": "w02-09",
+      "previousRuntimeKey": "w02-9",
+      "challengeId": "CQ-NEW-W02-09",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w02",
+      "level": 10,
+      "slotId": "w02-10",
+      "previousRuntimeKey": "OBS-05",
+      "challengeId": "OBS-05",
+      "origin": "existing_42_unchanged",
+      "boss": true,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w03",
+      "level": 1,
+      "slotId": "w03-01",
+      "previousRuntimeKey": "AUD-01",
+      "challengeId": "AUD-01",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w03",
+      "level": 2,
+      "slotId": "w03-02",
+      "previousRuntimeKey": "AUD-02",
+      "challengeId": "AUD-02",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w03",
+      "level": 3,
+      "slotId": "w03-03",
+      "previousRuntimeKey": "AUD-03",
+      "challengeId": "AUD-03",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w03",
+      "level": 4,
+      "slotId": "w03-04",
+      "previousRuntimeKey": "w03-4",
+      "challengeId": "CQ-NEW-W03-04",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w03",
+      "level": 5,
+      "slotId": "w03-05",
+      "previousRuntimeKey": "w03-5",
+      "challengeId": "CQ-NEW-W03-05",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w03",
+      "level": 6,
+      "slotId": "w03-06",
+      "previousRuntimeKey": "w03-6",
+      "challengeId": "CQ-NEW-W03-06",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w03",
+      "level": 7,
+      "slotId": "w03-07",
+      "previousRuntimeKey": "w03-7",
+      "challengeId": "CQ-NEW-W03-07",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w03",
+      "level": 8,
+      "slotId": "w03-08",
+      "previousRuntimeKey": "w03-8",
+      "challengeId": "CQ-NEW-W03-08",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w03",
+      "level": 9,
+      "slotId": "w03-09",
+      "previousRuntimeKey": "w03-9",
+      "challengeId": "CQ-NEW-W03-09",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w03",
+      "level": 10,
+      "slotId": "w03-10",
+      "previousRuntimeKey": "w03-10",
+      "challengeId": "CQ-NEW-W03-10",
+      "origin": "new_candidate_58",
+      "boss": true,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w04",
+      "level": 1,
+      "slotId": "w04-01",
+      "previousRuntimeKey": "AUD-04",
+      "challengeId": "AUD-04",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w04",
+      "level": 2,
+      "slotId": "w04-02",
+      "previousRuntimeKey": "CQ-N33",
+      "challengeId": "CQ-N33",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w04",
+      "level": 3,
+      "slotId": "w04-03",
+      "previousRuntimeKey": "CQ-N34",
+      "challengeId": "CQ-N34",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w04",
+      "level": 4,
+      "slotId": "w04-04",
+      "previousRuntimeKey": "w04-4",
+      "challengeId": "CQ-NEW-W04-04",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w04",
+      "level": 5,
+      "slotId": "w04-05",
+      "previousRuntimeKey": "w04-5",
+      "challengeId": "CQ-NEW-W04-05",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w04",
+      "level": 6,
+      "slotId": "w04-06",
+      "previousRuntimeKey": "w04-6",
+      "challengeId": "CQ-NEW-W04-06",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w04",
+      "level": 7,
+      "slotId": "w04-07",
+      "previousRuntimeKey": "w04-7",
+      "challengeId": "CQ-NEW-W04-07",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w04",
+      "level": 8,
+      "slotId": "w04-08",
+      "previousRuntimeKey": "w04-8",
+      "challengeId": "CQ-NEW-W04-08",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w04",
+      "level": 9,
+      "slotId": "w04-09",
+      "previousRuntimeKey": "w04-9",
+      "challengeId": "CQ-NEW-W04-09",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w04",
+      "level": 10,
+      "slotId": "w04-10",
+      "previousRuntimeKey": "AUD-05",
+      "challengeId": "AUD-05",
+      "origin": "existing_42_unchanged",
+      "boss": true,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w05",
+      "level": 1,
+      "slotId": "w05-01",
+      "previousRuntimeKey": "CQ-N35",
+      "challengeId": "CQ-N35",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w05",
+      "level": 2,
+      "slotId": "w05-02",
+      "previousRuntimeKey": "STR-01",
+      "challengeId": "STR-01",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w05",
+      "level": 3,
+      "slotId": "w05-03",
+      "previousRuntimeKey": "STR-02",
+      "challengeId": "STR-02",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w05",
+      "level": 4,
+      "slotId": "w05-04",
+      "previousRuntimeKey": "w05-4",
+      "challengeId": "CQ-NEW-W05-04",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w05",
+      "level": 5,
+      "slotId": "w05-05",
+      "previousRuntimeKey": "w05-5",
+      "challengeId": "CQ-NEW-W05-05",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w05",
+      "level": 6,
+      "slotId": "w05-06",
+      "previousRuntimeKey": "w05-6",
+      "challengeId": "CQ-NEW-W05-06",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w05",
+      "level": 7,
+      "slotId": "w05-07",
+      "previousRuntimeKey": "w05-7",
+      "challengeId": "CQ-NEW-W05-07",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w05",
+      "level": 8,
+      "slotId": "w05-08",
+      "previousRuntimeKey": "w05-8",
+      "challengeId": "CQ-NEW-W05-08",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w05",
+      "level": 9,
+      "slotId": "w05-09",
+      "previousRuntimeKey": "w05-9",
+      "challengeId": "CQ-NEW-W05-09",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w05",
+      "level": 10,
+      "slotId": "w05-10",
+      "previousRuntimeKey": "w05-10",
+      "challengeId": "CQ-NEW-W05-10",
+      "origin": "new_candidate_58",
+      "boss": true,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w06",
+      "level": 1,
+      "slotId": "w06-01",
+      "previousRuntimeKey": "STR-03",
+      "challengeId": "STR-03",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w06",
+      "level": 2,
+      "slotId": "w06-02",
+      "previousRuntimeKey": "CQ-N36",
+      "challengeId": "CQ-N36",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w06",
+      "level": 3,
+      "slotId": "w06-03",
+      "previousRuntimeKey": "STR-04",
+      "challengeId": "STR-04",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w06",
+      "level": 4,
+      "slotId": "w06-04",
+      "previousRuntimeKey": "w06-4",
+      "challengeId": "CQ-NEW-W06-04",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w06",
+      "level": 5,
+      "slotId": "w06-05",
+      "previousRuntimeKey": "w06-5",
+      "challengeId": "CQ-NEW-W06-05",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w06",
+      "level": 6,
+      "slotId": "w06-06",
+      "previousRuntimeKey": "w06-6",
+      "challengeId": "CQ-NEW-W06-06",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w06",
+      "level": 7,
+      "slotId": "w06-07",
+      "previousRuntimeKey": "w06-7",
+      "challengeId": "CQ-NEW-W06-07",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w06",
+      "level": 8,
+      "slotId": "w06-08",
+      "previousRuntimeKey": "w06-8",
+      "challengeId": "CQ-NEW-W06-08",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w06",
+      "level": 9,
+      "slotId": "w06-09",
+      "previousRuntimeKey": "w06-9",
+      "challengeId": "CQ-NEW-W06-09",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w06",
+      "level": 10,
+      "slotId": "w06-10",
+      "previousRuntimeKey": "STR-05",
+      "challengeId": "STR-05",
+      "origin": "existing_42_unchanged",
+      "boss": true,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w07",
+      "level": 1,
+      "slotId": "w07-01",
+      "previousRuntimeKey": "IDE-01",
+      "challengeId": "IDE-01",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w07",
+      "level": 2,
+      "slotId": "w07-02",
+      "previousRuntimeKey": "IDE-02",
+      "challengeId": "IDE-02",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w07",
+      "level": 3,
+      "slotId": "w07-03",
+      "previousRuntimeKey": "CQ-N37",
+      "challengeId": "CQ-N37",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w07",
+      "level": 4,
+      "slotId": "w07-04",
+      "previousRuntimeKey": "w07-4",
+      "challengeId": "CQ-NEW-W07-04",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w07",
+      "level": 5,
+      "slotId": "w07-05",
+      "previousRuntimeKey": "w07-5",
+      "challengeId": "CQ-NEW-W07-05",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w07",
+      "level": 6,
+      "slotId": "w07-06",
+      "previousRuntimeKey": "w07-6",
+      "challengeId": "CQ-NEW-W07-06",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w07",
+      "level": 7,
+      "slotId": "w07-07",
+      "previousRuntimeKey": "w07-7",
+      "challengeId": "CQ-NEW-W07-07",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w07",
+      "level": 8,
+      "slotId": "w07-08",
+      "previousRuntimeKey": "w07-8",
+      "challengeId": "CQ-NEW-W07-08",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w07",
+      "level": 9,
+      "slotId": "w07-09",
+      "previousRuntimeKey": "w07-9",
+      "challengeId": "CQ-NEW-W07-09",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w07",
+      "level": 10,
+      "slotId": "w07-10",
+      "previousRuntimeKey": "w07-10",
+      "challengeId": "CQ-NEW-W07-10",
+      "origin": "new_candidate_58",
+      "boss": true,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w08",
+      "level": 1,
+      "slotId": "w08-01",
+      "previousRuntimeKey": "IDE-03",
+      "challengeId": "IDE-03",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w08",
+      "level": 2,
+      "slotId": "w08-02",
+      "previousRuntimeKey": "IDE-04",
+      "challengeId": "IDE-04",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w08",
+      "level": 3,
+      "slotId": "w08-03",
+      "previousRuntimeKey": "CQ-N38",
+      "challengeId": "CQ-N38",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w08",
+      "level": 4,
+      "slotId": "w08-04",
+      "previousRuntimeKey": "w08-4",
+      "challengeId": "CQ-NEW-W08-04",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w08",
+      "level": 5,
+      "slotId": "w08-05",
+      "previousRuntimeKey": "w08-5",
+      "challengeId": "CQ-NEW-W08-05",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w08",
+      "level": 6,
+      "slotId": "w08-06",
+      "previousRuntimeKey": "w08-6",
+      "challengeId": "CQ-NEW-W08-06",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w08",
+      "level": 7,
+      "slotId": "w08-07",
+      "previousRuntimeKey": "w08-7",
+      "challengeId": "CQ-NEW-W08-07",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w08",
+      "level": 8,
+      "slotId": "w08-08",
+      "previousRuntimeKey": "w08-8",
+      "challengeId": "CQ-NEW-W08-08",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w08",
+      "level": 9,
+      "slotId": "w08-09",
+      "previousRuntimeKey": "w08-9",
+      "challengeId": "CQ-NEW-W08-09",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w08",
+      "level": 10,
+      "slotId": "w08-10",
+      "previousRuntimeKey": "IDE-05",
+      "challengeId": "IDE-05",
+      "origin": "existing_42_unchanged",
+      "boss": true,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w09",
+      "level": 1,
+      "slotId": "w09-01",
+      "previousRuntimeKey": "CQ-N39",
+      "challengeId": "CQ-N39",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w09",
+      "level": 2,
+      "slotId": "w09-02",
+      "previousRuntimeKey": "VIS-01",
+      "challengeId": "VIS-01",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w09",
+      "level": 3,
+      "slotId": "w09-03",
+      "previousRuntimeKey": "VIS-02",
+      "challengeId": "VIS-02",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w09",
+      "level": 4,
+      "slotId": "w09-04",
+      "previousRuntimeKey": "VIS-03",
+      "challengeId": "VIS-03",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w09",
+      "level": 5,
+      "slotId": "w09-05",
+      "previousRuntimeKey": "VIS-04",
+      "challengeId": "VIS-04",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w09",
+      "level": 6,
+      "slotId": "w09-06",
+      "previousRuntimeKey": "CQ-N40",
+      "challengeId": "CQ-N40",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w09",
+      "level": 7,
+      "slotId": "w09-07",
+      "previousRuntimeKey": "w09-7",
+      "challengeId": "CQ-NEW-W09-07",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w09",
+      "level": 8,
+      "slotId": "w09-08",
+      "previousRuntimeKey": "w09-8",
+      "challengeId": "CQ-NEW-W09-08",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w09",
+      "level": 9,
+      "slotId": "w09-09",
+      "previousRuntimeKey": "w09-9",
+      "challengeId": "CQ-NEW-W09-09",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w09",
+      "level": 10,
+      "slotId": "w09-10",
+      "previousRuntimeKey": "VIS-05",
+      "challengeId": "VIS-05",
+      "origin": "existing_42_unchanged",
+      "boss": true,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w10",
+      "level": 1,
+      "slotId": "w10-01",
+      "previousRuntimeKey": "CMP-01",
+      "challengeId": "CMP-01",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w10",
+      "level": 2,
+      "slotId": "w10-02",
+      "previousRuntimeKey": "CMP-02",
+      "challengeId": "CMP-02",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w10",
+      "level": 3,
+      "slotId": "w10-03",
+      "previousRuntimeKey": "CMP-03",
+      "challengeId": "CMP-03",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w10",
+      "level": 4,
+      "slotId": "w10-04",
+      "previousRuntimeKey": "CQ-N41",
+      "challengeId": "CQ-N41",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w10",
+      "level": 5,
+      "slotId": "w10-05",
+      "previousRuntimeKey": "CMP-04",
+      "challengeId": "CMP-04",
+      "origin": "existing_42_unchanged",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w10",
+      "level": 6,
+      "slotId": "w10-06",
+      "previousRuntimeKey": "w10-6",
+      "challengeId": "CQ-NEW-W10-06",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w10",
+      "level": 7,
+      "slotId": "w10-07",
+      "previousRuntimeKey": "w10-7",
+      "challengeId": "CQ-NEW-W10-07",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w10",
+      "level": 8,
+      "slotId": "w10-08",
+      "previousRuntimeKey": "w10-8",
+      "challengeId": "CQ-NEW-W10-08",
+      "origin": "new_candidate_58",
+      "boss": false,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w10",
+      "level": 9,
+      "slotId": "w10-09",
+      "previousRuntimeKey": "CMP-05",
+      "challengeId": "CMP-05",
+      "origin": "existing_42_unchanged",
+      "boss": true,
+      "status": "unreviewed_draft_or_candidate"
+    },
+    {
+      "worldId": "w10",
+      "level": 10,
+      "slotId": "w10-10",
+      "previousRuntimeKey": "CQ-N42",
+      "challengeId": "CQ-N42",
+      "origin": "existing_42_unchanged",
+      "boss": true,
+      "status": "unreviewed_draft_or_candidate"
+    }
+  ]
+}
