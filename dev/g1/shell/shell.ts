@@ -1,6 +1,7 @@
 import type { RealmId } from './data';
 import { REALMS, STATS, ELEMENTS, SKILLS, EDGES, type Realm } from './data';
 import { CHALLENGES, byRealm } from './content';
+import { ANSWER_REVIEWS, hasPracticeText, noticesForRates } from './answer-review';
 import { LIBRARY_NOTEBOOK_ID, LIBRARY_NOTEBOOK_FIELDS, gradeLibraryNotebook } from './library-notebook';
 import { getSave, persist, award, levelOf, XP_PER_LEVEL, MAX_HEARTS, resetAll, reconcileLibraryNotebook, recordPractice } from './save';
 import { ORDER, lockInfo, nextOpen, levelsOf, stats as lvStats, type Level } from './levels';
@@ -195,9 +196,9 @@ function bossView(): string {
   const bg = art.bg ? asset(art.bg) : asset(`worlds/${WORLD_OF[c.realm] ?? 'w01'}.webp`);
   const final = bs.stage >= n;
   const panel = bs.won ? `<div class="qbox"><p>تم تسجيل تدريب الحارس. الإجابات اتراجعت ذاتيًا، من غير تصحيح أو مكافأة.</p><button class="exec2" data-go="wback">رجوع</button></div>`
-    : final ? `<div class="qbox rev"><h4>خلصت كل المراحل. راجع نفسك على المعايير</h4>${c.criteria.map(x => `<label><input type="checkbox" data-bchk="1"> ${x}</label>`).join('')}${c.reference ? `<h4>إجابة مرجعية</h4><p>${c.reference}</p>` : `<p class="note noref">مفيش إجابة مرجعية للمستوى ده. قيّم نفسك على المعايير بس، ومفيش حاجة تقارن بيها.</p>`}${c.traps.map(t => `<p class="note">• ${t}</p>`).join('')}<button class="exec2" data-bossfinish="1" ${c.criteria.length ? 'disabled' : ''}>سجّل تدريب الحارس</button><small class="note">راجع كل المعايير الأول. التسجيل تدريب، مش اجتياز مصحّح.</small></div>`
+    : final ? `<div class="qbox rev"><h4>خلصت كل المراحل. راجع معنى إجابتك على المعايير</h4>${c.criteria.map(x => `<label><input type="checkbox" data-bchk="1"> ${x}</label>`).join('')}${c.reference ? `<h4>مثال للمقارنة، مش إجابة لازم تنقلها</h4><p>${c.reference}</p>` : `<p class="note noref">مفيش إجابة مرجعية للمستوى ده. قيّم نفسك على المعايير بس، ومفيش حاجة تقارن بيها.</p>`}${c.traps.map(t => `<p class="note">• ${t}</p>`).join('')}<button class="exec2" data-bossfinish="1" ${c.criteria.length ? 'disabled' : ''}>سجّل تدريب الحارس</button><small class="note">راجع كل المعايير الأول. التسجيل تدريب، مش اجتياز مصحّح.</small></div>`
     : `<div class="qbox"><div class="stg">المرحلة ${bs.stage + 1} / ${n}</div>${showBrief ? `<p class="scn">${c.scenario}</p>` : ''}<p class="task"><b>${stages[bs.stage]}</b></p>${bossMsg ? `<p class="bmsg">${bossMsg}</p>` : ''}
-      <textarea id="bans" placeholder="اكتب إجابتك للمرحلة دي…">${esc(bs.answers[bs.stage] ?? '')}</textarea><div class="brow"><button class="exec2" data-bossgo="1">أكمل المحاولة ◂</button><button class="back" data-brief="1">${showBrief ? 'اخفي الـBrief' : 'اعرض الـBrief'}</button><small>${split === 'data' || split === 'numbered' ? 'المراحل من نص البوس نفسه' : 'المراحل مقسومة آليًا من جملة البوس'}</small></div></div>`;
+      <textarea id="bans" placeholder="اكتب إجابتك للمرحلة دي بطريقتك، ولو في نقط…">${esc(bs.answers[bs.stage] ?? '')}</textarea><div class="brow"><button class="exec2" data-bossgo="1">أكمل المحاولة ◂</button><button class="back" data-brief="1">${showBrief ? 'اخفي الـBrief' : 'اعرض الـBrief'}</button><small>${split === 'data' || split === 'numbered' ? 'المراحل من نص البوس نفسه' : 'المراحل مقسومة آليًا من جملة البوس'}</small></div></div>`;
   return `<div class="view boss"><div class="bossbg" style="background-image:linear-gradient(#0a0f2acc,#0a0f2aee),url(${bg})"></div>
     <img class="prop pb1" src="${asset('props/p02.webp') ?? ''}" alt=""><img class="prop pb2" src="${asset('props/p08.webp') ?? ''}" alt="">
     <div class="bhud"><div class="bname"><b>${art.name} <small>· ${c.title}</small></b><small>${art.en} · ${c.id}</small></div><div class="hpbar"><i style="width:${hp}%"></i></div>
@@ -287,25 +288,29 @@ function challengeView(): string {
   const L = curLevel(); if (!L) { view = 'levels'; return levelsView(); } const c = L.ch; const sv = getSave();
   const bg = `<div class="chbg" style="background-image:linear-gradient(#0a0f2ab8,#0a0f2af0),url(${bgFor(L.world, L.n)})"></div>`;
   if (!c) return `<div class="view panelbg chal">${bg}<button class="back" data-go="wback">◂ رجوع</button><h2>مستوى ${L.n} · ${WORLD_AR[L.world]} <small>${L.key}</small></h2><div class="cardx">${img('rewards/scroll.webp', 56)}<p class="scn"><b>مكان محجوز (Placeholder).</b> المستوى ده لسه مفيهوش محتوى. هيتملى من دفعات محتوى جاية. مفيش XP عليه.</p></div></div>`;
+  const guide = ANSWER_REVIEWS[c.id];
+  const examples = guide?.examples ? `<details class="answer-examples"><summary>شوف مثالين مختلفين</summary>${guide.examples.map(x => `<p>• ${esc(x)}</p>`).join('')}</details>` : '';
+  const referenceLabel = c.reference ? `<h4>مثال للمقارنة، مش إجابة لازم تنقلها</h4><p>${esc(c.reference)}</p>` : !guide?.examples ? '<p class="note noref">راجع المطلوب على المعايير؛ مفيش إجابة نموذجية لازم تلتزم بيها.</p>' : '';
+  const rateBox = c.id === 'OBS-04' && !reviewing && !submitted ? `<div class="tray rate-check"><h4>راجع حسابك (اختياري)</h4><p class="note">اكتب كل نسبة بالطريقة اللي تريحك: نسبة مئوية، كسر، أو عدد عشري. شرحك يفضل في الإجابة تحت.</p>${['A', 'B', 'C'].map((w, i) => `<label class="mf"><span>أسبوع ${w}</span><input data-ratecalc="${i}" value="${esc(rateValues[i] ?? '')}" dir="auto" maxlength="30" aria-describedby="rate-result-${i}"><small id="rate-result-${i}" role="status">${esc(rateNotices[i] ?? '')}</small></label>`).join('')}<button class="back" data-checkrates="1">راجع النسب</button></div>` : '';
   const st = c.struct; const done = !!sv.done[c.id]; const att = attempts[c.id] ?? 0; const show = att >= 3 && !submitted && c.id !== LIBRARY_NOTEBOOK_ID;
   const written = c.id === LIBRARY_NOTEBOOK_ID;
   const body = written ? `<div class="sx verified-options written-assessment">${LIBRARY_NOTEBOOK_FIELDS.map((label, i) => `<div class="sxr"><label for="cq-written-${i}">${esc(label)}</label><textarea id="cq-written-${i}" data-written="${i}" maxlength="460" rows="2" style="width:100%;height:auto;min-width:0" ${submitted ? 'readonly' : ''} ${writtenNotes[i] ? `aria-invalid="true" aria-describedby="cq-written-note-${i}"` : ''}>${esc(picks[i] ?? '')}</textarea>${writtenNotes[i] ? `<small class="nom written-feedback" id="cq-written-note-${i}">${esc(writtenNotes[i]!)}</small>` : ''}</div>`).join('')}<p class="note">التصحيح بقواعد خاصة بالتحدي ده، مش تقييم عام لأي نص. لو المصحح ما فهمش صياغتك، جرّب تكتبها بشكل أبسط.</p></div>`
     : st ? `<div class="sx">${st.items.map((it, i) => `<div class="sxr"><label for="cq-select-${i}">${esc(it.label)}</label><select id="cq-select-${i}" data-sel="${i}" ${submitted ? 'disabled' : ''}><option value="">اختار…</option>${(it.options ?? st.options).map(o => `<option ${picks[i] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>${submitted ? '<i class="okm">✓</i>' : wrong[i] === true ? '<i class="nom">✗ مش صح</i>' : wrong[i] === false ? '<i class="okm">✓</i>' : ''}${show ? `<small class="shw">الصح: ${esc(st.key[i])}</small>` : ''}</div>`).join('')}</div>`
     : c.multi ? `<div class="sx multi"><p class="note">اختار ${c.multi.count} بالظبط.</p>${c.multi.options.map(o => `<label class="mo"><input type="checkbox" data-multi="${esc(o)}" ${picks.includes(o) ? 'checked' : ''} ${submitted ? 'disabled' : ''}> ${esc(o)}</label>`).join('')}${show ? `<small class="shw">الصح: ${c.multi.key.map(esc).join(' | ')}</small>` : ''}</div>`
-    : `<textarea id="ans" ${reviewing || submitted ? 'readonly' : ''} placeholder="اكتب إجابتك هنا…">${esc((sv.answers[c.id] ?? [])[0] ?? picks[0] ?? '')}</textarea>`;
+    : `<textarea id="ans" ${reviewing || submitted ? 'readonly' : ''} placeholder="اكتب إجابتك هنا…">${esc(picks[0] ?? (sv.answers[c.id] ?? [])[0] ?? '')}</textarea>`;
   const det = !!(written || st || c.multi);
   const mc = written ? undefined : mechOf(c); const mv = mech[c.id] ?? [];
   const mbox = mc && !submitted && !reviewing ? `<div class="tray"><h4>${mc.title}</h4>${mc.fields.map((f, i) => `<label class="mf"><span>${f.label}</span>${f.kind === 'select' ? `<select data-mf="${i}"><option value="">اختار…</option>${f.opts!.map(o => `<option ${mv[i] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : `<input data-mf="${i}" value="${esc(mv[i] ?? '')}" placeholder="كلمتين على الأقل">`}</label>`).join('')}<p class="note">خطوة مطلوبة قبل التسليم. بتتحفظ مع إجابتك ومفيش تصحيح آلي ليها.${mc.rank ? ' لازم الترتيب يكون مختلف في كل خانة.' : ''}</p></div>` : '';
   const tray = !written && hasTray(c) && !submitted && !reviewing ? `<div class="tray"><h4>صنّف الجمل: دوس على الجملة عشان تغيّر تصنيفها</h4>${sentences(c.scenario).map((x, i) => { const t = (tags[c.id] ?? [])[i] ?? 0; return `<button class="tg t${t}" data-tag="${i}"><i>${(curLevel()?.world === 'w06' ? ['؟', 'حقيقة منتج مثبتة', 'ادعاء محتاج إثبات'] : ['؟', 'دليل', 'افتراض / رأي'])[t]}</i> ${esc(x)}</button>`; }).join('')}<p class="note">لازم تعلّم جملة واحدة على الأقل بالتصنيف الأول (الأخضر) قبل التسليم. التصنيف بيتحفظ مع إجابتك، ومفيش تصحيح آلي له.</p></div>` : '';
   const fbTxt = (c.feedback && lastFb) ? `<p class="fbk ${lastFb}">${esc(c.feedback[lastFb as 'weak' | 'partial' | 'strong'])}</p>` : '';
   const hl = hintLv[c.id] ?? 0; const hintTxt = !submitted && (att >= 1 || hl >= 1) && c.hint ? `<p class="hnt">تلميح: ${esc(c.hint)}</p>` : '';
-  const review = (!det && reviewing && !submitted) ? `<div class="fb rv"><h4>مراجعة تدريبية: قيّم إجابتك على كل معيار (ده تقييمك إنت، مش تصحيح آلي)</h4>${c.criteria.map((x, i) => `<div class="rrow"><span>${esc(x)}</span><select data-rate="${i}"><option value="">قيّم…</option><option value="0" ${ratings[i] === 0 ? 'selected' : ''}>مش متحقق</option><option value="1" ${ratings[i] === 1 ? 'selected' : ''}>جزئي</option><option value="2" ${ratings[i] === 2 ? 'selected' : ''}>متحقق</option></select></div>`).join('')}
-    ${c.reference ? `<h4>إجابة مرجعية للمقارنة</h4><p>${esc(c.reference)}</p>` : `<p class="note noref">مفيش إجابة مرجعية للمستوى ده. قيّم نفسك على المعايير بس، ومفيش حاجة تقارن بيها.</p>`}${c.hint ? `<p class="hnt">تلميح: ${esc(c.hint)}</p>` : ''}<div class="brow"><button class="exec2" data-confirm="1">احفظ المراجعة كتدريب</button><button class="back" data-revise="1">عدّل إجابتي</button></div></div>` : '';
-  const after = submitted ? `<div class="fb"><h4>${det ? 'إجابة صح' : 'التمرين اتحفظ كمراجعة ذاتية'}</h4>${fbTxt}${written && new URLSearchParams(location.search).get('rpg') === '1' ? '<p class="note">ارجع للممر. بوابة ساحة القهوة اتفتحت.</p>' : ''}${c.reference && !det ? `<h4>إجابة مرجعية</h4><p>${esc(c.reference)}</p>` : !det ? `<p class="note noref">مفيش إجابة مرجعية للمستوى ده. قيّم نفسك على المعايير بس، ومفيش حاجة تقارن بيها.</p>` : ''}${c.traps.length ? `<h4>فخاخ شائعة</h4>${c.traps.map(t => `<p>• ${esc(t)}</p>`).join('')}` : ''}
+  const review = (!det && reviewing && !submitted) ? `<div class="fb rv"><h4>راجع إجابتك على المعايير، مش على تطابقها مع المثال</h4>${c.criteria.map((x, i) => `<div class="rrow"><span>${esc(x)}</span><select data-rate="${i}"><option value="">قيّم…</option><option value="0" ${ratings[i] === 0 ? 'selected' : ''}>مش متحقق</option><option value="1" ${ratings[i] === 1 ? 'selected' : ''}>جزئي</option><option value="2" ${ratings[i] === 2 ? 'selected' : ''}>متحقق</option></select></div>`).join('')}
+    ${referenceLabel}${examples}${c.hint ? `<p class="hnt">تلميح: ${esc(c.hint)}</p>` : ''}<div class="brow"><button class="exec2" data-confirm="1">احفظ المراجعة كتدريب</button><button class="back" data-revise="1">عدّل إجابتي</button></div></div>` : '';
+  const after = submitted ? `<div class="fb"><h4>${det ? 'إجابة صح' : 'التمرين اتحفظ كمراجعة ذاتية'}</h4>${fbTxt}${written && new URLSearchParams(location.search).get('rpg') === '1' ? '<p class="note">ارجع للممر. بوابة ساحة القهوة اتفتحت.</p>' : ''}${!det ? referenceLabel + examples : ''}${c.traps.length ? `<h4>فخاخ شائعة</h4>${c.traps.map(t => `<p>• ${esc(t)}</p>`).join('')}` : ''}
     <p class="note">${written ? 'راجعت الملاحظات والتفسير وطريقة التحقق حسب قواعد دفتر المكتبة.' : det ? 'الإجابة اتصححت تلقائيًا لأن ليها مفتاح واحد.' : 'تقييم ذاتي فقط. التسجيل هنا بيفتح التمرين اللي بعده، من غير حكم على صحة النص أو مكافأة.'}</p></div>` : '';
   return `<div class="view panelbg chal">${bg}<button class="back" data-go="wback">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.author === 'assistant' ? 'مسودة المساعد (مش من الحزمة)' : c.status === 'draft' ? 'مسودة' : 'مرشح'}${done ? (det ? ' · اجتزته ✓' : ' · تدريب مسجل') : ''}</small></h2>
     ${mentor(L.n, submitted ? (det ? 'إجابتك صحيحة.' : 'كويس. راجع نفسك على المعايير تحت.') : 'اقرا السيناريو كويس وبعدين رد.')}
-    <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${!det && !submitted ? '<p class="note">تمرين كتابة: إجابتك هتتحفظ للمراجعة، ومفيش حكم على صحتها أو مكافأة تلقائية.</p>' : ''}${c.id === LIBRARY_NOTEBOOK_ID && sv.libraryNotebookPreviouslyRewarded && !submitted ? '<p class="note">لو كنت خلّصته قبل كده، اكتب إجابتك عشان تتراجع بالطريقة الجديدة. مكافأتك القديمة مش هتتكرر ولا هتتخصم.</p>' : ''}${tray}${mbox}${body}
+    <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${guide ? esc(guide.prompt) : c.task}</p>${!det && !submitted ? '<p class="note">اكتب بطريقتك، بالمصري أو بالفصحى، في جمل قصيرة أو نقط. راجع المعنى على المعايير بنفسك؛ مفيش تصحيح كامل أو مكافأة تلقائية.</p>' : ''}${c.id === LIBRARY_NOTEBOOK_ID && sv.libraryNotebookPreviouslyRewarded && !submitted ? '<p class="note">لو كنت خلّصته قبل كده، اكتب إجابتك عشان تتراجع بالطريقة الجديدة. مكافأتك القديمة مش هتتكرر ولا هتتخصم.</p>' : ''}${tray}${mbox}${rateBox}${body}
     ${subMsg && !submitted ? `<p class="submsg" role="alert">${subMsg}</p>` : ''}${hintTxt}${hl >= 2 && !submitted && c.criteria.length ? `<p class="hnt">ركّز على المعايير دي: ${c.criteria.map(esc).join(' · ')}</p>` : ''}${submitted || reviewing ? '' : `<div class="brow"><button class="exec2" data-submit="1">تسليم</button>${c.hint && hl < 2 ? `<button class="back" data-hint="1">تلميح ${hl + 1}/2</button>` : ''}</div>`}${review}${after}</div>${rewardHtml()}</div>`;
 }
 // ---------- gallery ----------
@@ -331,6 +336,7 @@ let mech: Record<string, string[]> = {};
 const mechOf = (c: { struct?: unknown; multi?: unknown }): (typeof MECH)[string] | undefined => (c.struct || c.multi || curLevel()?.boss) ? undefined : MECH[curLevel()?.world ?? ''];
 const mechOk = (m: (typeof MECH)[string], v: string[]): boolean => m.fields.every((f, i) => f.kind === 'select' ? !!v[i] : (v[i] ?? '').trim().split(/\s+/).filter(w => w.length > 1).length >= 2) && (!m.rank || new Set(v).size === m.fields.length);
 const hasTray = (c: { id: string; world: string; struct?: unknown; multi?: unknown; scenario: string }): boolean => /^w0[126]$/.test(curLevel()?.world ?? '') && !c.struct && !c.multi && sentences(c.scenario).length >= 2;
+let rateValues: string[] = []; let rateNotices: string[] = [];
 let writtenNotes: (string | null)[] = [];
 let attempts: Record<string, number> = {}; let hintLv: Record<string, number> = {}; let wrong: boolean[] = []; let reviewing = false; let ratings: number[] = []; let lastFb = '';
 const okText = (t: string): boolean => { const x = t.trim(); return x.length >= 30 && x.split(/\s+/).filter(w => w.length > 1).length >= 5 && new Set(x.replace(/\s/g, '')).size >= 8; };
@@ -378,7 +384,7 @@ function galleryView(): string {
 function openLevel(key: string): void {
   const L = [...REALMS.flatMap(r => r.worlds)].flatMap(w => levelsOf(w)).find(l => l.key === key)!;
   if (isLocked(L.key)) { const li = lockInfo(L.key, getSave().done); notice = `المستوى مقفول. خلّص مستوى ${li.need!.n} في ${WORLD_AR[li.need!.world]} الأول (بالترتيب).`; render(); return; }
-  curId = L.key; subMsg = ''; reviewing = false; ratings = []; wrong = []; writtenNotes = []; lastFb = '';
+  curId = L.key; rateValues = []; rateNotices = []; subMsg = ''; reviewing = false; ratings = []; wrong = []; writtenNotes = []; lastFb = '';
   if (L.ch?.boss && BOSS_ART[L.ch.id]) { getSave().hearts = MAX_HEARTS; persist(); curBoss = L.ch.id; bossMsg = ''; showBrief = false; view = 'bossfight'; } else { submitted = !!getSave().done[L.key]; picks = [...(getSave().answers[L.key] ?? [])]; if (L.key === LIBRARY_NOTEBOOK_ID && !submitted) picks = []; view = 'challenge'; }
   render();
 }
@@ -405,6 +411,14 @@ function render(): void {
   on('[data-rclose]', () => { reward = null; render(); });
   on('[data-reset]', () => { if (confirm('تمسح كل التقدم؟')) { resetAll(); render(); } });
   // challenge
+  root.querySelectorAll<HTMLInputElement>('[data-ratecalc]').forEach(e => e.addEventListener('input', () => {
+    const i = Number(e.dataset.ratecalc); rateValues[i] = e.value; rateNotices[i] = '';
+    root.querySelector(`#rate-result-${i}`)!.textContent = '';
+  }));
+  on('[data-checkrates]', () => {
+    rateNotices = noticesForRates(rateValues);
+    rateNotices.forEach((note, i) => { root.querySelector(`#rate-result-${i}`)!.textContent = note; });
+  });
   root.querySelectorAll<HTMLTextAreaElement>('[data-written]').forEach(e => e.addEventListener('input', () => { picks[Number(e.dataset.written)] = e.value; }));
   root.querySelectorAll<HTMLSelectElement>('[data-sel]').forEach(b => b.addEventListener('change', () => { picks[Number(b.dataset.sel)] = b.value; }));
   root.querySelectorAll<HTMLInputElement>('[data-multi]').forEach(i => i.addEventListener('change', () => { const v = i.dataset.multi!; picks = i.checked ? [...picks, v] : picks.filter(x => x !== v); }));
@@ -446,7 +460,7 @@ function render(): void {
       subMsg = ''; finish(c0, 'strong'); return; }
     if (hasTray(c0) && !(tags[curId] ?? []).some(t => t === 1)) { subMsg = 'علّم جملة واحدة على الأقل كدليل من السيناريو الأول.'; render(); return; }
     { const mc0 = mechOf(c0); if (mc0 && !mechOk(mc0, mech[curId] ?? [])) { subMsg = 'كمّل الخطوة اللي فوق الإجابة الأول (كل الخانات، وكلمتين على الأقل في النصوص' + (mc0.rank ? '، وترتيب مختلف في كل خانة' : '') + ').'; render(); return; } }
-    if (!okText(picks[0] ?? '')) { logMistake(c0.id, 'short', 'تسليم قصير أو فاضي اترفض'); persist(); subMsg = 'اكتب إجابتك الأول: على الأقل جملتين قصيرتين (حوالي 30 حرف و5 كلمات). التسليم الفاضي أو الكلام العشوائي مش بيخلّص المستوى ومفيش XP.'; render(); return; }
+    if (!hasPracticeText(picks[0] ?? '')) { logMistake(c0.id, 'short', 'التسليم فاضي أو غير كافٍ للمراجعة'); persist(); subMsg = 'اكتب نقطة مفهومة ترد على المطلوب. مش لازم تطوّل، بس الفراغ أو تكرار نفس الكلمة مش كفاية للمراجعة.'; render(); return; }
     sv0().answers[curId] = [picks[0]]; if (mechOf(c0)) sv0().answers[curId + '#mech'] = [...(mech[curId] ?? [])]; if (hasTray(c0)) sv0().answers[curId + '#tags'] = (tags[curId] ?? []).map(String); persist(); subMsg = ''; reviewing = true; ratings = []; render(); });
   // idea
   on('[data-ielt]', b => { const id = b.dataset.ielt!; ideaEls = ideaEls.includes(id) ? ideaEls.filter(x => x !== id) : [...ideaEls, id]; ideaDone = false; render(); });
@@ -459,7 +473,7 @@ function render(): void {
   on('[data-bossgo]', () => {
     const t = document.getElementById('bans') as HTMLTextAreaElement; const c = chById(curBoss); const bs = bossSave(curBoss); const sv = getSave(); const n = bossStages(c).stages.length;
     bs.answers[bs.stage] = t.value;
-    if (!okText(t.value) || bs.answers.some((a, i) => i !== bs.stage && i < bs.stage && a && a.trim() === t.value.trim())) { sv.hearts = Math.max(0, sv.hearts - 1); fx = 'dust'; bossMsg = 'إجابة فاضية أو قصيرة أو مكررة من مرحلة قبلها. الحارس مش شايف تفكير فيها (محتاج على الأقل 30 حرف و5 كلمات). خسرت قلب.';
+    if (!hasPracticeText(t.value) || bs.answers.some((a, i) => i < bs.stage && a && a.trim() === t.value.trim())) { sv.hearts = Math.max(0, sv.hearts - 1); fx = 'dust'; bossMsg = 'الإجابة فاضية أو مش كفاية للمراجعة، أو مكررة من مرحلة قبلها. اكتب نقطة مفهومة خاصة بالمرحلة دي. خسرت قلب.';
       if (sv.hearts === 0) { bs.stage = 0; sv.hearts = MAX_HEARTS; bossMsg = 'القلوب خلصت. هتعيد نفس المستوى ده (البوس) من أول مرحلة فيه، وقلوبك اتجددت. إجاباتك لسه محفوظة تقدر تعدّلها. تقدمك في المستويات اللي قبله ما اتأثرش.'; } }
     else { bs.stage++; fx = bs.stage >= n ? 'burst' : 'slash'; bossMsg = ''; }
     persist(); render(); });

@@ -197,3 +197,8 @@ textarea{width:100%;height:120px;border-radius:10px;border:1px solid #475569;bac
 .pt .wscene[data-trail-scene] .trail-gate-label small { font-size:18px }
 /* Desktop keeps a compact waypoint legend above the keyboard fallback pad. */
 #game:not(.pt) .walkv:has([data-trail-scene]) .trail-guide p {display:none}
+
+/* Keep numeric feedback with its labelled input in the narrow/mobile view. */
+.rate-check [id^="rate-result-"] { grid-column: 1 / -1; min-height: 1em; }
+.answer-examples { margin-block: .75rem; }
+.answer-examples summary { cursor: pointer; color: #ffe39f; padding-block: .3em; }
