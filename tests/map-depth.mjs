@@ -46,9 +46,9 @@ for (const mobile of [false, true]) {
     if (process.env.CQ_SHOTS) await p.screenshot({ path: `${process.env.CQ_SHOTS}/${mobile ? 'mobile' : 'desktop'}-doors.png` });
     await tap(p.getByText('قائمة المستويات', { exact: true }));
     await tap(p.locator('[data-lv="OBS-01"]'));
-    assert.equal(await p.locator('[data-sel]').count(), 4);
+    assert.equal(await p.locator('[data-written]').count(), 4);
     await tap(p.locator('[data-submit]'));
-    assert.match(await p.locator('.submsg').innerText(), /إجابة لكل سطر/);
+    assert.match(await p.locator('.submsg').innerText(), /لسه ما اتقبلتش/);
     assert.deepEqual(errs, []);
     console.log(`PASS ${mobile ? 'Android portrait emulation and touch' : 'desktop keyboard'}: map, contact shadow, controls, doors, OBS-01 validation`);
   } finally { await c.close(); }

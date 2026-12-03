@@ -13,7 +13,7 @@ await p.goto(U+'?dev=1&ch=CQ-NEW-W01-08'); await p.click('[data-hint]'); ok(awai
 await p.goto(U+'?view=journal'); ok((await p.locator('.jrn li').count())>=2,'journal lists entries');
 await p.screenshot({path:'/downloads/shots/j_journal.png'});
 // peak after finishing everything: fake save with all done
-await p.evaluate(async()=>{const ks=__cq.order().map(l=>l.k); const sv=JSON.parse(localStorage.getItem('creative-quest-shell-save-v2')); sv.done={}; sv.answers['OBS-01']=__cq.order().find(l=>l.k==='OBS-01').key; ks.forEach(k=>sv.done[k]=1); localStorage.setItem('creative-quest-shell-save-v2',JSON.stringify(sv));});
+await p.evaluate(async()=>{const ks=__cq.order().map(l=>l.k); const sv=JSON.parse(localStorage.getItem('creative-quest-shell-save-v2')); sv.done={}; sv.libraryNotebookWrittenVersion=1; sv.answers['OBS-01']=['12 كتاب رجعوا قبل معادهم.', '8 منهم فيهم علامة قراءة عند أول ربع.', 'ممكن ماكانش عندهم وقت يكملوا القراءة.', 'نسأل المستعيرين هل سبب الإرجاع ضيق الوقت.']; ks.forEach(k=>sv.done[k]=1); localStorage.setItem('creative-quest-shell-save-v2',JSON.stringify(sv));});
 await p.goto(U+'?view=peak'); ok(await p.locator('#peakans').count()===1,'peak opens when all done');
 await p.fill('#peakans','قصير'); await p.click('[data-peak]'); s=await st(); ok(!s.done.peak,'trivial capstone blocked');
 await p.fill('#peakans','أقوى إجابة كتبتها كانت في مستوى الملاحظة لأنها فصلت بين الدليل والافتراض بوضوح، والمعيار الضعيف عندي هو حدود المصدر وهراجعه بتجربة صغيرة في مشروع حقيقي'); await p.click('[data-peak]'); await p.waitForTimeout(100); s=await st(); ok(!!s.done.peak&&s.xp>=150,'capstone completes once with xp');

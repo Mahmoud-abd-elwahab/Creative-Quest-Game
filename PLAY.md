@@ -56,3 +56,8 @@ If an earlier save completed OBS-01 by self-review, verify it once with the new 
 
 ## Hosted 2.5D beta and rollback
 The GitHub Pages root opens the modern beta in `play/`. The old v0.4 game is still accessible as `legacy.html` and uses its original save key. The modern shell does not convert it to the newer save format. Progress is local to the exact origin: a rawcdn preview and the official Pages address do not share saves. Use in-game settings → export/import to move a shell save. The retired legacy worker deletes only its own cache.
+
+## Low-poly RPG trial
+Open `play/?rpg=1` (or choose **جرّب رحلة RPG** on the map). Walk in the Library Ruins, approach the notebook, and submit your own four short written answers. The portal remains locked unless all four meet the notebook's local checks. The detector accepts several Arabic phrasings and hypotheses but is not an AI judge: if it cannot interpret the wording it asks for a clearer version, rather than calling it wrong or passing it by length. After solving, back out, then walk to the physical portal and interact to arrive at Coffee Square. Returning to the full map does not reset progress.
+
+A previous multiple-choice or self-review pass on OBS-01 must be verified in writing to open the gate. Historical XP and other progress are kept, and replay does not grant the old reward again. The extra RPG route has two prototype scenes; it doesn't replace the 10-world campaign or claim automatic grading for the other open responses.

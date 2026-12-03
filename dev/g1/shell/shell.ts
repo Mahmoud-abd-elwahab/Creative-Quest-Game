@@ -1,7 +1,7 @@
 import type { RealmId } from './data';
 import { REALMS, STATS, ELEMENTS, SKILLS, EDGES, type Realm } from './data';
 import { CHALLENGES, byRealm } from './content';
-import { LIBRARY_NOTEBOOK_ID } from './library-notebook';
+import { LIBRARY_NOTEBOOK_ID, LIBRARY_NOTEBOOK_FIELDS, gradeLibraryNotebook } from './library-notebook';
 import { getSave, persist, award, levelOf, XP_PER_LEVEL, MAX_HEARTS, resetAll, reconcileLibraryNotebook } from './save';
 import { ORDER, lockInfo, nextOpen, levelsOf, stats as lvStats, type Level } from './levels';
 import { splitStages, BOSS_ART } from './boss';
@@ -286,22 +286,24 @@ function challengeView(): string {
   const bg = `<div class="chbg" style="background-image:linear-gradient(#0a0f2ab8,#0a0f2af0),url(${bgFor(L.world, L.n)})"></div>`;
   if (!c) return `<div class="view panelbg chal">${bg}<button class="back" data-go="wback">◂ رجوع</button><h2>مستوى ${L.n} · ${WORLD_AR[L.world]} <small>${L.key}</small></h2><div class="cardx">${img('rewards/scroll.webp', 56)}<p class="scn"><b>مكان محجوز (Placeholder).</b> المستوى ده لسه مفيهوش محتوى. هيتملى من دفعات محتوى جاية. مفيش XP عليه.</p></div></div>`;
   const st = c.struct; const done = !!sv.done[c.id]; const att = attempts[c.id] ?? 0; const show = att >= 3 && !submitted && c.id !== LIBRARY_NOTEBOOK_ID;
-  const body = st ? `<div class="sx ${c.id === LIBRARY_NOTEBOOK_ID ? 'verified-options' : ''}">${st.items.map((it, i) => `<div class="sxr"><label for="cq-select-${i}">${esc(it.label)}</label><select id="cq-select-${i}" data-sel="${i}" ${submitted ? 'disabled' : ''}><option value="">اختار…</option>${(it.options ?? st.options).map(o => `<option ${picks[i] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>${submitted ? '<i class="okm">✓</i>' : wrong[i] === true ? '<i class="nom">✗ مش صح</i>' : wrong[i] === false ? '<i class="okm">✓</i>' : ''}${show ? `<small class="shw">الصح: ${esc(st.key[i])}</small>` : ''}</div>`).join('')}</div>`
+  const written = c.id === LIBRARY_NOTEBOOK_ID;
+  const body = written ? `<div class="sx verified-options written-assessment">${LIBRARY_NOTEBOOK_FIELDS.map((label, i) => `<div class="sxr"><label for="cq-written-${i}">${esc(label)}</label><textarea id="cq-written-${i}" data-written="${i}" maxlength="460" rows="2" style="width:100%;height:auto;min-width:0" ${submitted ? 'readonly' : ''} ${writtenNotes[i] ? `aria-invalid="true" aria-describedby="cq-written-note-${i}"` : ''}>${esc(picks[i] ?? '')}</textarea>${writtenNotes[i] ? `<small class="nom written-feedback" id="cq-written-note-${i}">${esc(writtenNotes[i]!)}</small>` : ''}</div>`).join('')}<p class="note">التصحيح بقواعد خاصة بالتحدي ده، مش تقييم عام لأي نص. لو المصحح ما فهمش صياغتك، جرّب تكتبها بشكل أبسط.</p></div>`
+    : st ? `<div class="sx">${st.items.map((it, i) => `<div class="sxr"><label for="cq-select-${i}">${esc(it.label)}</label><select id="cq-select-${i}" data-sel="${i}" ${submitted ? 'disabled' : ''}><option value="">اختار…</option>${(it.options ?? st.options).map(o => `<option ${picks[i] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>${submitted ? '<i class="okm">✓</i>' : wrong[i] === true ? '<i class="nom">✗ مش صح</i>' : wrong[i] === false ? '<i class="okm">✓</i>' : ''}${show ? `<small class="shw">الصح: ${esc(st.key[i])}</small>` : ''}</div>`).join('')}</div>`
     : c.multi ? `<div class="sx multi"><p class="note">اختار ${c.multi.count} بالظبط.</p>${c.multi.options.map(o => `<label class="mo"><input type="checkbox" data-multi="${esc(o)}" ${picks.includes(o) ? 'checked' : ''} ${submitted ? 'disabled' : ''}> ${esc(o)}</label>`).join('')}${show ? `<small class="shw">الصح: ${c.multi.key.map(esc).join(' | ')}</small>` : ''}</div>`
     : `<textarea id="ans" ${reviewing || submitted ? 'readonly' : ''} placeholder="اكتب إجابتك هنا…">${esc((sv.answers[c.id] ?? [])[0] ?? picks[0] ?? '')}</textarea>`;
-  const det = !!(st || c.multi);
-  const mc = mechOf(c); const mv = mech[c.id] ?? [];
+  const det = !!(written || st || c.multi);
+  const mc = written ? undefined : mechOf(c); const mv = mech[c.id] ?? [];
   const mbox = mc && !submitted && !reviewing ? `<div class="tray"><h4>${mc.title}</h4>${mc.fields.map((f, i) => `<label class="mf"><span>${f.label}</span>${f.kind === 'select' ? `<select data-mf="${i}"><option value="">اختار…</option>${f.opts!.map(o => `<option ${mv[i] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : `<input data-mf="${i}" value="${esc(mv[i] ?? '')}" placeholder="كلمتين على الأقل">`}</label>`).join('')}<p class="note">خطوة مطلوبة قبل التسليم. بتتحفظ مع إجابتك ومفيش تصحيح آلي ليها.${mc.rank ? ' لازم الترتيب يكون مختلف في كل خانة.' : ''}</p></div>` : '';
-  const tray = hasTray(c) && !submitted && !reviewing ? `<div class="tray"><h4>صنّف الجمل: دوس على الجملة عشان تغيّر تصنيفها</h4>${sentences(c.scenario).map((x, i) => { const t = (tags[c.id] ?? [])[i] ?? 0; return `<button class="tg t${t}" data-tag="${i}"><i>${(curLevel()?.world === 'w06' ? ['؟', 'حقيقة منتج مثبتة', 'ادعاء محتاج إثبات'] : ['؟', 'دليل', 'افتراض / رأي'])[t]}</i> ${esc(x)}</button>`; }).join('')}<p class="note">لازم تعلّم جملة واحدة على الأقل بالتصنيف الأول (الأخضر) قبل التسليم. التصنيف بيتحفظ مع إجابتك، ومفيش تصحيح آلي له.</p></div>` : '';
+  const tray = !written && hasTray(c) && !submitted && !reviewing ? `<div class="tray"><h4>صنّف الجمل: دوس على الجملة عشان تغيّر تصنيفها</h4>${sentences(c.scenario).map((x, i) => { const t = (tags[c.id] ?? [])[i] ?? 0; return `<button class="tg t${t}" data-tag="${i}"><i>${(curLevel()?.world === 'w06' ? ['؟', 'حقيقة منتج مثبتة', 'ادعاء محتاج إثبات'] : ['؟', 'دليل', 'افتراض / رأي'])[t]}</i> ${esc(x)}</button>`; }).join('')}<p class="note">لازم تعلّم جملة واحدة على الأقل بالتصنيف الأول (الأخضر) قبل التسليم. التصنيف بيتحفظ مع إجابتك، ومفيش تصحيح آلي له.</p></div>` : '';
   const fbTxt = (c.feedback && lastFb) ? `<p class="fbk ${lastFb}">${esc(c.feedback[lastFb as 'weak' | 'partial' | 'strong'])}</p>` : '';
   const hl = hintLv[c.id] ?? 0; const hintTxt = !submitted && (att >= 1 || hl >= 1) && c.hint ? `<p class="hnt">تلميح: ${esc(c.hint)}</p>` : '';
   const review = (!det && reviewing && !submitted) ? `<div class="fb rv"><h4>مراجعة ذاتية: قيّم إجابتك على كل معيار (ده تقييمك إنت، مش تصحيح آلي)</h4>${c.criteria.map((x, i) => `<div class="rrow"><span>${esc(x)}</span><select data-rate="${i}"><option value="">قيّم…</option><option value="0" ${ratings[i] === 0 ? 'selected' : ''}>مش متحقق</option><option value="1" ${ratings[i] === 1 ? 'selected' : ''}>جزئي</option><option value="2" ${ratings[i] === 2 ? 'selected' : ''}>متحقق</option></select></div>`).join('')}
     ${c.reference ? `<h4>إجابة مرجعية للمقارنة</h4><p>${esc(c.reference)}</p>` : `<p class="note noref">مفيش إجابة مرجعية للمستوى ده. قيّم نفسك على المعايير بس، ومفيش حاجة تقارن بيها.</p>`}${c.hint ? `<p class="hnt">تلميح: ${esc(c.hint)}</p>` : ''}<div class="brow"><button class="exec2" data-confirm="1">أكّد المراجعة وخلّص المستوى</button><button class="back" data-revise="1">عدّل إجابتي</button></div></div>` : '';
-  const after = submitted ? `<div class="fb"><h4>${det ? 'إجابة صح' : 'خلّصت المراجعة الذاتية'}</h4>${fbTxt}${c.reference && !det ? `<h4>إجابة مرجعية</h4><p>${esc(c.reference)}</p>` : !det ? `<p class="note noref">مفيش إجابة مرجعية للمستوى ده. قيّم نفسك على المعايير بس، ومفيش حاجة تقارن بيها.</p>` : ''}${c.traps.length ? `<h4>فخاخ شائعة</h4>${c.traps.map(t => `<p>• ${esc(t)}</p>`).join('')}` : ''}
-    <p class="note">${det ? 'الإجابة اتصححت تلقائيًا لأن ليها مفتاح واحد.' : 'تقييم ذاتي فقط. مفيش تصحيح آلي للكتابة الحرة، والـXP مشاركة مش دليل إتقان.'}</p></div>` : '';
+  const after = submitted ? `<div class="fb"><h4>${det ? 'إجابة صح' : 'خلّصت المراجعة الذاتية'}</h4>${fbTxt}${written && new URLSearchParams(location.search).get('rpg') === '1' ? '<p class="note">ارجع للممر. بوابة ساحة القهوة اتفتحت.</p>' : ''}${c.reference && !det ? `<h4>إجابة مرجعية</h4><p>${esc(c.reference)}</p>` : !det ? `<p class="note noref">مفيش إجابة مرجعية للمستوى ده. قيّم نفسك على المعايير بس، ومفيش حاجة تقارن بيها.</p>` : ''}${c.traps.length ? `<h4>فخاخ شائعة</h4>${c.traps.map(t => `<p>• ${esc(t)}</p>`).join('')}` : ''}
+    <p class="note">${written ? 'راجعت الملاحظات والتفسير وطريقة التحقق حسب قواعد دفتر المكتبة.' : det ? 'الإجابة اتصححت تلقائيًا لأن ليها مفتاح واحد.' : 'تقييم ذاتي فقط. مفيش تصحيح آلي للكتابة الحرة، والـXP مشاركة مش دليل إتقان.'}</p></div>` : '';
   return `<div class="view panelbg chal">${bg}<button class="back" data-go="wback">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.author === 'assistant' ? 'مسودة المساعد (مش من الحزمة)' : c.status === 'draft' ? 'مسودة' : 'مرشح'}${done ? ' · خلصته ✓' : ''}</small></h2>
     ${mentor(L.n, submitted ? (det ? 'إجابتك صحيحة.' : 'كويس. راجع نفسك على المعايير تحت.') : 'اقرا السيناريو كويس وبعدين رد.')}
-    <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${c.id === LIBRARY_NOTEBOOK_ID && sv.libraryNotebookPreviouslyRewarded && !submitted ? '<p class="note">لو كنت خلّصته بالمراجعة الذاتية، جاوب النسخة المصححة عشان يتسجل النجاح. مكافأتك القديمة مش هتتكرر ولا هتتخصم.</p>' : ''}${tray}${mbox}${body}
+    <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${c.id === LIBRARY_NOTEBOOK_ID && sv.libraryNotebookPreviouslyRewarded && !submitted ? '<p class="note">لو كنت خلّصته قبل كده، اكتب إجابتك عشان تتراجع بالطريقة الجديدة. مكافأتك القديمة مش هتتكرر ولا هتتخصم.</p>' : ''}${tray}${mbox}${body}
     ${subMsg && !submitted ? `<p class="submsg" role="alert">${subMsg}</p>` : ''}${hintTxt}${hl >= 2 && !submitted && c.criteria.length ? `<p class="hnt">ركّز على المعايير دي: ${c.criteria.map(esc).join(' · ')}</p>` : ''}${submitted || reviewing ? '' : `<div class="brow"><button class="exec2" data-submit="1">تسليم</button>${c.hint && hl < 2 ? `<button class="back" data-hint="1">تلميح ${hl + 1}/2</button>` : ''}</div>`}${review}${after}</div>${rewardHtml()}</div>`;
 }
 // ---------- gallery ----------
@@ -327,6 +329,7 @@ let mech: Record<string, string[]> = {};
 const mechOf = (c: { struct?: unknown; multi?: unknown }): (typeof MECH)[string] | undefined => (c.struct || c.multi || curLevel()?.boss) ? undefined : MECH[curLevel()?.world ?? ''];
 const mechOk = (m: (typeof MECH)[string], v: string[]): boolean => m.fields.every((f, i) => f.kind === 'select' ? !!v[i] : (v[i] ?? '').trim().split(/\s+/).filter(w => w.length > 1).length >= 2) && (!m.rank || new Set(v).size === m.fields.length);
 const hasTray = (c: { id: string; world: string; struct?: unknown; multi?: unknown; scenario: string }): boolean => /^w0[126]$/.test(curLevel()?.world ?? '') && !c.struct && !c.multi && sentences(c.scenario).length >= 2;
+let writtenNotes: (string | null)[] = [];
 let attempts: Record<string, number> = {}; let hintLv: Record<string, number> = {}; let wrong: boolean[] = []; let reviewing = false; let ratings: number[] = []; let lastFb = '';
 const okText = (t: string): boolean => { const x = t.trim(); return x.length >= 30 && x.split(/\s+/).filter(w => w.length > 1).length >= 5 && new Set(x.replace(/\s/g, '')).size >= 8; };
 declare const __CQ_DEV__: boolean; // true only in the test build (CQ_TEST=1); the production build has no ?dev= bypass
@@ -373,8 +376,8 @@ function galleryView(): string {
 function openLevel(key: string): void {
   const L = [...REALMS.flatMap(r => r.worlds)].flatMap(w => levelsOf(w)).find(l => l.key === key)!;
   if (isLocked(L.key)) { const li = lockInfo(L.key, getSave().done); notice = `المستوى مقفول. خلّص مستوى ${li.need!.n} في ${WORLD_AR[li.need!.world]} الأول (بالترتيب).`; render(); return; }
-  curId = L.key; subMsg = ''; reviewing = false; ratings = []; wrong = []; lastFb = '';
-  if (L.ch?.boss && BOSS_ART[L.ch.id]) { getSave().hearts = MAX_HEARTS; persist(); curBoss = L.ch.id; bossMsg = ''; showBrief = false; view = 'bossfight'; } else { submitted = !!getSave().done[L.key]; picks = [...(getSave().answers[L.key] ?? [])]; view = 'challenge'; }
+  curId = L.key; subMsg = ''; reviewing = false; ratings = []; wrong = []; writtenNotes = []; lastFb = '';
+  if (L.ch?.boss && BOSS_ART[L.ch.id]) { getSave().hearts = MAX_HEARTS; persist(); curBoss = L.ch.id; bossMsg = ''; showBrief = false; view = 'bossfight'; } else { submitted = !!getSave().done[L.key]; picks = [...(getSave().answers[L.key] ?? [])]; if (L.key === LIBRARY_NOTEBOOK_ID && !submitted) picks = []; view = 'challenge'; }
   render();
 }
 const peakLeft = () => ORDER.filter(l => !getSave().done[l.key]).length;
@@ -394,12 +397,13 @@ function render(): void {
     try { const j = JSON.parse(await f.text()); const num = (x: unknown) => typeof x === 'number' && isFinite(x) && x >= 0;
       if (j?.v !== 2 || typeof j.done !== 'object' || j.done === null || !num(j.xp) || !num(j.coins)) throw new Error('bad'); 
       if (!confirm('الاستيراد هيستبدل تقدمك الحالي. تكمل؟')) return;
-      const cur = getSave(); Object.assign(cur, { done: j.done, xp: j.xp, coins: j.coins, hearts: num(j.hearts) ? Math.min(MAX_HEARTS, j.hearts) : MAX_HEARTS, bosses: j.bosses ?? {}, answers: j.answers ?? {}, ideas: Array.isArray(j.ideas) ? j.ideas : [], journal: Array.isArray(j.journal) ? j.journal : [], libraryNotebookPreviouslyRewarded: j.libraryNotebookPreviouslyRewarded === true ? true : undefined }); reconcileLibraryNotebook(cur); persist(); setMsg = 'اتستورد التقدم.'; }
+      const cur = getSave(); Object.assign(cur, { done: j.done, xp: j.xp, coins: j.coins, hearts: num(j.hearts) ? Math.min(MAX_HEARTS, j.hearts) : MAX_HEARTS, bosses: j.bosses ?? {}, answers: j.answers ?? {}, ideas: Array.isArray(j.ideas) ? j.ideas : [], journal: Array.isArray(j.journal) ? j.journal : [], libraryNotebookPreviouslyRewarded: j.libraryNotebookPreviouslyRewarded === true ? true : undefined, libraryNotebookWrittenVersion: j.libraryNotebookWrittenVersion === 1 ? 1 : undefined }); reconcileLibraryNotebook(cur); persist(); setMsg = 'اتستورد التقدم.'; }
     catch { setMsg = 'الملف مش صالح. ما اتغيّرش حاجة.'; } render(); });
   on('[data-gtab]', b => { gTab = b.dataset.gtab!; render(); });
   on('[data-rclose]', () => { reward = null; render(); });
   on('[data-reset]', () => { if (confirm('تمسح كل التقدم؟')) { resetAll(); render(); } });
   // challenge
+  root.querySelectorAll<HTMLTextAreaElement>('[data-written]').forEach(e => e.addEventListener('input', () => { picks[Number(e.dataset.written)] = e.value; }));
   root.querySelectorAll<HTMLSelectElement>('[data-sel]').forEach(b => b.addEventListener('change', () => { picks[Number(b.dataset.sel)] = b.value; }));
   root.querySelectorAll<HTMLInputElement>('[data-multi]').forEach(i => i.addEventListener('change', () => { const v = i.dataset.multi!; picks = i.checked ? [...picks, v] : picks.filter(x => x !== v); }));
   root.querySelectorAll<HTMLSelectElement>('[data-rate]').forEach(b => b.addEventListener('change', () => { ratings[Number(b.dataset.rate)] = b.value === '' ? NaN : Number(b.value); }));
@@ -408,10 +412,27 @@ function render(): void {
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-mf]').forEach(e => e.addEventListener('input', () => { (mech[curId] ??= [])[Number(e.dataset.mf)] = e.value; }));
   on('[data-revise]', () => { reviewing = false; render(); });
   const finish = (c0: NonNullable<ReturnType<typeof curLevel>>['ch'] & object, fb: string) => { lastFb = fb; submitted = true; reviewing = false; const sv = getSave(); sv.answers[curId] = [...picks]; const first = award(curId, 20, 5); persist(); if (first) reward = { title: 'خلصت التحدي', xp: 20, coins: 5, chest: 'chest_wood' }; void c0; render(); };
-  on('[data-confirm]', () => { const c0 = curLevel()?.ch; if (!c0 || c0.struct || c0.multi) return; if (c0.criteria.some((_, i) => !(ratings[i] >= 0))) { subMsg = 'قيّم كل المعايير الأول.'; render(); return; }
+  on('[data-confirm]', () => { const c0 = curLevel()?.ch; if (!c0 || c0.id === LIBRARY_NOTEBOOK_ID || c0.struct || c0.multi) return; if (c0.criteria.some((_, i) => !(ratings[i] >= 0))) { subMsg = 'قيّم كل المعايير الأول.'; render(); return; }
     if (!c0.criteria.some((_, i) => ratings[i] >= 1)) { logMistake(c0.id, 'selfreview', 'قيّمت كل المعايير "مش متحقق". المستوى ما خلصش'); persist(); subMsg = 'كل المعايير "مش متحقق"؟ ده معناه إن الإجابة محتاجة شغل. عدّل إجابتك وجرّب تاني، أو لو فيه معيار اتحقق جزئيًا غيّر تقييمه.'; render(); return; }
     const avg = c0.criteria.reduce((t, _, i) => t + ratings[i], 0) / c0.criteria.length; sv0().answers[curId + '#review'] = ratings.map(String); subMsg = ''; finish(c0, avg >= 1.5 ? 'strong' : avg >= .8 ? 'partial' : 'weak'); });
   on('[data-submit]', () => { const c0 = curLevel()?.ch; if (!c0) return; const ta = document.getElementById('ans') as HTMLTextAreaElement | null; if (ta) picks[0] = ta.value;
+    if (c0.id === LIBRARY_NOTEBOOK_ID) {
+      // Read all four relevant inputs together, including gaps, for field-specific feedback.
+      const fields = Array.from(root.querySelectorAll<HTMLTextAreaElement>('[data-written]'));
+      if (submitted || fields.length !== LIBRARY_NOTEBOOK_FIELDS.length) return;
+      picks = fields.map(field => field.value);
+      const result = gradeLibraryNotebook(picks);
+      writtenNotes = result.notes;
+      if (!result.passed) {
+        attempts[curId] = (attempts[curId] ?? 0) + 1;
+        logMistake(c0.id, 'written', 'إجابة دفتر المكتبة محتاجة مراجعة قبل ما تتسجل.');
+        persist();
+        subMsg = 'الإجابة لسه ما اتقبلتش. راجع الملاحظات تحت الخانات وحاول تاني. مفيش مكافأة قبل التصحيح.';
+        render();
+        return;
+      }
+      subMsg = ''; finish(c0, 'strong'); return;
+    }
     if (c0.struct) {
       if (c0.struct.items.some((_, i) => !picks[i])) { subMsg = 'اختار إجابة لكل سطر الأول وبعدين سلّم.'; render(); return; }
       wrong = c0.struct.key.map((k, i) => picks[i] !== k);
@@ -452,4 +473,4 @@ function render(): void {
   if (DEV && q.get('ch')) { curId = q.get('ch')!; view = 'challenge'; if (q.get('done')) { submitted = true; picks = ['B', 'Unverified', 'Z']; } } if (q.get('tab')) gTab = q.get('tab')!; }
 fit(); render();
 void stage; void lvStats; void mapView;
-if (__CQ_DEV__) (window as unknown as { __cq: unknown }).__cq = { order: () => ORDER.map(l => ({ k: l.key, boss: l.boss, ph: l.placeholder, kind: l.ch ? (l.ch.struct ? 'select' : l.ch.multi ? 'multi' : 'open') : 'none', key: l.ch?.struct?.key ?? l.ch?.multi?.key, n: l.ch?.criteria.length })), dev: DEV };
+if (__CQ_DEV__) (window as unknown as { __cq: unknown }).__cq = { order: () => ORDER.map(l => ({ k: l.key, boss: l.boss, ph: l.placeholder, kind: l.ch ? (l.key === LIBRARY_NOTEBOOK_ID ? 'written' : l.ch.struct ? 'select' : l.ch.multi ? 'multi' : 'open') : 'none', key: l.ch?.struct?.key ?? l.ch?.multi?.key, n: l.ch?.criteria.length })), dev: DEV };

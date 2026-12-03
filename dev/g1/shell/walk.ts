@@ -7,21 +7,33 @@ import { getSave } from './save';
 import { asset, WORLD_AR, WORLD_NAMES } from './assets';
 import { icon, island, peak } from './art';
 import { depthBackdrop, sandstoneRoute, realmTerrace } from './depth-map';
+import { TRAIL, TRAIL_ROOMS, trailGround, trailDesk, trailGate } from './rpg-trail';
 
 type Dir = 'up' | 'down' | 'left' | 'right';
-interface Spot { id: string; x: number; y: number; r: number; label: string; kind: 'realm' | 'peak' | 'npc' | 'exit' | 'door'; key?: string }
+interface Spot { id: string; x: number; y: number; r: number; label: string; kind: 'realm' | 'peak' | 'npc' | 'exit' | 'door' | 'trail-gate'; key?: string }
 export interface WalkCtx { openLevel(key: string): void; render(): void; dev: boolean; openPeak(): void; peakLeft(): number }
 
 const POS: Record<string, [number, number, number]> = {
   observation: [430, 515, .78], insight: [430, 270, .78], ideation: [730, 405, .86], strategy: [1030, 270, .78], execution: [1030, 515, .78], peak: [740, 120, .8],
 };
 const FW = 82.5, FH = 90; // frame display size (330x360 * .25)
-const BOUNDS = { x0: 215, x1: 1245, y0: 150, y1: 700 };
-export const walk = { zone: 'world' as 'world' | RealmId, x: 640, y: 640, dir: 'down' as Dir };
+const BOUNDS = TRAIL ? { x0: 240, x1: 1208, y0: 204, y1: 651 } : { x0: 215, x1: 1245, y0: 150, y1: 700 };
+let trailIndex = 0;
+if (TRAIL && getSave().done['OBS-01']) {
+  try { trailIndex = sessionStorage.getItem('cq-rpg-scene') === 'coffee' ? 1 : 0; } catch { /* blocked storage: restart at scene one */ }
+}
+export const walk = { zone: 'world' as 'world' | RealmId, x: TRAIL ? TRAIL_ROOMS[trailIndex].spawnX : 640, y: TRAIL ? TRAIL_ROOMS[trailIndex].spawnY : 640, dir: 'down' as Dir };
 let toast = ''; let toastT = 0;
 
 function spots(): Spot[] {
   const sv = getSave();
+  if (TRAIL) {
+    const r=TRAIL_ROOMS[trailIndex];
+    return [
+      { id:r.challenge, key:r.challenge, x:r.x, y:r.y, r:111, kind:'door', label:r.quest },
+      { id:'trail-gate',x:r.gateX,y:r.gateY,r:103,kind:'trail-gate',label:trailIndex===0 ? 'بوابة ساحة القهوة' : 'بوابة الرجوع للمكتبة' },
+    ];
+  }
   if (walk.zone === 'world') {
     const s: Spot[] = REALMS.map(r => ({ id: r.id, x: POS[r.id][0], y: POS[r.id][1] + 60, r: 95, label: `ادخل ${r.ar}`, kind: 'realm' as const }));
     s.push({ id: 'peak', x: POS.peak[0], y: POS.peak[1] + 70, r: 80, label: 'قمة الإبداع', kind: 'peak' });
@@ -44,7 +56,14 @@ export function walkView(ctx: WalkCtx): string {
   const sv = getSave(); void sv;
   const S = spots();
   let bg = '', items = '', title = '';
-  if (walk.zone === 'world') {
+  if (TRAIL) {
+    const r=TRAIL_ROOMS[trailIndex], open=!!sv.done['OBS-01'];
+    bg=trailGround(trailIndex);
+    items=trailDesk(trailIndex)+trailGate(trailIndex,open)+`
+      <div class="wlab trail-marker" style="left:${r.x}px;top:${r.y+11}px;--c:#f6d896"><b>${r.quest}</b><small>${sv.done[r.challenge]?'اتحل ✓':'قرب واقرأ الدليل'}</small></div>
+      <div class="wlab trail-marker" style="left:${r.gateX}px;top:${r.gateY+16}px;--c:${open?'#98ecca':'#e6b18c'}" data-trail-gate="${trailIndex===1||open?'open':'locked'}"><b>${trailIndex===1?'الرجوع للمكتبة':'بوابة العالم التاني'}</b><small>${trailIndex===1||open?'مفتوحة':'مقفولة حتى تحل التحدي'}</small></div>`;
+    title=`رحلة المبدع · ${trailIndex===0 ? 'العالم الأول' : 'العالم التاني'} · ${r.name}`;
+  } else if (walk.zone === 'world') {
     const node = (k: keyof typeof POS) => `${POS[k][0]},${POS[k][1] + 60}`;
     const routes = [
       [node('observation'), '560,575', '560,465', node('ideation'), '900,465', '900,575', node('execution')],
@@ -73,19 +92,37 @@ export function walkView(ctx: WalkCtx): string {
   const directionLabels: Record<Dir,string> = { up: 'فوق', left: 'شمال', down: 'تحت', right: 'يمين' };
   const dpad = `<div class="dpad" aria-label="تحكم">${(['up', 'left', 'down', 'right'] as Dir[]).map(d => `<button data-wd="${d}" class="d-${d}" aria-label="${directionLabels[d]}"><i aria-hidden="true"></i></button>`).join('')}</div><button class="abtn" data-wact="1" aria-label="فعل">فعل<br><small>E / Space</small></button>`;
   const next = nextOpen(sv.done);
-  const guide = `<aside class="wguide"><div class="wgcap">وجهتك الجاية</div><b>${next?.ch?.title ?? 'قمة الإبداع'}</b><span>${next ? WORLD_AR[next.world] : 'خلصت كل المستويات'}</span><p>${walk.zone === 'world' ? 'حرّك البطل لحد بوابة العالم. لما اسم البوابة يظهر، اضغط «فعل».' : 'قرب من الباب المضيء واضغط «فعل»، أو افتح قائمة المستويات.'}</p></aside>`;
-  return `<div class="view walkv"><div class="wscene" data-map-depth="2.5d">${bg}${items}<div class="wfeet" id="wfeet" aria-hidden="true"></div><div class="whero" id="whero"></div><div class="wprompt" id="wprompt"></div><div class="wtoast" id="wtoast"></div></div><div class="wtitle">${title}</div>${walk.zone !== 'world' ? '<button class="wlist" data-go="levels">قائمة المستويات</button>' : ''}${guide}${dpad}</div>`;
+  const guide = TRAIL ? `<aside class="wguide trail-guide"><div class="wgcap">نموذج رحلة RPG · العالم ${trailIndex+1} من ٢</div><b>${TRAIL_ROOMS[trailIndex].name}</b><p>${trailIndex===0 ? (sv.done['OBS-01']?'البوابة اتفتحت. امشي لها واضغط «فعل» عشان تسافر.':'اتبع الطريق الحجري لدفتر المكتبة. حل التحدي بإجابتك عشان تفتح البوابة.') : 'وصلت ساحة جديدة. تقدر تستكشفها أو ترجع من البوابة.'}</p></aside>` : `<aside class="wguide"><div class="wgcap">وجهتك الجاية</div><b>${next?.ch?.title ?? 'قمة الإبداع'}</b><span>${next ? WORLD_AR[next.world] : 'خلصت كل المستويات'}</span><p>${walk.zone === 'world' ? 'حرّك البطل لحد بوابة العالم. لما اسم البوابة يظهر، اضغط «فعل».' : 'قرب من الباب المضيء واضغط «فعل»، أو افتح قائمة المستويات.'}</p></aside>`;
+  const trailLink = TRAIL ? '<a class="trail-entry" href="?">الخريطة الكاملة</a>' : walk.zone==='world' ? '<a class="trail-entry" href="?rpg=1">جرّب رحلة RPG</a>' : '';
+  return `<div class="view walkv"><div class="wscene" data-map-depth="2.5d" ${TRAIL ? `data-trail-scene="${TRAIL_ROOMS[trailIndex].id}"` : ''}>${bg}${items}<div class="wfeet" id="wfeet" aria-hidden="true"></div><div class="whero" id="whero"></div><div class="wprompt" id="wprompt"></div><div class="wtoast" id="wtoast"></div></div><div class="wtitle">${title}</div>${trailLink}${walk.zone !== 'world' ? '<button class="wlist" data-go="levels">قائمة المستويات</button>' : ''}${guide}${dpad}</div>`;
 }
 
 export function startWalk(ctx: WalkCtx): void {
   const el = document.getElementById('whero'); const feet = document.getElementById('wfeet'); const pr = document.getElementById('wprompt'); const tt = document.getElementById('wtoast');
   if (!el || !feet || !pr || !tt) return;
-  const S = spots(); const held = new Set<Dir>(); let last = performance.now(), fr = 0, ft = 0;
+  const S = spots();
+  const blocksFloor = (x:number,y:number) => {
+    if (!TRAIL) return false;
+    const r=TRAIL_ROOMS[trailIndex];
+    const atDesk = Math.abs(x-r.x)<58 && y>r.y-88 && y<r.y-19;
+    const atGate = Math.abs(x-r.gateX)<59 && y>r.gateY-119 && y<r.gateY-18;
+    return atDesk || atGate;
+  };
+  const held = new Set<Dir>(); let last = performance.now(), fr = 0, ft = 0;
   const sheet = (d: Dir) => asset(`hero/px_${d}.webp`) ?? '';
   const near = (): Spot | undefined => S.filter(s => Math.hypot(walk.x - s.x, walk.y - s.y) < s.r + 10).sort((a, b) => Math.hypot(walk.x - a.x, walk.y - a.y) - Math.hypot(walk.x - b.x, walk.y - b.y))[0];
   const say = (m: string) => { toast = m; toastT = 3.2; };
   const act = () => {
     const s = near(); if (!s) return;
+    if (s.kind === 'trail-gate') {
+      if (trailIndex===0 && !getSave().done['OBS-01']) { say('البوابة مقفولة. اقرأ دفتر المكتبة وحل التحدي الأول.'); return; }
+      trailIndex=trailIndex===0?1:0;
+      const r=TRAIL_ROOMS[trailIndex];
+      walk.x=r.spawnX; walk.y=r.spawnY; walk.dir='right';
+      try { sessionStorage.setItem('cq-rpg-scene',r.id); } catch { /* optional session continuity only */ }
+      say(`وصلت: ${r.name}`);
+      ctx.render(); return;
+    }
     if (s.kind === 'realm') { walk.zone = s.id as RealmId; walk.x = 330; walk.y = 420; walk.dir = 'right'; ctx.render(); }
     else if (s.kind === 'exit') { const p = POS[walk.zone]; walk.zone = 'world'; walk.x = p[0]; walk.y = p[1] + 130; walk.dir = 'down'; ctx.render(); }
     else if (s.kind === 'peak') { const left = ctx.peakLeft(); if (left > 0 && !ctx.dev) say(`قمة الإبداع مقفولة. فاضل ${left} مستوى (بما فيهم كل البوسات) عشان تتفتح.`); else ctx.openPeak(); }
@@ -111,12 +148,16 @@ export function startWalk(ctx: WalkCtx): void {
     const dt = Math.min(.05, (t - last) / 1000); last = t;
     let dx = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0), dy = (held.has('down') ? 1 : 0) - (held.has('up') ? 1 : 0);
     const mv = dx || dy;
-    if (mv) { const n = Math.hypot(dx, dy); walk.x = Math.min(BOUNDS.x1, Math.max(BOUNDS.x0, walk.x + dx / n * 270 * dt)); walk.y = Math.min(BOUNDS.y1, Math.max(BOUNDS.y0, walk.y + dy / n * 270 * dt));
+    if (mv) { const n = Math.hypot(dx, dy);
+      const nx=Math.min(BOUNDS.x1,Math.max(BOUNDS.x0,walk.x+dx/n*270*dt));
+      const ny=Math.min(BOUNDS.y1,Math.max(BOUNDS.y0,walk.y+dy/n*270*dt));
+      if (!blocksFloor(nx,walk.y)) walk.x=nx;
+      if (!blocksFloor(walk.x,ny)) walk.y=ny;
       walk.dir = dx ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); ft += dt; if (ft > .1) { ft = 0; fr = (fr + 1) % 8; } } else { fr = 0; ft = 0; }
-    const scale = .89 + .19 * Math.max(0, Math.min(1, (walk.y - 150) / 550));
+    const scale = (TRAIL ? 1.22 : 1) * (.89 + .19 * Math.max(0, Math.min(1, (walk.y - 150) / 550)));
     feet.style.transform = `translate(${walk.x - 29}px,${walk.y - 12}px) scale(${scale})`;
     el.style.cssText = `left:${walk.x - FW / 2}px;top:${walk.y - FH}px;width:${FW}px;height:${FH}px;background:url(${sheet(walk.dir)}) ${-fr * FW}px 0/${FW * 8}px ${FH}px no-repeat;z-index:${Math.round(walk.y)};transform:scale(${scale})`;
-    const s = near(); pr.textContent = s ? `[E] ${s.label}` : ''; pr.style.display = s ? 'block' : 'none'; pr.style.left = `${walk.x}px`; pr.style.top = `${walk.y - FH - 34}px`;
+    const s = near(); pr.textContent = s ? `[E] ${s.label}` : ''; pr.style.display = s ? 'block' : 'none'; pr.style.left = `${walk.x}px`; pr.style.top = `${walk.y - FH * scale - 34}px`;
     if (toastT > 0) { toastT -= dt; tt.textContent = toast; tt.style.display = 'block'; } else tt.style.display = 'none';
     requestAnimationFrame(loop);
   };

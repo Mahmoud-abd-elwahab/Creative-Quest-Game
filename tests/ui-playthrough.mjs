@@ -37,7 +37,11 @@ for (const r of realms) {
       ok('boss finish disabled until rubric ticked', await p.locator('[data-bossfinish]').isDisabled()); for (const bx of await p.locator('[data-bchk]').all()) await bx.check(); await p.click('[data-bossfinish]'); if (await p.locator('[data-rclose]').count()) await p.click('[data-rclose]'); bosses++;
     } else {
       const info = (await p.evaluate(() => __cq.order())).find(x => x.k === next.k);
-      if (info.kind === 'select') {
+      if (info.kind === 'written') {
+        const sample = ['12 كتاب رجعوا قبل معادهم.', '8 منهم فيهم علامة قراءة عند أول ربع.', 'ممكن ماكانش عندهم وقت يكملوا القراءة.', 'نسأل المستعيرين هل سبب الإرجاع ضيق الوقت.'];
+        for (let i = 0; i < sample.length; i++) await p.locator('[data-written]').nth(i).fill(sample[i]);
+        await p.click('[data-submit]');
+      } else if (info.kind === 'select') {
         const sels = await p.locator('[data-sel]').all();
         if (!wrongTested) { wrongTested = true; for (const s of sels) await s.selectOption({ index: 1 }); await p.click('[data-submit]'); }
         for (let i = 0; i < sels.length; i++) await sels[i].selectOption({ label: info.key[i] });
