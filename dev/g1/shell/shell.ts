@@ -2,7 +2,7 @@ import type { RealmId } from './data';
 import { REALMS, STATS, ELEMENTS, SKILLS, EDGES, type Realm } from './data';
 import { CHALLENGES, byRealm } from './content';
 import { LIBRARY_NOTEBOOK_ID, LIBRARY_NOTEBOOK_FIELDS, gradeLibraryNotebook } from './library-notebook';
-import { getSave, persist, award, levelOf, XP_PER_LEVEL, MAX_HEARTS, resetAll, reconcileLibraryNotebook } from './save';
+import { getSave, persist, award, levelOf, XP_PER_LEVEL, MAX_HEARTS, resetAll, reconcileLibraryNotebook, recordPractice } from './save';
 import { ORDER, lockInfo, nextOpen, levelsOf, stats as lvStats, type Level } from './levels';
 import { splitStages, BOSS_ART } from './boss';
 import { GALLERY } from './gallery';
@@ -100,7 +100,7 @@ function profileView(): string {
   return `<div class="view panelbg profile"><div class="ph"><img class="hero" style="image-rendering:auto;height:380px;width:auto" src="${asset('hero/caricature.webp') ?? ''}" alt=""></div><div class="pi"><h2>الشخصية</h2><h3>Mahmoud <em>Lv. ${lv}</em></h3>
     <div class="xpbar big"><i style="width:${(sv.xp % XP_PER_LEVEL) / XP_PER_LEVEL * 100}%"></i></div>
     ${STATS.map(st => { const v = realmPct(map[st.en]); return `<div class="stat">${icon(st.icon, st.color, 26)}<span>${st.ar}</span><div class="bar"><i style="width:${v}%;background:${st.color}"></i></div><b>${v}%</b></div>`; }).join('')}
-    <p class="note2">النسبة = تحديات خلصتها في العالم ده من 20. الـXP مشاركة مش إتقان.</p><button class="exec2" data-reset="1">مسح التقدم</button></div></div>`;
+    <p class="note2">النسبة = مراحل خلصتها في العالم ده من 20، مصححة أو تدريبية. الـXP الجديد من التحديات المصححة فقط.</p><button class="exec2" data-reset="1">مسح التقدم</button></div></div>`;
 }
 const realmDone = (id: RealmId): number => { const sv = getSave(); return REALMS.find(r => r.id === id)!.worlds.flatMap(w => levelsOf(w)).filter(l => sv.done[l.key]).length; };
 const bossesWon = () => Object.values(getSave().bosses).filter(b => b.won).length;
@@ -115,7 +115,7 @@ const RULES: Record<string, SkillRule> = {
   n5: { id: 'n5', need: 'احفظ بطاقة فكرة واحدة في صناعة الفكرة', have: () => getSave().ideas.length, goal: 1 },
   n6: { id: 'n6', need: 'خلّص 6 مستويات في عالم الإنسايت والاستراتيجية', have: () => realmDone('strategy'), goal: 6 },
   n7: { id: 'n7', need: 'خلّص 3 مستويات في عالم التنفيذ', have: () => realmDone('execution'), goal: 3 },
-  n8: { id: 'n8', need: 'اهزم 3 حراس (بوسات)', have: bossesWon, goal: 3 },
+  n8: { id: 'n8', need: 'سجّل تدريب 3 حراس', have: bossesWon, goal: 3 },
 };
 const skillOn = (id: string) => { const r = RULES[id]; return !!r && r.have() >= r.goal; };
 function skillsView(): string {
@@ -159,7 +159,7 @@ function ideaView(): string {
   const tray = ELEMS.map(e => `<button class="tc ${ideaEls.includes(e.id) ? 'sel' : ''}" data-ielt="${e.id}" style="--c:${e.c}">${icon(e.ic, e.c, 30)}<span>${e.ar}</span></button>`).join('');
   const lines = ELEMS.filter(e => ideaEls.includes(e.id)).map(e => `<label class="il" style="--c:${e.c}"><b>${e.ar}</b><input data-iline="${e.id}" placeholder="${e.hint}" value="${esc(ideaLines[e.id] ?? '')}"></label>`).join('');
   const card = ELEMS.filter(e => ideaEls.includes(e.id) && (ideaLines[e.id] ?? '').trim()).map(e => `<p><b style="color:${e.c}">${e.ar}:</b> ${esc(ideaLines[e.id] ?? '')}</p>`).join('');
-  const crit = ideaDone ? `<div class="fb"><h4>راجع فكرتك على معايير الـBrief</h4>${b.criteria.map(x => `<label><input type="checkbox"> ${x}</label>`).join('')}<p class="note">تقييم ذاتي. بطاقة الفكرة اتحفظت (${getSave().ideas.length}).</p></div>` : '';
+  const crit = ideaDone ? `<div class="fb"><h4>راجع فكرتك على معايير الـBrief</h4>${b.criteria.map(x => `<label><input type="checkbox"> ${x}</label>`).join('')}<p class="note">مراجعة ذاتية بدون مكافأة. بطاقة الفكرة اتحفظت (${getSave().ideas.length}).</p></div>` : '';
   return `<div class="view panelbg idea"><h2>صناعة الفكرة <small>من Brief حقيقي في حزمة المحتوى</small></h2>
     <div class="brief"><div class="bnav"><button data-bnav="-1">▸</button><small>${b.id} · ${b.sector} · ${briefIdx + 1}/${BRIEFS.length}</small><button data-bnav="1">◂</button></div><p>${b.scenario}</p></div>
     <div class="tray">${tray}</div><div class="ilines">${lines || '<span class="empty">اختار عناصر</span>'}</div>
@@ -194,10 +194,10 @@ function bossView(): string {
   const n = stages.length; const hp = bs.won ? 0 : Math.round((n - bs.stage) / n * 100);
   const bg = art.bg ? asset(art.bg) : asset(`worlds/${WORLD_OF[c.realm] ?? 'w01'}.webp`);
   const final = bs.stage >= n;
-  const panel = bs.won ? `<div class="qbox"><p>الحارس انهار. اتحفظ إنجازك. (XP مشاركة، مش دليل إتقان.)</p><button class="exec2" data-go="wback">رجوع</button></div>`
-    : final ? `<div class="qbox rev"><h4>خلصت كل المراحل. راجع نفسك على المعايير</h4>${c.criteria.map(x => `<label><input type="checkbox" data-bchk="1"> ${x}</label>`).join('')}${c.reference ? `<h4>إجابة مرجعية</h4><p>${c.reference}</p>` : `<p class="note noref">مفيش إجابة مرجعية للمستوى ده. قيّم نفسك على المعايير بس، ومفيش حاجة تقارن بيها.</p>`}${c.traps.map(t => `<p class="note">• ${t}</p>`).join('')}<button class="exec2" data-bossfinish="1" ${c.criteria.length ? 'disabled' : ''}>اعتبر الحارس هُزم</button><small class="note">علّم كل المعايير الأول.</small></div>`
+  const panel = bs.won ? `<div class="qbox"><p>تم تسجيل تدريب الحارس. الإجابات اتراجعت ذاتيًا، من غير تصحيح أو مكافأة.</p><button class="exec2" data-go="wback">رجوع</button></div>`
+    : final ? `<div class="qbox rev"><h4>خلصت كل المراحل. راجع نفسك على المعايير</h4>${c.criteria.map(x => `<label><input type="checkbox" data-bchk="1"> ${x}</label>`).join('')}${c.reference ? `<h4>إجابة مرجعية</h4><p>${c.reference}</p>` : `<p class="note noref">مفيش إجابة مرجعية للمستوى ده. قيّم نفسك على المعايير بس، ومفيش حاجة تقارن بيها.</p>`}${c.traps.map(t => `<p class="note">• ${t}</p>`).join('')}<button class="exec2" data-bossfinish="1" ${c.criteria.length ? 'disabled' : ''}>سجّل تدريب الحارس</button><small class="note">راجع كل المعايير الأول. التسجيل تدريب، مش اجتياز مصحّح.</small></div>`
     : `<div class="qbox"><div class="stg">المرحلة ${bs.stage + 1} / ${n}</div>${showBrief ? `<p class="scn">${c.scenario}</p>` : ''}<p class="task"><b>${stages[bs.stage]}</b></p>${bossMsg ? `<p class="bmsg">${bossMsg}</p>` : ''}
-      <textarea id="bans" placeholder="اكتب إجابتك للمرحلة دي…">${esc(bs.answers[bs.stage] ?? '')}</textarea><div class="brow"><button class="exec2" data-bossgo="1">اضرب ◂</button><button class="back" data-brief="1">${showBrief ? 'اخفي الـBrief' : 'اعرض الـBrief'}</button><small>${split === 'data' || split === 'numbered' ? 'المراحل من نص البوس نفسه' : 'المراحل مقسومة آليًا من جملة البوس'}</small></div></div>`;
+      <textarea id="bans" placeholder="اكتب إجابتك للمرحلة دي…">${esc(bs.answers[bs.stage] ?? '')}</textarea><div class="brow"><button class="exec2" data-bossgo="1">أكمل المحاولة ◂</button><button class="back" data-brief="1">${showBrief ? 'اخفي الـBrief' : 'اعرض الـBrief'}</button><small>${split === 'data' || split === 'numbered' ? 'المراحل من نص البوس نفسه' : 'المراحل مقسومة آليًا من جملة البوس'}</small></div></div>`;
   return `<div class="view boss"><div class="bossbg" style="background-image:linear-gradient(#0a0f2acc,#0a0f2aee),url(${bg})"></div>
     <img class="prop pb1" src="${asset('props/p02.webp') ?? ''}" alt=""><img class="prop pb2" src="${asset('props/p08.webp') ?? ''}" alt="">
     <div class="bhud"><div class="bname"><b>${art.name} <small>· ${c.title}</small></b><small>${art.en} · ${c.id}</small></div><div class="hpbar"><i style="width:${hp}%"></i></div>
@@ -268,14 +268,16 @@ function levelTile(l: Level): string {
   const title = l.ch ? l.ch.title : l.boss ? 'بوس: مكان محجوز' : 'مكان محجوز';
   const sub = lk ? `مقفول · خلّص مستوى ${li.need!.n} في ${WORLD_AR[li.need!.world]} الأول` : l.ch ? `${l.ch.author === 'assistant' ? 'مسودة المساعد · ' : ''}${l.ch.sector} · صعوبة ${l.ch.difficulty}` : 'محتوى لسه هيتضاف';
   const kind = l.ch ? (l.boss ? 'boss' : '') : 'ph';
-  return `<button class="lvb ${kind} ${dn ? 'dn' : ''} ${lk ? 'lk' : ''}" data-lv="${l.key}" ${lk ? 'aria-disabled="true"' : ''}><b>${l.boss ? 'Boss' : l.n}</b><span>${title}</span><small>${sub}</small>${dn ? icon('check', '#4ade80', 20) : lk ? icon('lock', '#94a3b8', 20) : l.ch ? '' : img('rewards/scroll.webp', 24)}</button>`;
+  const checked = !!l.ch && !l.boss && (l.key === LIBRARY_NOTEBOOK_ID || !!l.ch.struct || !!l.ch.multi);
+  const stageTag = l.ch ? (checked ? 'تصحيح' : 'تدريب') : '';
+  return `<button class="lvb ${kind} ${dn ? 'dn' : ''} ${lk ? 'lk' : ''}" data-lv="${l.key}" ${lk ? 'aria-disabled="true"' : ''}><b>${l.boss ? 'Boss' : l.n}</b><span>${title}</span><small>${sub}${stageTag ? ' · ' + stageTag : ''}</small>${dn ? icon('check', '#4ade80', 20) : lk ? icon('lock', '#94a3b8', 20) : l.ch ? '' : img('rewards/scroll.webp', 24)}</button>`;
 }
 const discNow = new Set<string>();
 function levelsView(): string {
   const r = REALMS.find(x => x.id === curRealm)!; const sv = getSave();
   const worldBlock = (w: string) => { const L = levelsOf(w); const real = L.filter(l => !l.placeholder).length; const dn = L.filter(l => sv.done[l.key]).length;
     return `<section class="wsec"><div class="wstrip big"><img src="${asset(`worlds/${w}.webp`) ?? ''}" alt=""><span>${WORLD_AR[w]} · ${WORLD_NAMES[w]} <em>${dn}/${L.length} · ${real} جاهز، ${L.length - real} محجوز</em></span></div><div class="lvl">${L.map(levelTile).join('')}</div></section>`; };
-  const seen = (sv.seen ??= {}); const disc = (!seen[curRealm] || discNow.has(curRealm)) ? '<p class="dis">مسودات لسه مش معتمدة ولا متجربة.</p>' : ''; if (!seen[curRealm]) { seen[curRealm] = 1; discNow.add(curRealm); persist(); }
+  const seen = (sv.seen ??= {}); const disc = (!seen[curRealm] || discNow.has(curRealm)) ? '<p class="dis">مسودات مرشحة لتجربة اللعب. التحديات المصححة منفصلة عن التمارين الذاتية.</p>' : ''; if (!seen[curRealm]) { seen[curRealm] = 1; discNow.add(curRealm); persist(); }
   const nx = nextOpen(sv.done); const hint = notice || (nx ? `الخطوة الجاية: مستوى ${nx.n} في ${WORLD_AR[nx.world]}` : 'خلصت كل المستويات!'); notice = '';
   return `<div class="view panelbg lvls"><button class="back" data-go="realms">◂ العوالم</button><div class="lkn">${hint}</div><h2 style="color:${r.color}">${r.ar} <small>10 مستويات × عالمين</small></h2>${disc}${r.worlds.map(worldBlock).join('')}</div>`;
 }
@@ -297,13 +299,13 @@ function challengeView(): string {
   const tray = !written && hasTray(c) && !submitted && !reviewing ? `<div class="tray"><h4>صنّف الجمل: دوس على الجملة عشان تغيّر تصنيفها</h4>${sentences(c.scenario).map((x, i) => { const t = (tags[c.id] ?? [])[i] ?? 0; return `<button class="tg t${t}" data-tag="${i}"><i>${(curLevel()?.world === 'w06' ? ['؟', 'حقيقة منتج مثبتة', 'ادعاء محتاج إثبات'] : ['؟', 'دليل', 'افتراض / رأي'])[t]}</i> ${esc(x)}</button>`; }).join('')}<p class="note">لازم تعلّم جملة واحدة على الأقل بالتصنيف الأول (الأخضر) قبل التسليم. التصنيف بيتحفظ مع إجابتك، ومفيش تصحيح آلي له.</p></div>` : '';
   const fbTxt = (c.feedback && lastFb) ? `<p class="fbk ${lastFb}">${esc(c.feedback[lastFb as 'weak' | 'partial' | 'strong'])}</p>` : '';
   const hl = hintLv[c.id] ?? 0; const hintTxt = !submitted && (att >= 1 || hl >= 1) && c.hint ? `<p class="hnt">تلميح: ${esc(c.hint)}</p>` : '';
-  const review = (!det && reviewing && !submitted) ? `<div class="fb rv"><h4>مراجعة ذاتية: قيّم إجابتك على كل معيار (ده تقييمك إنت، مش تصحيح آلي)</h4>${c.criteria.map((x, i) => `<div class="rrow"><span>${esc(x)}</span><select data-rate="${i}"><option value="">قيّم…</option><option value="0" ${ratings[i] === 0 ? 'selected' : ''}>مش متحقق</option><option value="1" ${ratings[i] === 1 ? 'selected' : ''}>جزئي</option><option value="2" ${ratings[i] === 2 ? 'selected' : ''}>متحقق</option></select></div>`).join('')}
-    ${c.reference ? `<h4>إجابة مرجعية للمقارنة</h4><p>${esc(c.reference)}</p>` : `<p class="note noref">مفيش إجابة مرجعية للمستوى ده. قيّم نفسك على المعايير بس، ومفيش حاجة تقارن بيها.</p>`}${c.hint ? `<p class="hnt">تلميح: ${esc(c.hint)}</p>` : ''}<div class="brow"><button class="exec2" data-confirm="1">أكّد المراجعة وخلّص المستوى</button><button class="back" data-revise="1">عدّل إجابتي</button></div></div>` : '';
-  const after = submitted ? `<div class="fb"><h4>${det ? 'إجابة صح' : 'خلّصت المراجعة الذاتية'}</h4>${fbTxt}${written && new URLSearchParams(location.search).get('rpg') === '1' ? '<p class="note">ارجع للممر. بوابة ساحة القهوة اتفتحت.</p>' : ''}${c.reference && !det ? `<h4>إجابة مرجعية</h4><p>${esc(c.reference)}</p>` : !det ? `<p class="note noref">مفيش إجابة مرجعية للمستوى ده. قيّم نفسك على المعايير بس، ومفيش حاجة تقارن بيها.</p>` : ''}${c.traps.length ? `<h4>فخاخ شائعة</h4>${c.traps.map(t => `<p>• ${esc(t)}</p>`).join('')}` : ''}
-    <p class="note">${written ? 'راجعت الملاحظات والتفسير وطريقة التحقق حسب قواعد دفتر المكتبة.' : det ? 'الإجابة اتصححت تلقائيًا لأن ليها مفتاح واحد.' : 'تقييم ذاتي فقط. مفيش تصحيح آلي للكتابة الحرة، والـXP مشاركة مش دليل إتقان.'}</p></div>` : '';
-  return `<div class="view panelbg chal">${bg}<button class="back" data-go="wback">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.author === 'assistant' ? 'مسودة المساعد (مش من الحزمة)' : c.status === 'draft' ? 'مسودة' : 'مرشح'}${done ? ' · خلصته ✓' : ''}</small></h2>
+  const review = (!det && reviewing && !submitted) ? `<div class="fb rv"><h4>مراجعة تدريبية: قيّم إجابتك على كل معيار (ده تقييمك إنت، مش تصحيح آلي)</h4>${c.criteria.map((x, i) => `<div class="rrow"><span>${esc(x)}</span><select data-rate="${i}"><option value="">قيّم…</option><option value="0" ${ratings[i] === 0 ? 'selected' : ''}>مش متحقق</option><option value="1" ${ratings[i] === 1 ? 'selected' : ''}>جزئي</option><option value="2" ${ratings[i] === 2 ? 'selected' : ''}>متحقق</option></select></div>`).join('')}
+    ${c.reference ? `<h4>إجابة مرجعية للمقارنة</h4><p>${esc(c.reference)}</p>` : `<p class="note noref">مفيش إجابة مرجعية للمستوى ده. قيّم نفسك على المعايير بس، ومفيش حاجة تقارن بيها.</p>`}${c.hint ? `<p class="hnt">تلميح: ${esc(c.hint)}</p>` : ''}<div class="brow"><button class="exec2" data-confirm="1">احفظ المراجعة كتدريب</button><button class="back" data-revise="1">عدّل إجابتي</button></div></div>` : '';
+  const after = submitted ? `<div class="fb"><h4>${det ? 'إجابة صح' : 'التمرين اتحفظ كمراجعة ذاتية'}</h4>${fbTxt}${written && new URLSearchParams(location.search).get('rpg') === '1' ? '<p class="note">ارجع للممر. بوابة ساحة القهوة اتفتحت.</p>' : ''}${c.reference && !det ? `<h4>إجابة مرجعية</h4><p>${esc(c.reference)}</p>` : !det ? `<p class="note noref">مفيش إجابة مرجعية للمستوى ده. قيّم نفسك على المعايير بس، ومفيش حاجة تقارن بيها.</p>` : ''}${c.traps.length ? `<h4>فخاخ شائعة</h4>${c.traps.map(t => `<p>• ${esc(t)}</p>`).join('')}` : ''}
+    <p class="note">${written ? 'راجعت الملاحظات والتفسير وطريقة التحقق حسب قواعد دفتر المكتبة.' : det ? 'الإجابة اتصححت تلقائيًا لأن ليها مفتاح واحد.' : 'تقييم ذاتي فقط. التسجيل هنا بيفتح التمرين اللي بعده، من غير حكم على صحة النص أو مكافأة.'}</p></div>` : '';
+  return `<div class="view panelbg chal">${bg}<button class="back" data-go="wback">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.author === 'assistant' ? 'مسودة المساعد (مش من الحزمة)' : c.status === 'draft' ? 'مسودة' : 'مرشح'}${done ? (det ? ' · اجتزته ✓' : ' · تدريب مسجل') : ''}</small></h2>
     ${mentor(L.n, submitted ? (det ? 'إجابتك صحيحة.' : 'كويس. راجع نفسك على المعايير تحت.') : 'اقرا السيناريو كويس وبعدين رد.')}
-    <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${c.id === LIBRARY_NOTEBOOK_ID && sv.libraryNotebookPreviouslyRewarded && !submitted ? '<p class="note">لو كنت خلّصته قبل كده، اكتب إجابتك عشان تتراجع بالطريقة الجديدة. مكافأتك القديمة مش هتتكرر ولا هتتخصم.</p>' : ''}${tray}${mbox}${body}
+    <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${!det && !submitted ? '<p class="note">تمرين كتابة: إجابتك هتتحفظ للمراجعة، ومفيش حكم على صحتها أو مكافأة تلقائية.</p>' : ''}${c.id === LIBRARY_NOTEBOOK_ID && sv.libraryNotebookPreviouslyRewarded && !submitted ? '<p class="note">لو كنت خلّصته قبل كده، اكتب إجابتك عشان تتراجع بالطريقة الجديدة. مكافأتك القديمة مش هتتكرر ولا هتتخصم.</p>' : ''}${tray}${mbox}${body}
     ${subMsg && !submitted ? `<p class="submsg" role="alert">${subMsg}</p>` : ''}${hintTxt}${hl >= 2 && !submitted && c.criteria.length ? `<p class="hnt">ركّز على المعايير دي: ${c.criteria.map(esc).join(' · ')}</p>` : ''}${submitted || reviewing ? '' : `<div class="brow"><button class="exec2" data-submit="1">تسليم</button>${c.hint && hl < 2 ? `<button class="back" data-hint="1">تلميح ${hl + 1}/2</button>` : ''}</div>`}${review}${after}</div>${rewardHtml()}</div>`;
 }
 // ---------- gallery ----------
@@ -355,7 +357,7 @@ function peakView(): string {
     : `<p class="scn">راجع رحلتك قبل ما تختم: خلّصت ${ORDER.filter(l => sv.done[l.key]).length} مستوى و${bossesWon()} بوس و${sv.ideas.length} فكرة محفوظة.</p>
       <p class="task"><b>المراجعة الختامية:</b> اختار أقوى إجابة كتبتها في الرحلة وقول ليه، واذكر معيار واحد كنت ضعيف فيه وإزاي هتحسّنه في مشروع حقيقي.</p>
       <textarea id="peakans" placeholder="اكتب مراجعتك الختامية…">${esc(peakTxt)}</textarea>${peakMsg ? `<p class="submsg">${esc(peakMsg)}</p>` : ''}<button class="exec2" data-peak="1">اختم الرحلة</button>
-      <p class="note">ده تأمّل ذاتي. مفيش تقييم آلي، والـXP مشاركة.</p>`;
+      <p class="note">ده تأمّل ذاتي من غير تقييم آلي أو مكافأة.</p>`;
   return `<div class="view panelbg chal"><button class="back" data-go="wback">◂ رجوع</button><h2>قمة الإبداع <small>التحدي الختامي</small></h2><div class="cardx">${body}</div>${rewardHtml()}</div>`;
 }
 function settingsView(): string {
@@ -391,13 +393,13 @@ function render(): void {
   on('[data-realmgo]', b => { fromWalk = false; curRealm = b.dataset.realmgo as RealmId; view = 'levels'; render(); });
   on('[data-boss]', b => { if (isLocked(b.dataset.boss!)) { const li = lockInfo(b.dataset.boss!, getSave().done); notice = `البوس مقفول. خلّص مستوى ${li.need!.n} في ${WORLD_AR[li.need!.world]} الأول.`; curRealm = 'observation'; view = 'levels'; render(); return; } getSave().hearts = MAX_HEARTS; persist(); curBoss = b.dataset.boss!; bossMsg = ''; showBrief = false; view = 'bossfight'; render(); });
   on('[data-lv]', b => openLevel(b.dataset.lv!));
-  on('[data-peak]', () => { const t = (document.getElementById('peakans') as HTMLTextAreaElement).value; peakTxt = t; if (!okText(t) || t.trim().length < 80) { peakMsg = 'اكتب مراجعة حقيقية (80 حرف على الأقل). الفاضي أو العشوائي مش بيختم الرحلة.'; render(); return; } peakMsg = ''; getSave().answers['peak'] = [t]; if (award('peak', 150, 50)) reward = { title: 'وصلت قمة الإبداع', xp: 150, coins: 50, chest: 'chest_gold', gem: true }; persist(); render(); });
+  on('[data-peak]', () => { const t = (document.getElementById('peakans') as HTMLTextAreaElement).value; peakTxt = t; if (!okText(t) || t.trim().length < 80) { peakMsg = 'اكتب مراجعة حقيقية (80 حرف على الأقل). الفاضي أو العشوائي مش بيختم الرحلة.'; render(); return; } peakMsg = ''; getSave().answers['peak'] = [t]; recordPractice('peak'); persist(); render(); });
   on('[data-export]', () => { const blob = new Blob([JSON.stringify(getSave())], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'creative-quest-save.json'; a.click(); setMsg = 'اتصدّر الملف.'; render(); });
   document.getElementById('impf')?.addEventListener('change', async ev => { const f = (ev.target as HTMLInputElement).files?.[0]; if (!f) return;
     try { const j = JSON.parse(await f.text()); const num = (x: unknown) => typeof x === 'number' && isFinite(x) && x >= 0;
       if (j?.v !== 2 || typeof j.done !== 'object' || j.done === null || !num(j.xp) || !num(j.coins)) throw new Error('bad'); 
       if (!confirm('الاستيراد هيستبدل تقدمك الحالي. تكمل؟')) return;
-      const cur = getSave(); Object.assign(cur, { done: j.done, xp: j.xp, coins: j.coins, hearts: num(j.hearts) ? Math.min(MAX_HEARTS, j.hearts) : MAX_HEARTS, bosses: j.bosses ?? {}, answers: j.answers ?? {}, ideas: Array.isArray(j.ideas) ? j.ideas : [], journal: Array.isArray(j.journal) ? j.journal : [], libraryNotebookPreviouslyRewarded: j.libraryNotebookPreviouslyRewarded === true ? true : undefined, libraryNotebookWrittenVersion: j.libraryNotebookWrittenVersion === 1 ? 1 : undefined }); reconcileLibraryNotebook(cur); persist(); setMsg = 'اتستورد التقدم.'; }
+      const cur = getSave(); Object.assign(cur, { done: j.done, xp: j.xp, coins: j.coins, hearts: num(j.hearts) ? Math.min(MAX_HEARTS, j.hearts) : MAX_HEARTS, bosses: j.bosses ?? {}, answers: j.answers ?? {}, ideas: Array.isArray(j.ideas) ? j.ideas : [], practice: j.practice && typeof j.practice === 'object' && !Array.isArray(j.practice) ? j.practice : {}, journal: Array.isArray(j.journal) ? j.journal : [], libraryNotebookPreviouslyRewarded: j.libraryNotebookPreviouslyRewarded === true ? true : undefined, libraryNotebookWrittenVersion: j.libraryNotebookWrittenVersion === 1 ? 1 : undefined }); reconcileLibraryNotebook(cur); persist(); setMsg = 'اتستورد التقدم.'; }
     catch { setMsg = 'الملف مش صالح. ما اتغيّرش حاجة.'; } render(); });
   on('[data-gtab]', b => { gTab = b.dataset.gtab!; render(); });
   on('[data-rclose]', () => { reward = null; render(); });
@@ -411,7 +413,7 @@ function render(): void {
   on('[data-tag]', b => { const ta = document.getElementById('ans') as HTMLTextAreaElement | null; if (ta) picks[0] = ta.value; const i = Number(b.dataset.tag); const a = (tags[curId] ??= []); a[i] = ((a[i] ?? 0) + 1) % 3; render(); });
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-mf]').forEach(e => e.addEventListener('input', () => { (mech[curId] ??= [])[Number(e.dataset.mf)] = e.value; }));
   on('[data-revise]', () => { reviewing = false; render(); });
-  const finish = (c0: NonNullable<ReturnType<typeof curLevel>>['ch'] & object, fb: string) => { lastFb = fb; submitted = true; reviewing = false; const sv = getSave(); sv.answers[curId] = [...picks]; const first = award(curId, 20, 5); persist(); if (first) reward = { title: 'خلصت التحدي', xp: 20, coins: 5, chest: 'chest_wood' }; void c0; render(); };
+  const finish = (c0: NonNullable<ReturnType<typeof curLevel>>['ch'] & object, fb: string) => { lastFb = fb; submitted = true; reviewing = false; const sv = getSave(); sv.answers[curId] = [...picks]; const checked = c0.id === LIBRARY_NOTEBOOK_ID || !!(c0.struct || c0.multi); if (checked) { if (award(curId, 20, 5)) reward = { title: 'إجابة صح', xp: 20, coins: 5, chest: 'chest_wood' }; } else recordPractice(curId); persist(); render(); };
   on('[data-confirm]', () => { const c0 = curLevel()?.ch; if (!c0 || c0.id === LIBRARY_NOTEBOOK_ID || c0.struct || c0.multi) return; if (c0.criteria.some((_, i) => !(ratings[i] >= 0))) { subMsg = 'قيّم كل المعايير الأول.'; render(); return; }
     if (!c0.criteria.some((_, i) => ratings[i] >= 1)) { logMistake(c0.id, 'selfreview', 'قيّمت كل المعايير "مش متحقق". المستوى ما خلصش'); persist(); subMsg = 'كل المعايير "مش متحقق"؟ ده معناه إن الإجابة محتاجة شغل. عدّل إجابتك وجرّب تاني، أو لو فيه معيار اتحقق جزئيًا غيّر تقييمه.'; render(); return; }
     const avg = c0.criteria.reduce((t, _, i) => t + ratings[i], 0) / c0.criteria.length; sv0().answers[curId + '#review'] = ratings.map(String); subMsg = ''; finish(c0, avg >= 1.5 ? 'strong' : avg >= .8 ? 'partial' : 'weak'); });
@@ -451,7 +453,7 @@ function render(): void {
   root.querySelectorAll<HTMLInputElement>('[data-iline]').forEach(i => i.addEventListener('input', () => { ideaLines[i.dataset.iline!] = i.value; ideaDone = false; }));
   on('[data-bnav]', b => { ideaDrafts[briefIdx] = { els: ideaEls, lines: ideaLines }; const nx = (briefIdx + Number(b.dataset.bnav) + BRIEFS.length) % BRIEFS.length; const dr = ideaDrafts[nx]; ideaEls = dr ? dr.els : ['ins', 'mec']; ideaLines = dr ? dr.lines : {}; briefIdx = (briefIdx + Number(b.dataset.bnav) + BRIEFS.length) % BRIEFS.length; ideaDone = false; render(); });
   on('[data-iexec]', () => { if (ideaEls.filter(e => (ideaLines[e] ?? '').trim().split(/\s+/).filter(w => w.length > 1).length >= 3).length < 2) return; const sv = getSave(); sv.ideas.push({ brief: BRIEFS[briefIdx].id, lines: { ...ideaLines }, ts: Date.now() }); ideaDone = true; fx = 'crystal';
-    if (award('idea:' + BRIEFS[briefIdx].id, 15, 3)) reward = { title: 'فكرة اتنفذت', xp: 15, coins: 3, chest: 'chest_purple' }; persist(); render(); });
+    recordPractice('idea:' + BRIEFS[briefIdx].id); persist(); render(); });
   // boss
   on('[data-brief]', () => { const t = document.getElementById('bans') as HTMLTextAreaElement | null; if (t) bossSave(curBoss).answers[bossSave(curBoss).stage] = t.value; showBrief = !showBrief; render(); });
   on('[data-bossgo]', () => {
@@ -459,9 +461,9 @@ function render(): void {
     bs.answers[bs.stage] = t.value;
     if (!okText(t.value) || bs.answers.some((a, i) => i !== bs.stage && i < bs.stage && a && a.trim() === t.value.trim())) { sv.hearts = Math.max(0, sv.hearts - 1); fx = 'dust'; bossMsg = 'إجابة فاضية أو قصيرة أو مكررة من مرحلة قبلها. الحارس مش شايف تفكير فيها (محتاج على الأقل 30 حرف و5 كلمات). خسرت قلب.';
       if (sv.hearts === 0) { bs.stage = 0; sv.hearts = MAX_HEARTS; bossMsg = 'القلوب خلصت. هتعيد نفس المستوى ده (البوس) من أول مرحلة فيه، وقلوبك اتجددت. إجاباتك لسه محفوظة تقدر تعدّلها. تقدمك في المستويات اللي قبله ما اتأثرش.'; } }
-    else { bs.stage++; fx = bs.stage >= n ? 'burst' : 'slash'; bossMsg = ''; award(`${curBoss}#s${bs.stage}`, 30, 0); }
+    else { bs.stage++; fx = bs.stage >= n ? 'burst' : 'slash'; bossMsg = ''; }
     persist(); render(); });
-  on('[data-bossfinish]', () => { if (Array.from(root.querySelectorAll<HTMLInputElement>('[data-bchk]')).some(i => !i.checked)) return; const bs = bossSave(curBoss); bs.won = true; fx = 'burst'; if (award(curBoss, 100, 25)) reward = { title: 'هزمت البوس', xp: 100, coins: 25, chest: 'chest_gold', gem: true }; persist(); render(); });
+  on('[data-bossfinish]', () => { if (Array.from(root.querySelectorAll<HTMLInputElement>('[data-bchk]')).some(i => !i.checked)) return; const bs = bossSave(curBoss); bs.won = true; fx = 'burst'; recordPractice(curBoss); persist(); render(); });
   { const fb = root.querySelector<HTMLButtonElement>('[data-bossfinish]'); const bx = Array.from(root.querySelectorAll<HTMLInputElement>('[data-bchk]')); bx.forEach(i => i.addEventListener('change', () => { if (fb) fb.disabled = bx.some(x => !x.checked); })); }
   if (view === 'run') startRun();
   if (['realms', 'profile', 'skills', 'elements', 'gallery', 'idea', 'run'].includes(view)) root.querySelector('.view')?.classList.add('lb');

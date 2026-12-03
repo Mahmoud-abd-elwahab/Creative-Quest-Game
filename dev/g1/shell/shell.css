@@ -159,3 +159,41 @@ textarea{width:100%;height:120px;border-radius:10px;border:1px solid #475569;bac
 .trail-entry{position:absolute;top:85px;right:16px;padding:8px 13px;color:#ffe8ac;background:#142b36;border:1px solid #ab9163;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none;z-index:6}
 .trail-entry:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .pt .trail-entry{top:108px;right:22px;font-size:15px;padding:5px 12px}
+
+/* Campaign HUD and stone encounter markers, scoped to the RPG route. */
+.wscene[data-trail-scene] .trail-node { position:absolute;width:68px;height:63px;transform:translate(-50%,-90%);display:grid;justify-items:center;align-content:end;pointer-events:none;--stone:#7c8993;--stone-face:#2f4554;--stone-deep:#192d3a;--node-text:#f4f8fc }
+.wscene[data-trail-scene] .trail-plinth { position:relative;isolation:isolate;display:grid;place-items:center;width:64px;height:53px;color:var(--node-text);clip-path:polygon(16% 0,83% 0,100% 28%,92% 79%,71% 100%,25% 100%,2% 78%,0 28%);background:linear-gradient(169deg,var(--stone) 24%,var(--stone-face) 25%,var(--stone-face) 74%,var(--stone-deep) 75%) }
+.wscene[data-trail-scene] .trail-plinth::before { content:"";position:absolute;inset:8px 11px 9px;z-index:-1;background:linear-gradient(145deg,var(--stone-deep),var(--stone-face));clip-path:polygon(14% 0,86% 0,100% 30%,89% 100%,11% 100%,0 30%) }
+.wscene[data-trail-scene] .trail-plinth i { font:900 26px/1 system-ui,sans-serif;text-shadow:0 2px #0b1820 }
+.wscene[data-trail-scene] .trail-node small { position:absolute;white-space:nowrap;top:calc(100% + 6px);padding:2px 7px;border-radius:6px;border:1px solid var(--stone);background:#102632ed;color:var(--node-text);font:800 16px/1.22 system-ui,sans-serif }
+.wscene[data-trail-scene] .trail-node.locked { opacity:.75 }
+.wscene[data-trail-scene] .trail-node.next { --stone:var(--trail-node);--stone-face:#85633d;--stone-deep:#4e352c;--node-text:#fff1ba }
+.wscene[data-trail-scene] .trail-node.next::before { content:"";position:absolute;top:-19px;width:17px;height:13px;background:var(--stone);clip-path:polygon(0 0,100% 0,50% 100%) }
+.wscene[data-trail-scene] .trail-node.done { --stone:#84d9ae;--stone-face:#42745d;--stone-deep:#1d4845;--node-text:#d8ffe7 }
+.wscene[data-trail-scene] .trail-node.trail-boss .trail-plinth { width:82px;height:65px }
+.wscene[data-trail-scene] .trail-node.trail-boss .trail-plinth i { font-size:32px }
+.walkv:has([data-trail-scene]) .trail-guide { display:grid;box-sizing:border-box;gap:6px;position:absolute;z-index:3;top:380px;left:13px;right:auto;width:176px;padding:11px 10px;border:1px solid #9aabaca6;border-radius:15px;background:linear-gradient(145deg,#172d3bf7,#10222cf5);color:#ecefe9;direction:rtl;text-align:right;box-shadow:0 9px 23px #091924a8;pointer-events:none }
+.trail-guide-top { display:flex;justify-content:space-between;align-items:start;gap:8px }
+.walkv .trail-guide .wgcap { color:var(--trail-accent);font-size:13px }
+.walkv .trail-guide .trail-tally { color:#e7efee;font-size:13px;font-weight:800;white-space:nowrap }
+.walkv .trail-guide .trail-target { color:var(--trail-accent);font-size:15px;font-weight:800 }
+.walkv .trail-guide b { font-size:20px;line-height:1.35 }
+.walkv .trail-guide p { font-size:13px;line-height:1.5;margin-top:1px }
+.trail-progress { display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:4px }
+.trail-progress i { height:5px;border-radius:2px;background:#4c5f64 }
+.trail-progress i.filled { background:#9ce3c0 }
+.pt .walkv:has([data-trail-scene]) .trail-guide { top:545px;left:24px;right:24px;width:auto;padding:17px 22px }
+.pt .walkv .trail-guide .wgcap,.pt .walkv .trail-guide .trail-tally { font-size:17px }
+.pt .walkv .trail-guide b { font-size:27px }
+.pt .walkv .trail-guide .trail-target,.pt .walkv .trail-guide p { font-size:17px }
+.pt .wscene[data-trail-scene] .trail-node small { font-size:23px }
+@media (prefers-reduced-motion:reduce) { .walkv:has([data-trail-scene]) .trail-guide,.wscene[data-trail-scene] .trail-node { animation:none } }
+.pt .walkv:has([data-trail-scene]) .dpad { width:264px;height:264px;bottom:78px }
+.pt .walkv:has([data-trail-scene]) .dpad button { width:84px;height:84px }
+.pt .walkv:has([data-trail-scene]) .dpad .d-up,.pt .walkv:has([data-trail-scene]) .dpad .d-down { left:90px }
+.pt .walkv:has([data-trail-scene]) .dpad .d-left,.pt .walkv:has([data-trail-scene]) .dpad .d-right { top:90px }
+.wscene[data-trail-scene] .trail-gate-label { width:max-content;max-width:220px;line-height:1.25 }
+.pt .wscene[data-trail-scene] .trail-gate-label b { font-size:23px;line-height:1.3 }
+.pt .wscene[data-trail-scene] .trail-gate-label small { font-size:18px }
+/* Desktop keeps a compact waypoint legend above the keyboard fallback pad. */
+#game:not(.pt) .walkv:has([data-trail-scene]) .trail-guide p {display:none}

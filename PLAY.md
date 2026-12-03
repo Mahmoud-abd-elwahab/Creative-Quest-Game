@@ -57,7 +57,14 @@ If an earlier save completed OBS-01 by self-review, verify it once with the new 
 ## Hosted 2.5D beta and rollback
 The GitHub Pages root opens the modern beta in `play/`. The old v0.4 game is still accessible as `legacy.html` and uses its original save key. The modern shell does not convert it to the newer save format. Progress is local to the exact origin: a rawcdn preview and the official Pages address do not share saves. Use in-game settings → export/import to move a shell save. The retired legacy worker deletes only its own cache.
 
-## Low-poly RPG trial
-Open `play/?rpg=1` (or choose **جرّب رحلة RPG** on the map). Walk in the Library Ruins, approach the notebook, and submit your own four short written answers. The portal remains locked unless all four meet the notebook's local checks. The detector accepts several Arabic phrasings and hypotheses but is not an AI judge: if it cannot interpret the wording it asks for a clearer version, rather than calling it wrong or passing it by length. After solving, back out, then walk to the physical portal and interact to arrive at Coffee Square. Returning to the full map does not reset progress.
+## Full Low-poly RPG campaign (beta)
+Open `play/?rpg=1` or select **العب رحلة الـRPG**. The existing 100 stage IDs are laid out in ten separate traversable worlds. Follow the markers, interact, finish the current world's ten stages including its boss, then walk to the portal to enter the next world. The last portal goes to the Creative Peak. The original map remains available; the historic v0.4 remains at `legacy.html`.
 
-A previous multiple-choice or self-review pass on OBS-01 must be verified in writing to open the gate. Historical XP and other progress are kept, and replay does not grant the old reward again. The extra RPG route has two prototype scenes; it doesn't replace the 10-world campaign or claim automatic grading for the other open responses.
+### What completion means
+- Checked stages: an answer must pass the local check before XP/coins are paid. Library Notebook (OBS-01) is written, not multiple choice, with several supported Arabic phrasings and plausible reasons. It is a bounded rubric, not general semantic grading.
+- Ungraded writing and boss exercises: completing the practice rubric records **practice only**, with no new XP or coins and no correctness verdict. These practice checkpoints count for the campaign tour; they are not verified mastery.
+- Historic rewards are not removed. An older OBS-01 answer that fails the current written rubric may need to be re-verified before its gate is available; the original reward isn't paid twice.
+- Existing saves at the same hosted origin are retained. To migrate from a preview hosted elsewhere, use in-game export/import.
+
+### Still required before a final learning release
+Author and independently review the remaining 78 open assessments and 11 boss assessments; decide how genuinely creative answers will get reliable review rather than scoring by keywords. Run representative real-device accessibility and performance checks and learner playtests. Authored synthetic test cases verify the runtime and rubric behavior, not pedagogical quality or every possible phrasing.

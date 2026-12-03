@@ -3,7 +3,7 @@
 import { LIBRARY_NOTEBOOK_ID, isLibraryNotebookWrittenCorrect } from './library-notebook';
 export interface BossSave { stage: number; answers: string[]; won?: boolean; hearts: number }
 export interface IdeaSave { brief: string; lines: Record<string, string>; ts: number }
-export interface Save { v: 2; done: Record<string, number>; xp: number; hearts: number; bosses: Record<string, BossSave>; answers: Record<string, string[]>; ideas: IdeaSave[]; coins: number; seen?: Record<string, number>; libraryNotebookPreviouslyRewarded?: true; libraryNotebookWrittenVersion?: 1 }
+export interface Save { v: 2; done: Record<string, number>; xp: number; hearts: number; bosses: Record<string, BossSave>; answers: Record<string, string[]>; ideas: IdeaSave[]; coins: number; seen?: Record<string, number>; practice?: Record<string, true>; libraryNotebookPreviouslyRewarded?: true; libraryNotebookWrittenVersion?: 1 }
 export const MAX_HEARTS = 4;
 const KEY = 'creative-quest-shell-save-v2', OLD = 'creative-quest-shell-progress-v1';
 const fresh = (): Save => ({ v: 2, done: {}, xp: 0, hearts: MAX_HEARTS, bosses: {}, answers: {}, ideas: [], coins: 0 });
@@ -32,7 +32,7 @@ export function getSave(): Save {
 export function persist(): void { try { localStorage.setItem(KEY, JSON.stringify(getSave())); } catch { /* storage blocked: progress lives for this session only */ } }
 export const XP_PER_LEVEL = 200;
 export const levelOf = (xp: number) => Math.floor(xp / XP_PER_LEVEL) + 1;
-// Participation XP only. Never proof of mastery (only the bounded OBS-01 writing rubric is auto-checked).
+// A checked result grants game points, not a certification of mastery.
 export function award(id: string, xp: number, coins = 0): boolean {
   const s = getSave(); if (s.done[id]) return false;
   if (id === LIBRARY_NOTEBOOK_ID) {
@@ -42,5 +42,13 @@ export function award(id: string, xp: number, coins = 0): boolean {
   s.done[id] = Date.now();
   if (id === LIBRARY_NOTEBOOK_ID && s.libraryNotebookPreviouslyRewarded) { persist(); return false; }
   s.xp += xp; s.coins += coins; persist(); return true;
+}
+// Untested written work can be saved as part of the practice route, without
+// awarding XP or implying it passed a correctness check.
+export function recordPractice(id: string): void {
+  const s = getSave();
+  (s.practice ??= {})[id] = true;
+  if (!s.done[id]) s.done[id] = Date.now();
+  persist();
 }
 export function resetAll(): void { cache = fresh(); persist(); }
