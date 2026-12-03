@@ -23,3 +23,12 @@ Tests run against the test build (`CQ_TEST=1 npm run build:shell:test` -> dist/s
 - ui-playthrough re-run: 314 PASS, 0 FAIL, 0 errors (100 levels, 11 bosses; now ticks rubric boxes and asserts the button is disabled first).
 - walk 12 PASS, peak-hints-journal-tray 0 fails, blank-wrong 0 fails (run with a struct level id: `node tests/blank-wrong.mjs CQ-NEW-W01-04`), misc 0 fails (stale assertion fixed: the side menu has 5 buttons incl. the mistake journal, no data-soon).
 - Count note: the QA brief said 30 open levels lack a reference. Measured: 24 open levels + 6 bosses = 30 items.
+
+## Pass 5: answer plausibility check (2026-12-03)
+Cause: the old rule (30 chars, 5 words, 8 distinct chars) accepted keyboard-mash Arabic typed on a phone (two long no-space strings) on OBS-01 and paid XP.
+Fix: new dev/g1/shell/textcheck.mjs used by open levels, boss stages, capstone, idea forge and zone-step fields (long words, repeats, keyboard rows, entropy, recognised-word share, prompt copy).
+- tests/textcheck.mjs (unit, node): 15 mash/gibberish samples (his strings, Arabic row mash, English qwerty, repeats, pseudo-words, digits, long word) rejected; 11 genuine Egyptian-Arabic / English-jargon answers from the observation, people, strategy, ideas, visual, campaign zones and a boss stage accepted; prompt copy rejected; 5 short zone/idea fields accepted, 5 mash fields rejected. 0 FAIL.
+- tests/gibberish-ui.mjs (browser): his gibberish and row mash rejected on OBS-01 (no XP, no review stage) and on boss OBS-05 (no progress). 0 FAIL.
+- Re-run: ui-playthrough (all 100 levels, 11 bosses, valid answers, done 100, 0 errors), blank-wrong, qa-fixes (ALL PASS), walk, peak-hints-journal-tray, misc: 0 FAIL.
+- Capstone, idea forge and zone-step fields use the same functions as the unit test; not separately mash-tested in the browser.
+Limit: this is a heuristic. It cannot verify meaning; a fluent but empty sentence passes, and a real answer made of rare words can be rejected. A real fix needs AI grading or a human reviewer.

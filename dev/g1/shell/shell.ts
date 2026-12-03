@@ -1,4 +1,7 @@
 import type { RealmId } from './data';
+import { okText as okTextX, okShort, addVocabDeep } from './textcheck.mjs';
+import { CHALLENGES as _CH } from './content';
+addVocabDeep(_CH.map(c => [c.title, c.scenario, c.task, c.criteria, c.reference, c.traps]));
 import { REALMS, STATS, ELEMENTS, SKILLS, EDGES, type Realm } from './data';
 import { CHALLENGES, byRealm } from './content';
 import { getSave, persist, award, levelOf, XP_PER_LEVEL, MAX_HEARTS, resetAll } from './save';
@@ -163,7 +166,7 @@ function ideaView(): string {
     <div class="brief"><div class="bnav"><button data-bnav="-1">▸</button><small>${b.id} · ${b.sector} · ${briefIdx + 1}/${BRIEFS.length}</small><button data-bnav="1">◂</button></div><p>${b.scenario}</p></div>
     <div class="tray">${tray}</div><div class="ilines">${lines || '<span class="empty">اختار عناصر</span>'}</div>
     ${card ? `<div class="icard">${img('vfx/crystal.webp', 54)}<div><h4>بطاقة الفكرة</h4>${card}</div></div>` : ''}
-    <button class="exec ${ideaEls.filter(e => (ideaLines[e] ?? '').trim().length >= 8).length >= 2 ? '' : 'dis'}" data-iexec="1">${ideaDone ? 'تم حفظ الفكرة ✓' : 'نفذ الفكرة ◂'}</button>${crit}</div>`;
+    <button class="exec ${ideaEls.filter(e => okShort(ideaLines[e] ?? '', 2)).length >= 2 ? '' : 'dis'}" data-iexec="1">${ideaDone ? 'تم حفظ الفكرة ✓' : 'نفذ الفكرة ◂'}</button>${crit}</div>`;
 }
 // ---------- backgrounds, mentor, rewards, fx ----------
 function bgFor(world: string, n: number): string {
@@ -324,10 +327,10 @@ const MECH: Record<string, { title: string; fields: MF[]; rank?: boolean }> = {
 };
 let mech: Record<string, string[]> = {};
 const mechOf = (c: { struct?: unknown; multi?: unknown }): (typeof MECH)[string] | undefined => (c.struct || c.multi || curLevel()?.boss) ? undefined : MECH[curLevel()?.world ?? ''];
-const mechOk = (m: (typeof MECH)[string], v: string[]): boolean => m.fields.every((f, i) => f.kind === 'select' ? !!v[i] : (v[i] ?? '').trim().split(/\s+/).filter(w => w.length > 1).length >= 2) && (!m.rank || new Set(v).size === m.fields.length);
+const mechOk = (m: (typeof MECH)[string], v: string[]): boolean => m.fields.every((f, i) => f.kind === 'select' ? !!v[i] : okShort(v[i] ?? '', 2)) && (!m.rank || new Set(v).size === m.fields.length);
 const hasTray = (c: { id: string; world: string; struct?: unknown; multi?: unknown; scenario: string }): boolean => /^w0[126]$/.test(curLevel()?.world ?? '') && !c.struct && !c.multi && sentences(c.scenario).length >= 2;
 let attempts: Record<string, number> = {}; let hintLv: Record<string, number> = {}; let wrong: boolean[] = []; let reviewing = false; let ratings: number[] = []; let lastFb = '';
-const okText = (t: string): boolean => { const x = t.trim(); return x.length >= 30 && x.split(/\s+/).filter(w => w.length > 1).length >= 5 && new Set(x.replace(/\s/g, '')).size >= 8; };
+const okText = (t: string, prompt = ''): boolean => okTextX(t, prompt);
 declare const __CQ_DEV__: boolean; // true only in the test build (CQ_TEST=1); the production build has no ?dev= bypass
 const DEV = __CQ_DEV__ && new URLSearchParams(location.search).get('dev') === '1';
 const isLocked = (key: string) => !DEV && lockInfo(key, getSave().done).locked;
@@ -422,20 +425,20 @@ function render(): void {
       subMsg = ''; finish(c0, 'strong'); return; }
     if (hasTray(c0) && !(tags[curId] ?? []).some(t => t === 1)) { subMsg = 'علّم جملة واحدة على الأقل كدليل من السيناريو الأول.'; render(); return; }
     { const mc0 = mechOf(c0); if (mc0 && !mechOk(mc0, mech[curId] ?? [])) { subMsg = 'كمّل الخطوة اللي فوق الإجابة الأول (كل الخانات، وكلمتين على الأقل في النصوص' + (mc0.rank ? '، وترتيب مختلف في كل خانة' : '') + ').'; render(); return; } }
-    if (!okText(picks[0] ?? '')) { logMistake(c0.id, 'short', 'تسليم قصير أو فاضي اترفض'); persist(); subMsg = 'اكتب إجابتك الأول: على الأقل جملتين قصيرتين (حوالي 30 حرف و5 كلمات). التسليم الفاضي أو الكلام العشوائي مش بيخلّص المستوى ومفيش XP.'; render(); return; }
+    if (!okText(picks[0] ?? '', [c0.task, c0.scenario].join(' '))) { logMistake(c0.id, 'short', 'تسليم قصير أو فاضي اترفض'); persist(); subMsg = 'اكتب إجابتك الأول: على الأقل جملتين قصيرتين (حوالي 30 حرف و5 كلمات). التسليم الفاضي أو الكلام العشوائي مش بيخلّص المستوى ومفيش XP.'; render(); return; }
     sv0().answers[curId] = [picks[0]]; if (mechOf(c0)) sv0().answers[curId + '#mech'] = [...(mech[curId] ?? [])]; if (hasTray(c0)) sv0().answers[curId + '#tags'] = (tags[curId] ?? []).map(String); persist(); subMsg = ''; reviewing = true; ratings = []; render(); });
   // idea
   on('[data-ielt]', b => { const id = b.dataset.ielt!; ideaEls = ideaEls.includes(id) ? ideaEls.filter(x => x !== id) : [...ideaEls, id]; ideaDone = false; render(); });
   root.querySelectorAll<HTMLInputElement>('[data-iline]').forEach(i => i.addEventListener('input', () => { ideaLines[i.dataset.iline!] = i.value; ideaDone = false; }));
   on('[data-bnav]', b => { ideaDrafts[briefIdx] = { els: ideaEls, lines: ideaLines }; const nx = (briefIdx + Number(b.dataset.bnav) + BRIEFS.length) % BRIEFS.length; const dr = ideaDrafts[nx]; ideaEls = dr ? dr.els : ['ins', 'mec']; ideaLines = dr ? dr.lines : {}; briefIdx = (briefIdx + Number(b.dataset.bnav) + BRIEFS.length) % BRIEFS.length; ideaDone = false; render(); });
-  on('[data-iexec]', () => { if (ideaEls.filter(e => (ideaLines[e] ?? '').trim().split(/\s+/).filter(w => w.length > 1).length >= 3).length < 2) return; const sv = getSave(); sv.ideas.push({ brief: BRIEFS[briefIdx].id, lines: { ...ideaLines }, ts: Date.now() }); ideaDone = true; fx = 'crystal';
+  on('[data-iexec]', () => { if (ideaEls.filter(e => okShort(ideaLines[e] ?? '', 2)).length < 2) return; const sv = getSave(); sv.ideas.push({ brief: BRIEFS[briefIdx].id, lines: { ...ideaLines }, ts: Date.now() }); ideaDone = true; fx = 'crystal';
     if (award('idea:' + BRIEFS[briefIdx].id, 15, 3)) reward = { title: 'فكرة اتنفذت', xp: 15, coins: 3, chest: 'chest_purple' }; persist(); render(); });
   // boss
   on('[data-brief]', () => { const t = document.getElementById('bans') as HTMLTextAreaElement | null; if (t) bossSave(curBoss).answers[bossSave(curBoss).stage] = t.value; showBrief = !showBrief; render(); });
   on('[data-bossgo]', () => {
     const t = document.getElementById('bans') as HTMLTextAreaElement; const c = chById(curBoss); const bs = bossSave(curBoss); const sv = getSave(); const n = bossStages(c).stages.length;
     bs.answers[bs.stage] = t.value;
-    if (!okText(t.value) || bs.answers.some((a, i) => i !== bs.stage && i < bs.stage && a && a.trim() === t.value.trim())) { sv.hearts = Math.max(0, sv.hearts - 1); fx = 'dust'; bossMsg = 'إجابة فاضية أو قصيرة أو مكررة من مرحلة قبلها. الحارس مش شايف تفكير فيها (محتاج على الأقل 30 حرف و5 كلمات). خسرت قلب.';
+    if (!okText(t.value, bossStages(c).stages[bs.stage] ?? c.task) || bs.answers.some((a, i) => i !== bs.stage && i < bs.stage && a && a.trim() === t.value.trim())) { sv.hearts = Math.max(0, sv.hearts - 1); fx = 'dust'; bossMsg = 'إجابة فاضية أو قصيرة أو مكررة من مرحلة قبلها. الحارس مش شايف تفكير فيها (محتاج على الأقل 30 حرف و5 كلمات). خسرت قلب.';
       if (sv.hearts === 0) { bs.stage = 0; sv.hearts = MAX_HEARTS; bossMsg = 'القلوب خلصت. هتعيد نفس المستوى ده (البوس) من أول مرحلة فيه، وقلوبك اتجددت. إجاباتك لسه محفوظة تقدر تعدّلها. تقدمك في المستويات اللي قبله ما اتأثرش.'; } }
     else { bs.stage++; fx = bs.stage >= n ? 'burst' : 'slash'; bossMsg = ''; award(`${curBoss}#s${bs.stage}`, 30, 0); }
     persist(); render(); });

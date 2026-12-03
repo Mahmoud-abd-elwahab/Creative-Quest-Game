@@ -44,6 +44,10 @@ Levels unlock in order (w01 to w10); bosses unlock after their realm levels. Hea
 
 - Zone steps (open levels only, saved with the answer, NOT graded): w03 pick the role the message is for; w04 write the two sides of the tension; w05 write a hypothesis plus evidence that would change it; w06 classify sentences as proven product facts vs claims needing proof; w07 write two different routes and pick one to defend; w08 assemble fact + promise + mechanism; w09 order message/product/proof (distinct ranks); w10 pick the client objection and propose a fix. w01/w02 use the evidence tray. Bosses and choice levels have none of these steps.
 
+## What the answer check can and cannot do
+All free-text fields (open levels, boss stages, the capstone, the idea forge, zone-step fields) go through one plausibility check (dev/g1/shell/textcheck.mjs). It rejects: too short, words over 15 characters, repeated characters/phrases/words, keyboard-row mash (Arabic and English), low-variety text, text where fewer than ~40% of the words are recognised (word list = the game's own content + common Egyptian Arabic/English words + marketing jargon), and a near-copy of the prompt.
+It cannot check meaning. Without an AI grader or a human, no rule can tell a real answer from a fluent sentence that says nothing, and a genuine answer full of unusual words may be rejected (rephrase it with simpler words). Treat it as a mash filter, not a grader. XP stays participation.
+
 ## Status
 Content: all items are unreviewed drafts (a small note appears once per realm). 42 original items (unchanged) + 58 candidate items placed exactly by the supplied slot map (03-level-slot-map-100.json). All are unreviewed candidates, not approved and not playtested by learners. Four of the 11 bosses reuse existing boss art (named in the UI).
 Tests: see tests/ (Playwright scripts) and TEST-RESULTS.md.
