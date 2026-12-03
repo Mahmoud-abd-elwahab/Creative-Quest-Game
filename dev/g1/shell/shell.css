@@ -115,3 +115,8 @@ textarea{width:100%;height:120px;border-radius:10px;border:1px solid #475569;bac
 .mf{display:flex;gap:10px;align-items:center;margin:6px 0}.mf span{min-width:150px;font-weight:700}.mf input,.mf select{flex:1;padding:6px 8px;border-radius:8px;border:1px solid #475569;background:#0b1226;color:#fff}
 
 .dis{margin:2px 0 6px;font-size:11px;opacity:.6;color:#cbd5e1}.noref{opacity:.85}[data-bossfinish][disabled]{opacity:.4;cursor:not-allowed}
+
+/* Long options on OBS-01 remain touchable and stay within the question card. */
+.sxr label { flex: 1; }
+.verified-options .sxr { display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; }
+.verified-options .sxr select { width: 100%; min-width: 0; max-width: 100%; min-height: 48px; }

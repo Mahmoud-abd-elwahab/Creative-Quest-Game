@@ -20,26 +20,26 @@ await boxes.nth(n - 1).check(); ok('boss: enabled when all ticked', await fin.is
 await boxes.nth(0).uncheck(); ok('boss: disabled again after unticking', await fin.isDisabled()); await boxes.nth(0).check();
 await fin.click(); await p.waitForTimeout(100); ok('boss: won after all ticked', (await save()).bosses['OBS-05'].won === true);
 // (2) self-review all lowest
-await p.goto(T + '?dev=1&ch=OBS-01'); await p.evaluate(() => localStorage.clear()); await p.goto(T + '?dev=1&ch=OBS-01');
+await p.goto(T + '?dev=1&ch=OBS-02'); await p.evaluate(() => localStorage.clear()); await p.goto(T + '?dev=1&ch=OBS-02');
 await p.fill('#ans', txt); await prep(); await p.click('[data-submit]'); await p.waitForTimeout(80);
 const sel = p.locator('[data-rate]'); const k = await sel.count(); for (let i = 0; i < k; i++) await sel.nth(i).selectOption('0');
 await p.click('[data-confirm]'); await p.waitForTimeout(80);
-let s = await save(); ok('selfreview: all-lowest does not complete', !s.done?.['OBS-01'] && !(s.xp > 0));
+let s = await save(); ok('selfreview: all-lowest does not complete', !s.done?.['OBS-02'] && !(s.xp > 0));
 ok('selfreview: retry nudge shown, review still open', (await p.locator('.submsg').count()) === 1 && await p.locator('[data-confirm]').count() === 1);
 ok('selfreview: mistake journal entry', JSON.stringify(await p.evaluate(() => Object.entries(localStorage).map(e => e[1]))).includes('selfreview'));
-await sel.nth(0).selectOption('1'); await p.click('[data-confirm]'); await p.waitForTimeout(80); s = await save(); ok('selfreview: one partial completes', !!s.done['OBS-01']);
+await sel.nth(0).selectOption('1'); await p.click('[data-confirm]'); await p.waitForTimeout(80); s = await save(); ok('selfreview: one partial completes', !!s.done['OBS-02']);
 // (5) levels without reference
 const order = await p.evaluate(() => window.__cq.order());
 const open = order.filter(l => l.kind === 'open' && !l.boss); const none = [];
 for (const l of open) { await p.goto(T + '?dev=1&ch=' + l.k); await p.waitForTimeout(30); if (!(await p.locator('#ans').count())) continue; await p.fill('#ans', txt); await prep(); await p.click('[data-submit]'); await p.waitForTimeout(40); const hasRef = (await p.locator('.fb.rv h4').allTextContents()).some(t => t.includes('مرجعية')); const note = await p.locator('.noref').count(); if (!hasRef) none.push(l.k); ok('noref: ' + l.k + ' shows ' + (hasRef ? 'reference' : 'plain no-reference note'), hasRef ? note === 0 : note === 1); }
 console.log('open levels without reference:', none.length, none.join(','));
-ok('noref: 24 open levels (items 01-04 of 6 packs) lack a reference', none.length === 24);
+ok('noref: 23 open levels lack a reference', none.length === 23);
 // bosses without a reference show the plain note
 const bossNo = [];
 for (const l of order.filter(x => x.boss)) { await p.goto(T + '?dev=1&boss=' + l.k); await p.evaluate(() => localStorage.clear()); await p.goto(T + '?dev=1&boss=' + l.k); let g = 0; while (await p.locator('[data-bossgo]').count() && g++ < 12) { await p.fill('#bans', txt + ' ' + g + ' كلمة جديدة تماما ' + 'y'.repeat(g)); await p.click('[data-bossgo]'); await p.waitForTimeout(40); }
   const hasRef = (await p.locator('.qbox.rev h4').allTextContents()).some(t => t.includes('مرجعية')); const nn = await p.locator('.qbox.rev .noref').count(); if (!hasRef) bossNo.push(l.k); ok('boss noref: ' + l.k + (hasRef ? ' has reference' : ' plain note'), hasRef ? nn === 0 : nn === 1); }
 console.log('bosses without reference:', bossNo.length, bossNo.join(','));
-ok('24 open levels + ' + bossNo.length + ' bosses = 30 without reference', none.length + bossNo.length === 30);
+ok('23 open levels + ' + bossNo.length + ' bosses = 29 without reference', none.length + bossNo.length === 29);
 
 // (4) hearts refill on boss entry
 await p.goto(T + '?view=realms'); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('creative-quest-shell-save-v2')); s.hearts = 1; localStorage.setItem('creative-quest-shell-save-v2', JSON.stringify(s)); });

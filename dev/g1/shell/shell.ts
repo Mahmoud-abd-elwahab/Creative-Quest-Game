@@ -1,7 +1,8 @@
 import type { RealmId } from './data';
 import { REALMS, STATS, ELEMENTS, SKILLS, EDGES, type Realm } from './data';
 import { CHALLENGES, byRealm } from './content';
-import { getSave, persist, award, levelOf, XP_PER_LEVEL, MAX_HEARTS, resetAll } from './save';
+import { LIBRARY_NOTEBOOK_ID } from './library-notebook';
+import { getSave, persist, award, levelOf, XP_PER_LEVEL, MAX_HEARTS, resetAll, reconcileLibraryNotebook } from './save';
 import { ORDER, lockInfo, nextOpen, levelsOf, stats as lvStats, type Level } from './levels';
 import { splitStages, BOSS_ART } from './boss';
 import { GALLERY } from './gallery';
@@ -284,8 +285,8 @@ function challengeView(): string {
   const L = curLevel(); if (!L) { view = 'levels'; return levelsView(); } const c = L.ch; const sv = getSave();
   const bg = `<div class="chbg" style="background-image:linear-gradient(#0a0f2ab8,#0a0f2af0),url(${bgFor(L.world, L.n)})"></div>`;
   if (!c) return `<div class="view panelbg chal">${bg}<button class="back" data-go="wback">◂ رجوع</button><h2>مستوى ${L.n} · ${WORLD_AR[L.world]} <small>${L.key}</small></h2><div class="cardx">${img('rewards/scroll.webp', 56)}<p class="scn"><b>مكان محجوز (Placeholder).</b> المستوى ده لسه مفيهوش محتوى. هيتملى من دفعات محتوى جاية. مفيش XP عليه.</p></div></div>`;
-  const st = c.struct; const done = !!sv.done[c.id]; const att = attempts[c.id] ?? 0; const show = att >= 3 && !submitted;
-  const body = st ? `<div class="sx">${st.items.map((it, i) => `<div class="sxr"><span>${esc(it.label)}</span><select data-sel="${i}"><option value="">اختار…</option>${st.options.map(o => `<option ${picks[i] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>${submitted ? '<i class="okm">✓</i>' : wrong[i] === true ? '<i class="nom">✗ مش صح</i>' : wrong[i] === false ? '<i class="okm">✓</i>' : ''}${show ? `<small class="shw">الصح: ${esc(st.key[i])}</small>` : ''}</div>`).join('')}</div>`
+  const st = c.struct; const done = !!sv.done[c.id]; const att = attempts[c.id] ?? 0; const show = att >= 3 && !submitted && c.id !== LIBRARY_NOTEBOOK_ID;
+  const body = st ? `<div class="sx ${c.id === LIBRARY_NOTEBOOK_ID ? 'verified-options' : ''}">${st.items.map((it, i) => `<div class="sxr"><label for="cq-select-${i}">${esc(it.label)}</label><select id="cq-select-${i}" data-sel="${i}" ${submitted ? 'disabled' : ''}><option value="">اختار…</option>${(it.options ?? st.options).map(o => `<option ${picks[i] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>${submitted ? '<i class="okm">✓</i>' : wrong[i] === true ? '<i class="nom">✗ مش صح</i>' : wrong[i] === false ? '<i class="okm">✓</i>' : ''}${show ? `<small class="shw">الصح: ${esc(st.key[i])}</small>` : ''}</div>`).join('')}</div>`
     : c.multi ? `<div class="sx multi"><p class="note">اختار ${c.multi.count} بالظبط.</p>${c.multi.options.map(o => `<label class="mo"><input type="checkbox" data-multi="${esc(o)}" ${picks.includes(o) ? 'checked' : ''} ${submitted ? 'disabled' : ''}> ${esc(o)}</label>`).join('')}${show ? `<small class="shw">الصح: ${c.multi.key.map(esc).join(' | ')}</small>` : ''}</div>`
     : `<textarea id="ans" ${reviewing || submitted ? 'readonly' : ''} placeholder="اكتب إجابتك هنا…">${esc((sv.answers[c.id] ?? [])[0] ?? picks[0] ?? '')}</textarea>`;
   const det = !!(st || c.multi);
@@ -299,8 +300,8 @@ function challengeView(): string {
   const after = submitted ? `<div class="fb"><h4>${det ? 'إجابة صح' : 'خلّصت المراجعة الذاتية'}</h4>${fbTxt}${c.reference && !det ? `<h4>إجابة مرجعية</h4><p>${esc(c.reference)}</p>` : !det ? `<p class="note noref">مفيش إجابة مرجعية للمستوى ده. قيّم نفسك على المعايير بس، ومفيش حاجة تقارن بيها.</p>` : ''}${c.traps.length ? `<h4>فخاخ شائعة</h4>${c.traps.map(t => `<p>• ${esc(t)}</p>`).join('')}` : ''}
     <p class="note">${det ? 'الإجابة اتصححت تلقائيًا لأن ليها مفتاح واحد.' : 'تقييم ذاتي فقط. مفيش تصحيح آلي للكتابة الحرة، والـXP مشاركة مش دليل إتقان.'}</p></div>` : '';
   return `<div class="view panelbg chal">${bg}<button class="back" data-go="wback">◂ رجوع</button><h2>${c.title} <small>${c.id} · ${c.author === 'assistant' ? 'مسودة المساعد (مش من الحزمة)' : c.status === 'draft' ? 'مسودة' : 'مرشح'}${done ? ' · خلصته ✓' : ''}</small></h2>
-    ${mentor(L.n, submitted ? 'كويس. راجع نفسك على المعايير تحت.' : 'اقرا السيناريو كويس وبعدين رد.')}
-    <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${tray}${mbox}${body}
+    ${mentor(L.n, submitted ? (det ? 'إجابتك صحيحة.' : 'كويس. راجع نفسك على المعايير تحت.') : 'اقرا السيناريو كويس وبعدين رد.')}
+    <div class="cardx"><p class="scn">${c.scenario}</p><p class="task"><b>المطلوب:</b> ${c.task}</p>${c.id === LIBRARY_NOTEBOOK_ID && sv.libraryNotebookPreviouslyRewarded && !submitted ? '<p class="note">لو كنت خلّصته بالمراجعة الذاتية، جاوب النسخة المصححة عشان يتسجل النجاح. مكافأتك القديمة مش هتتكرر ولا هتتخصم.</p>' : ''}${tray}${mbox}${body}
     ${subMsg && !submitted ? `<p class="submsg" role="alert">${subMsg}</p>` : ''}${hintTxt}${hl >= 2 && !submitted && c.criteria.length ? `<p class="hnt">ركّز على المعايير دي: ${c.criteria.map(esc).join(' · ')}</p>` : ''}${submitted || reviewing ? '' : `<div class="brow"><button class="exec2" data-submit="1">تسليم</button>${c.hint && hl < 2 ? `<button class="back" data-hint="1">تلميح ${hl + 1}/2</button>` : ''}</div>`}${review}${after}</div>${rewardHtml()}</div>`;
 }
 // ---------- gallery ----------
@@ -393,7 +394,7 @@ function render(): void {
     try { const j = JSON.parse(await f.text()); const num = (x: unknown) => typeof x === 'number' && isFinite(x) && x >= 0;
       if (j?.v !== 2 || typeof j.done !== 'object' || j.done === null || !num(j.xp) || !num(j.coins)) throw new Error('bad'); 
       if (!confirm('الاستيراد هيستبدل تقدمك الحالي. تكمل؟')) return;
-      const cur = getSave(); Object.assign(cur, { done: j.done, xp: j.xp, coins: j.coins, hearts: num(j.hearts) ? Math.min(MAX_HEARTS, j.hearts) : MAX_HEARTS, bosses: j.bosses ?? {}, answers: j.answers ?? {}, ideas: Array.isArray(j.ideas) ? j.ideas : [], journal: Array.isArray(j.journal) ? j.journal : [] }); persist(); setMsg = 'اتستورد التقدم.'; }
+      const cur = getSave(); Object.assign(cur, { done: j.done, xp: j.xp, coins: j.coins, hearts: num(j.hearts) ? Math.min(MAX_HEARTS, j.hearts) : MAX_HEARTS, bosses: j.bosses ?? {}, answers: j.answers ?? {}, ideas: Array.isArray(j.ideas) ? j.ideas : [], journal: Array.isArray(j.journal) ? j.journal : [], libraryNotebookPreviouslyRewarded: j.libraryNotebookPreviouslyRewarded === true ? true : undefined }); reconcileLibraryNotebook(cur); persist(); setMsg = 'اتستورد التقدم.'; }
     catch { setMsg = 'الملف مش صالح. ما اتغيّرش حاجة.'; } render(); });
   on('[data-gtab]', b => { gTab = b.dataset.gtab!; render(); });
   on('[data-rclose]', () => { reward = null; render(); });
@@ -407,7 +408,7 @@ function render(): void {
   root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-mf]').forEach(e => e.addEventListener('input', () => { (mech[curId] ??= [])[Number(e.dataset.mf)] = e.value; }));
   on('[data-revise]', () => { reviewing = false; render(); });
   const finish = (c0: NonNullable<ReturnType<typeof curLevel>>['ch'] & object, fb: string) => { lastFb = fb; submitted = true; reviewing = false; const sv = getSave(); sv.answers[curId] = [...picks]; const first = award(curId, 20, 5); persist(); if (first) reward = { title: 'خلصت التحدي', xp: 20, coins: 5, chest: 'chest_wood' }; void c0; render(); };
-  on('[data-confirm]', () => { const c0 = curLevel()?.ch; if (!c0) return; if (c0.criteria.some((_, i) => !(ratings[i] >= 0))) { subMsg = 'قيّم كل المعايير الأول.'; render(); return; }
+  on('[data-confirm]', () => { const c0 = curLevel()?.ch; if (!c0 || c0.struct || c0.multi) return; if (c0.criteria.some((_, i) => !(ratings[i] >= 0))) { subMsg = 'قيّم كل المعايير الأول.'; render(); return; }
     if (!c0.criteria.some((_, i) => ratings[i] >= 1)) { logMistake(c0.id, 'selfreview', 'قيّمت كل المعايير "مش متحقق". المستوى ما خلصش'); persist(); subMsg = 'كل المعايير "مش متحقق"؟ ده معناه إن الإجابة محتاجة شغل. عدّل إجابتك وجرّب تاني، أو لو فيه معيار اتحقق جزئيًا غيّر تقييمه.'; render(); return; }
     const avg = c0.criteria.reduce((t, _, i) => t + ratings[i], 0) / c0.criteria.length; sv0().answers[curId + '#review'] = ratings.map(String); subMsg = ''; finish(c0, avg >= 1.5 ? 'strong' : avg >= .8 ? 'partial' : 'weak'); });
   on('[data-submit]', () => { const c0 = curLevel()?.ch; if (!c0) return; const ta = document.getElementById('ans') as HTMLTextAreaElement | null; if (ta) picks[0] = ta.value;
@@ -451,4 +452,4 @@ function render(): void {
   if (DEV && q.get('ch')) { curId = q.get('ch')!; view = 'challenge'; if (q.get('done')) { submitted = true; picks = ['B', 'Unverified', 'Z']; } } if (q.get('tab')) gTab = q.get('tab')!; }
 fit(); render();
 void stage; void lvStats; void mapView;
-(window as unknown as { __cq: unknown }).__cq = { order: () => ORDER.map(l => ({ k: l.key, boss: l.boss, ph: l.placeholder, kind: l.ch ? (l.ch.struct ? 'select' : l.ch.multi ? 'multi' : 'open') : 'none', key: l.ch?.struct?.key ?? l.ch?.multi?.key, n: l.ch?.criteria.length })), dev: DEV };
+if (__CQ_DEV__) (window as unknown as { __cq: unknown }).__cq = { order: () => ORDER.map(l => ({ k: l.key, boss: l.boss, ph: l.placeholder, kind: l.ch ? (l.ch.struct ? 'select' : l.ch.multi ? 'multi' : 'open') : 'none', key: l.ch?.struct?.key ?? l.ch?.multi?.key, n: l.ch?.criteria.length })), dev: DEV };

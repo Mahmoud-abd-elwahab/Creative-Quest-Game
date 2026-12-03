@@ -2,7 +2,7 @@ import { chromium } from '/tmp/cq/node_modules/playwright/index.mjs';
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 let n=0; const ok=(c,m)=>{console.log(c?'PASS':'FAIL',m); if(!c)n++;};
 const U='file:///tmp/cq/dist/shell-test/index.html'; const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs=[]; p.on('pageerror',e=>errs.push(String(e))); p.on('dialog',d=>d.accept());
-await p.goto(U+'?dev=1&ch=OBS-01'); await p.fill('#ans','<img src=x onerror=window.__x=1> نص فيه كلام كفاية للاختبار هنا'); await p.click('[data-submit]'); await p.waitForTimeout(150);
+await p.goto(U+'?dev=1&ch=OBS-02'); await p.fill('#ans','<img src=x onerror=window.__x=1> نص فيه كلام كفاية للاختبار هنا'); await p.click('[data-submit]'); await p.waitForTimeout(150);
 ok(await p.evaluate(()=>window.__x)!==1 && await p.locator('#ans img').count()===0,'XSS text stays text');
 ok(await p.locator('.side [data-soon], .side button').count()===5 && await p.locator('[data-soon]').count()===0,'no dead menu buttons (5 side buttons, no data-soon)');
 await p.click('.gear'); await p.waitForTimeout(100); ok(await p.locator('[data-export]').count()===1,'settings opens');

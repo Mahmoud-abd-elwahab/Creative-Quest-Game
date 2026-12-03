@@ -13,14 +13,14 @@ await p.goto(U+'?dev=1&ch=CQ-NEW-W01-08'); await p.click('[data-hint]'); ok(awai
 await p.goto(U+'?view=journal'); ok((await p.locator('.jrn li').count())>=2,'journal lists entries');
 await p.screenshot({path:'/downloads/shots/j_journal.png'});
 // peak after finishing everything: fake save with all done
-await p.evaluate(async()=>{const ks=__cq.order().map(l=>l.k); const sv=JSON.parse(localStorage.getItem('creative-quest-shell-save-v2')); sv.done={}; ks.forEach(k=>sv.done[k]=1); localStorage.setItem('creative-quest-shell-save-v2',JSON.stringify(sv));});
+await p.evaluate(async()=>{const ks=__cq.order().map(l=>l.k); const sv=JSON.parse(localStorage.getItem('creative-quest-shell-save-v2')); sv.done={}; sv.answers['OBS-01']=__cq.order().find(l=>l.k==='OBS-01').key; ks.forEach(k=>sv.done[k]=1); localStorage.setItem('creative-quest-shell-save-v2',JSON.stringify(sv));});
 await p.goto(U+'?view=peak'); ok(await p.locator('#peakans').count()===1,'peak opens when all done');
 await p.fill('#peakans','قصير'); await p.click('[data-peak]'); s=await st(); ok(!s.done.peak,'trivial capstone blocked');
 await p.fill('#peakans','أقوى إجابة كتبتها كانت في مستوى الملاحظة لأنها فصلت بين الدليل والافتراض بوضوح، والمعيار الضعيف عندي هو حدود المصدر وهراجعه بتجربة صغيرة في مشروع حقيقي'); await p.click('[data-peak]'); await p.waitForTimeout(100); s=await st(); ok(!!s.done.peak&&s.xp>=150,'capstone completes once with xp');
 await p.screenshot({path:'/downloads/shots/j_peak.png'});
 // walk: peak spot message
 await p.goto(U); await p.evaluate(()=>{__walk.set(740,190)}); await p.waitForTimeout(150); ok((await p.evaluate(()=>__walk.near()))==='peak','near peak');
-await p.goto(U+'?dev=1&ch=OBS-01'); await p.evaluate(()=>localStorage.clear()); await p.goto(U+'?dev=1&ch=OBS-01'); ok(await p.locator('.tg').count()>=2,'evidence tray shown in w01');
+await p.goto(U+'?dev=1&ch=OBS-02'); await p.evaluate(()=>localStorage.clear()); await p.goto(U+'?dev=1&ch=OBS-02'); ok(await p.locator('.tg').count()>=2,'evidence tray shown in w01');
 await p.fill('#ans','ده رد حقيقي فيه كلام كفاية عن الموقف ده'); await p.click('[data-submit]'); ok(await p.locator('.submsg').count()===1&&await p.locator('[data-confirm]').count()===0,'no evidence tag -> blocked');
 await p.locator('.tg').first().click(); await p.click('[data-submit]'); ok(await p.locator('[data-confirm]').count()===1,'with evidence tag -> goes to self-review');
 await p.screenshot({path:'/downloads/shots/j_tray.png'});

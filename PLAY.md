@@ -47,3 +47,9 @@ Levels unlock in order (w01 to w10); bosses unlock after their realm levels. Hea
 ## Status
 Content: all items are unreviewed drafts (a small note appears once per realm). 42 original items (unchanged) + 58 candidate items placed exactly by the supplied slot map (03-level-slot-map-100.json). All are unreviewed candidates, not approved and not playtested by learners. Four of the 11 bosses reuse existing boss art (named in the UI).
 Tests: see tests/ (Playwright scripts) and TEST-RESULTS.md.
+
+## Verified answer trial: Library Notebook (OBS-01)
+
+Choose the two observations the records actually support, one explicitly tentative explanation and the follow-up that can test it. All four choices must be correct together to complete the level and unlock the next one. A wrong or missing choice grants no reward. This applies only to OBS-01; open-text exercises elsewhere still use self-review, not automatic semantic assessment.
+
+If an earlier save completed OBS-01 by self-review, verify it once with the new exercise. Historical XP/coins and the rest of the save are retained; its old reward is not granted again.
