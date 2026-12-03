@@ -120,3 +120,22 @@ textarea{width:100%;height:120px;border-radius:10px;border:1px solid #475569;bac
 .sxr label { flex: 1; }
 .verified-options .sxr { display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; }
 .verified-options .sxr select { width: 100%; min-width: 0; max-width: 100%; min-height: 48px; }
+
+/* 2.5D visual layer; keep touch targets and map coordinates unscaled by depth. */
+.wscene[data-map-depth]{isolation:isolate}
+.wscene[data-map-depth] .whero{transform-origin:50% 100%;filter:drop-shadow(2px 1px 1px #1228319c)}
+.wfeet{position:absolute;top:0;left:0;width:58px;height:24px;z-index:2;pointer-events:none;transform-origin:50% 100%;background:radial-gradient(ellipse,#081820a8 18%,#08182000 68%)}
+.wscene[data-map-depth] .wlab{z-index:800;border:1px solid var(--c);border-radius:9px;background:#102b35f2;box-shadow:0 3px 0 #06181fc9,0 5px 13px #06181f65}
+.wscene[data-map-depth] .door{border-radius:46% 46% 14% 14%/34% 34% 14% 14%;background:linear-gradient(135deg,#447080 0%,#192d43 47%,#142231 100%);border-color:var(--c);box-shadow:inset 2px 2px 0 #ffffff48,inset -4px -6px 0 #0005,4px 8px 0 #17272e,9px 13px 9px #0a191b72}
+.wscene[data-map-depth] .door.done{background:linear-gradient(145deg,#387956,#123a36)}
+.wscene[data-map-depth] .door.locked{background:linear-gradient(145deg,#485965,#242e3b);border-color:#8394a3;opacity:.84}
+.wscene[data-map-depth] .door.next{animation:none;background:linear-gradient(145deg,#5a7183,#234263);border-color:#fee3a5;box-shadow:inset 2px 2px 0 #ffffff72,inset -4px -6px 0 #0005,4px 8px 0 #213a43,0 0 0 5px #ffd98855}
+.wscene[data-map-depth] .door.bs{border-color:#e2aa58}
+.wscene[data-map-depth] .door.exit{border-color:#a1b7ba}
+.wscene[data-map-depth] .door small{bottom:-22px;background:#122832;border-radius:3px;padding:0 4px}
+.wguide{display:none}
+.dpad button{display:grid;place-items:center}
+.dpad button i{display:block;width:0;height:0;border:10px solid transparent;border-top:0;border-bottom-color:currentColor;border-bottom-width:16px}
+.dpad .d-down i{transform:rotate(180deg)}.dpad .d-left i{transform:rotate(-90deg)}.dpad .d-right i{transform:rotate(90deg)}
+.pt .wguide{box-sizing:border-box;display:grid;gap:5px;position:absolute;top:564px;right:24px;left:24px;padding:22px 26px;background:linear-gradient(135deg,#153039,#10222e);border:1px solid #769689;border-radius:18px;text-align:right;direction:rtl;color:#e6efe5}
+.wguide .wgcap{font-size:17px;color:#ffdc96;font-weight:800}.wguide b{font-size:27px;color:#fff}.wguide span{font-size:17px;color:#b9dacf}.wguide p{font-size:18px;margin:6px 0 0;line-height:1.6}

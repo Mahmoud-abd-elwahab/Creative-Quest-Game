@@ -5,7 +5,8 @@ import { levelsOf } from './levels';
 import { lockInfo, nextOpen } from './levels';
 import { getSave } from './save';
 import { asset, WORLD_AR, WORLD_NAMES } from './assets';
-import { icon, island, peak, scenery } from './art';
+import { icon, island, peak } from './art';
+import { depthBackdrop, sandstoneRoute, realmTerrace } from './depth-map';
 
 type Dir = 'up' | 'down' | 'left' | 'right';
 interface Spot { id: string; x: number; y: number; r: number; label: string; kind: 'realm' | 'peak' | 'npc' | 'exit' | 'door'; key?: string }
@@ -44,11 +45,16 @@ export function walkView(ctx: WalkCtx): string {
   const S = spots();
   let bg = '', items = '', title = '';
   if (walk.zone === 'world') {
-    const order = ['observation', 'insight', 'strategy', 'ideation', 'execution', 'peak'];
-    const pts = order.map(k => `${POS[k][0]},${POS[k][1] + 60}`).join(' ');
+    const node = (k: keyof typeof POS) => `${POS[k][0]},${POS[k][1] + 60}`;
+    const routes = [
+      [node('observation'), '560,575', '560,465', node('ideation'), '900,465', '900,575', node('execution')],
+      [node('insight'), '560,330', '560,465'],
+      [node('strategy'), '900,330', '900,465'],
+      [node('peak'), '740,465'],
+    ];
     const isl = REALMS.map(r => { const [x, y, s] = POS[r.id]; return `<g class="isl" transform="translate(${x} ${y}) scale(${s})">${island(r.id)}</g>`; }).join('');
     const [px, py, ps] = POS.peak;
-    bg = `<svg viewBox="0 0 1280 720" class="bg">${scenery()}<polyline points="${pts}" fill="none" stroke="#f5e6b8" stroke-width="9" stroke-dasharray="2 14" stroke-linecap="round" opacity=".9"/>${isl}<g class="isl" transform="translate(${px} ${py}) scale(${ps})" opacity=".92">${peak()}</g></svg>`;
+    bg = `<svg viewBox="0 0 1280 720" class="bg">${depthBackdrop()}${routes.map(r => sandstoneRoute(r.join(' '))).join('')}${isl}<g class="isl" transform="translate(${px} ${py}) scale(${ps})" opacity=".92">${peak()}</g></svg>`;
     items = REALMS.map(r => { const [x, y] = POS[r.id]; const rd = r.worlds.flatMap(w => levelsOf(w)); const d = rd.filter(l => getSave().done[l.key]).length;
       return `<div class="wlab" style="left:${x}px;top:${y + 78}px;--c:${r.color}"><b>${r.ar}</b><small dir="ltr">${d} / ${rd.length}</small></div>`; }).join('')
       + `<div class="wlab lk" style="left:${POS.peak[0]}px;top:${POS.peak[1] + 80}px;--c:#c4b5fd"><b>قمة الإبداع</b><small>${ctx.peakLeft() > 0 ? 'مقفولة · فاضل ' + ctx.peakLeft() : 'مفتوحة'}</small></div>`
@@ -56,21 +62,24 @@ export function walkView(ctx: WalkCtx): string {
     title = 'امشي بالبطل لأي عالم واضغط زر الفعل';
   } else {
     const r = REALMS.find(x => x.id === walk.zone)!;
-    bg = `<svg viewBox="0 0 1280 720" class="bg">${scenery()}<rect x="200" y="140" width="1060" height="570" rx="26" fill="${r.color}" opacity=".16"/><rect x="200" y="140" width="1060" height="570" rx="26" fill="none" stroke="${r.color}" stroke-width="3" opacity=".7"/>
-      ${[300, 540].map(y => `<rect x="300" y="${y - 6}" width="960" height="12" rx="6" fill="#f5e6b8" opacity=".5"/>`).join('')}</svg>`;
+    bg = `<svg viewBox="0 0 1280 720" class="bg">${depthBackdrop()}<rect x="213" y="150" width="1035" height="535" rx="22" fill="${r.color}" opacity=".12"/>
+      ${[300, 540].map(realmTerrace).join('')}</svg>`;
     items = r.worlds.map((w, wi) => `<div class="wlane" style="top:${(wi === 0 ? 300 : 540) - 92}px;--c:${r.color}">${WORLD_AR[w]} · ${WORLD_NAMES[w]}</div>`).join('');
     items += S.filter(s => s.kind === 'door').map(s => { const L = levelsOf(s.key!.split('-')[0] && r.worlds.find(w => levelsOf(w).some(l => l.key === s.key))!).find(l => l.key === s.key)!; const st = state(s.key!, ctx.dev);
-      return `<div class="door ${st} ${L.boss ? 'bs' : ''}" style="left:${s.x}px;top:${s.y}px;--c:${r.color}"><i>${st === 'locked' ? icon('lock', '#e5e7eb', 22) : st === 'done' ? icon('check', '#fff', 22) : L.boss ? '★' : L.n}</i>${L.boss && st !== 'locked' && st !== 'done' ? '' : ''}<small>${L.n}</small></div>`; }).join('');
-    items += `<div class="door exit" style="left:250px;top:420px"><i>◂</i><small>خروج</small></div>`;
+      return `<div class="door ${st} ${L.boss ? 'bs' : ''}" style="left:${s.x}px;top:${s.y}px;--c:${r.color};z-index:${s.y}"><i>${st === 'locked' ? icon('lock', '#e5e7eb', 22) : st === 'done' ? icon('check', '#fff', 22) : L.boss ? '★' : L.n}</i>${L.boss && st !== 'locked' && st !== 'done' ? '' : ''}<small>${L.n}</small></div>`; }).join('');
+    items += `<div class="door exit" style="left:250px;top:420px;z-index:420"><i>◂</i><small>خروج</small></div>`;
     title = `${r.ar}: امشي لباب المستوى واضغط زر الفعل`;
   }
-  const dpad = `<div class="dpad" aria-label="تحكم">${(['up', 'left', 'down', 'right'] as Dir[]).map(d => `<button data-wd="${d}" class="d-${d}" aria-label="${d}">${{ up: '▲', down: '▼', left: '◀', right: '▶' }[d]}</button>`).join('')}</div><button class="abtn" data-wact="1" aria-label="فعل">فعل<br><small>E / Space</small></button>`;
-  return `<div class="view walkv"><div class="wscene">${bg}${items}<div class="whero" id="whero"></div><div class="wprompt" id="wprompt"></div><div class="wtoast" id="wtoast"></div></div><div class="wtitle">${title}</div>${walk.zone !== 'world' ? '<button class="wlist" data-go="levels">قائمة المستويات</button>' : ''}${dpad}</div>`;
+  const directionLabels: Record<Dir,string> = { up: 'فوق', left: 'شمال', down: 'تحت', right: 'يمين' };
+  const dpad = `<div class="dpad" aria-label="تحكم">${(['up', 'left', 'down', 'right'] as Dir[]).map(d => `<button data-wd="${d}" class="d-${d}" aria-label="${directionLabels[d]}"><i aria-hidden="true"></i></button>`).join('')}</div><button class="abtn" data-wact="1" aria-label="فعل">فعل<br><small>E / Space</small></button>`;
+  const next = nextOpen(sv.done);
+  const guide = `<aside class="wguide"><div class="wgcap">وجهتك الجاية</div><b>${next?.ch?.title ?? 'قمة الإبداع'}</b><span>${next ? WORLD_AR[next.world] : 'خلصت كل المستويات'}</span><p>${walk.zone === 'world' ? 'حرّك البطل لحد بوابة العالم. لما اسم البوابة يظهر، اضغط «فعل».' : 'قرب من الباب المضيء واضغط «فعل»، أو افتح قائمة المستويات.'}</p></aside>`;
+  return `<div class="view walkv"><div class="wscene" data-map-depth="2.5d">${bg}${items}<div class="wfeet" id="wfeet" aria-hidden="true"></div><div class="whero" id="whero"></div><div class="wprompt" id="wprompt"></div><div class="wtoast" id="wtoast"></div></div><div class="wtitle">${title}</div>${walk.zone !== 'world' ? '<button class="wlist" data-go="levels">قائمة المستويات</button>' : ''}${guide}${dpad}</div>`;
 }
 
 export function startWalk(ctx: WalkCtx): void {
-  const el = document.getElementById('whero'); const pr = document.getElementById('wprompt'); const tt = document.getElementById('wtoast');
-  if (!el || !pr || !tt) return;
+  const el = document.getElementById('whero'); const feet = document.getElementById('wfeet'); const pr = document.getElementById('wprompt'); const tt = document.getElementById('wtoast');
+  if (!el || !feet || !pr || !tt) return;
   const S = spots(); const held = new Set<Dir>(); let last = performance.now(), fr = 0, ft = 0;
   const sheet = (d: Dir) => asset(`hero/px_${d}.webp`) ?? '';
   const near = (): Spot | undefined => S.filter(s => Math.hypot(walk.x - s.x, walk.y - s.y) < s.r + 10).sort((a, b) => Math.hypot(walk.x - a.x, walk.y - a.y) - Math.hypot(walk.x - b.x, walk.y - b.y))[0];
@@ -90,19 +99,23 @@ export function startWalk(ctx: WalkCtx): void {
     else if (down && !e.repeat && (e.key === 'e' || e.key === 'E' || e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); act(); }
   };
   const kd = (e: KeyboardEvent) => key(e, true), ku = (e: KeyboardEvent) => key(e, false);
-  addEventListener('keydown', kd); addEventListener('keyup', ku);
+  const release = () => held.clear();
+  addEventListener('keydown', kd); addEventListener('keyup', ku); addEventListener('blur', release);
+  document.addEventListener('visibilitychange', release);
   document.querySelectorAll<HTMLElement>('[data-wd]').forEach(b => { const d = b.dataset.wd as Dir;
     b.addEventListener('pointerdown', e => { e.preventDefault(); held.add(d); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, () => held.delete(d))); });
   document.querySelector('[data-wact]')?.addEventListener('click', act);
   (window as unknown as { __walk: unknown }).__walk = { held, act, state: walk, near: () => near()?.id, set: (x: number, y: number) => { walk.x = x; walk.y = y; }, say };
   const loop = (t: number) => {
-    if (!el.isConnected || document.documentElement.dataset.view !== 'map') { removeEventListener('keydown', kd); removeEventListener('keyup', ku); return; }
+    if (!el.isConnected || document.documentElement.dataset.view !== 'map') { removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('blur', release); document.removeEventListener('visibilitychange', release); return; }
     const dt = Math.min(.05, (t - last) / 1000); last = t;
     let dx = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0), dy = (held.has('down') ? 1 : 0) - (held.has('up') ? 1 : 0);
     const mv = dx || dy;
     if (mv) { const n = Math.hypot(dx, dy); walk.x = Math.min(BOUNDS.x1, Math.max(BOUNDS.x0, walk.x + dx / n * 270 * dt)); walk.y = Math.min(BOUNDS.y1, Math.max(BOUNDS.y0, walk.y + dy / n * 270 * dt));
       walk.dir = dx ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); ft += dt; if (ft > .1) { ft = 0; fr = (fr + 1) % 8; } } else { fr = 0; ft = 0; }
-    el.style.cssText = `left:${walk.x - FW / 2}px;top:${walk.y - FH}px;width:${FW}px;height:${FH}px;background:url(${sheet(walk.dir)}) ${-fr * FW}px 0/${FW * 8}px ${FH}px no-repeat;z-index:${Math.round(walk.y)}`;
+    const scale = .89 + .19 * Math.max(0, Math.min(1, (walk.y - 150) / 550));
+    feet.style.transform = `translate(${walk.x - 29}px,${walk.y - 12}px) scale(${scale})`;
+    el.style.cssText = `left:${walk.x - FW / 2}px;top:${walk.y - FH}px;width:${FW}px;height:${FH}px;background:url(${sheet(walk.dir)}) ${-fr * FW}px 0/${FW * 8}px ${FH}px no-repeat;z-index:${Math.round(walk.y)};transform:scale(${scale})`;
     const s = near(); pr.textContent = s ? `[E] ${s.label}` : ''; pr.style.display = s ? 'block' : 'none'; pr.style.left = `${walk.x}px`; pr.style.top = `${walk.y - FH - 34}px`;
     if (toastT > 0) { toastT -= dt; tt.textContent = toast; tt.style.display = 'block'; } else tt.style.display = 'none';
     requestAnimationFrame(loop);

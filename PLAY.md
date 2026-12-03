@@ -53,3 +53,6 @@ Tests: see tests/ (Playwright scripts) and TEST-RESULTS.md.
 Choose the two observations the records actually support, one explicitly tentative explanation and the follow-up that can test it. All four choices must be correct together to complete the level and unlock the next one. A wrong or missing choice grants no reward. This applies only to OBS-01; open-text exercises elsewhere still use self-review, not automatic semantic assessment.
 
 If an earlier save completed OBS-01 by self-review, verify it once with the new exercise. Historical XP/coins and the rest of the save are retained; its old reward is not granted again.
+
+## Hosted 2.5D beta and rollback
+The GitHub Pages root opens the modern beta in `play/`. The old v0.4 game is still accessible as `legacy.html` and uses its original save key. The modern shell does not convert it to the newer save format. Progress is local to the exact origin: a rawcdn preview and the official Pages address do not share saves. Use in-game settings → export/import to move a shell save. The retired legacy worker deletes only its own cache.
