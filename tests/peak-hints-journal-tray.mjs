@@ -1,7 +1,7 @@
 import { chromium } from '/tmp/cq/node_modules/playwright/index.mjs';
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }); const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 const errs=[]; p.on('pageerror',e=>errs.push(String(e))); let n=0; const ok=(c,m)=>{console.log(c?'PASS':'FAIL',m); if(!c)n++;};
-const U='file:///tmp/cq/dist/shell/index.html'; const st=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('creative-quest-shell-save-v2')||'{}'));
+const U='file:///tmp/cq/dist/shell-test/index.html'; const st=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('creative-quest-shell-save-v2')||'{}'));
 await p.goto(U); await p.evaluate(()=>localStorage.clear());
 // peak locked
 await p.goto(U+'?view=peak'); ok((await p.locator('.cardx').textContent()).includes('مقفولة')||(await p.locator('.cardx').textContent()).includes('فاضل'),'peak locked on fresh save');

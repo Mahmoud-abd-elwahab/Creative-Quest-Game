@@ -1,7 +1,7 @@
 import { chromium } from '/tmp/cq/node_modules/playwright/index.mjs';
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }); const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 let n=0; const ok=(c,m)=>{console.log(c?'PASS':'FAIL',m); if(!c)n++;};
-const U='file:///tmp/cq/dist/shell/index.html';
+const U='file:///tmp/cq/dist/shell-test/index.html';
 const st=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('creative-quest-shell-save-v2')||'{}'));
 const tryIt=async(txt)=>{await p.goto(U+'?dev=1&ch=OBS-01'); await p.evaluate(()=>localStorage.clear()); await p.goto(U+'?dev=1&ch=OBS-01'); if(txt!==null) await p.fill('#ans',txt); if(txt&&txt.length>30&&await p.locator('.tg').count()) { const ta=await p.locator('.tg').count(); await p.locator('.tg').first().click(); await p.fill('#ans',txt); } await p.click('[data-submit]'); await p.waitForTimeout(150); const s=await st(); return {xp:s.xp||0, done:Object.keys(s.done||{}).length, msg:await p.locator('.submsg').count(), rew:await p.locator('[data-rclose]').count(), fb:await p.locator('.fb').count()};};
 for (const [name,t] of [['empty',''],['spaces','     '],['short','تمام'],['gibberish','ااااااااااااااااااااااااااااااااااااا'],['two words','كلمتين طويلتين']]) { const r=await tryIt(t); ok(r.xp===0&&r.done===0&&r.msg===1&&r.rew===0&&r.fb===0, name+' blocked '+JSON.stringify(r)); }

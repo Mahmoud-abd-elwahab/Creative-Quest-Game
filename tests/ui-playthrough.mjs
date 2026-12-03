@@ -2,7 +2,7 @@ import { chromium } from '/tmp/cq/node_modules/playwright/index.mjs';
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('requestfailed', r => errs.push('FAIL ' + r.url()));
-const U = 'file:///tmp/cq/dist/shell/index.html';
+const U = 'file:///tmp/cq/dist/shell-test/index.html';
 let pass = 0, fail = 0; const bad = []; const ok = (n, c) => { c ? pass++ : (fail++, bad.push(n)); console.log(c ? 'PASS' : 'FAIL', n); };
 const S = n => p.screenshot({ path: `/downloads/shots/${n}.png` });
 const save = () => p.evaluate(() => JSON.parse(localStorage.getItem('creative-quest-shell-save-v2') || '{}'));
@@ -34,7 +34,7 @@ for (const r of realms) {
         const sv = await save(); ok('0 hearts: hearts refilled to 4', sv.hearts === 4); ok('0 hearts: same boss, stage 1', (await p.locator('.stg').textContent()).includes('1') && await p.locator('.bhud').count() === 1);
         ok('0 hearts message mentions same level', (await p.locator('.bmsg, .qbox').allTextContents()).join(' ').includes('نفس المستوى')); await S('g_boss_zero_hearts'); }
       for (let i = 0; i < 12; i++) { if (await p.locator('[data-bossfinish]').count()) break; if (!(await p.locator('#bans').count())) break; await p.fill('#bans', 'إجابة مفصلة بالدليل من السيناريو: ' + i + ' فيها تفكير كفاية'); await p.click('[data-bossgo]'); }
-      await p.click('[data-bossfinish]'); if (await p.locator('[data-rclose]').count()) await p.click('[data-rclose]'); bosses++;
+      ok('boss finish disabled until rubric ticked', await p.locator('[data-bossfinish]').isDisabled()); for (const bx of await p.locator('[data-bchk]').all()) await bx.check(); await p.click('[data-bossfinish]'); if (await p.locator('[data-rclose]').count()) await p.click('[data-rclose]'); bosses++;
     } else {
       const info = (await p.evaluate(() => __cq.order())).find(x => x.k === next.k);
       if (info.kind === 'select') {

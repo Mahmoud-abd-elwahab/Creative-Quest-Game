@@ -2,7 +2,7 @@
 // Migrates the earlier shell key (v1: {challengeId: timestamp}) once.
 export interface BossSave { stage: number; answers: string[]; won?: boolean; hearts: number }
 export interface IdeaSave { brief: string; lines: Record<string, string>; ts: number }
-export interface Save { v: 2; done: Record<string, number>; xp: number; hearts: number; bosses: Record<string, BossSave>; answers: Record<string, string[]>; ideas: IdeaSave[]; coins: number }
+export interface Save { v: 2; done: Record<string, number>; xp: number; hearts: number; bosses: Record<string, BossSave>; answers: Record<string, string[]>; ideas: IdeaSave[]; coins: number; seen?: Record<string, number> }
 export const MAX_HEARTS = 4;
 const KEY = 'creative-quest-shell-save-v2', OLD = 'creative-quest-shell-progress-v1';
 const fresh = (): Save => ({ v: 2, done: {}, xp: 0, hearts: MAX_HEARTS, bosses: {}, answers: {}, ideas: [], coins: 0 });

@@ -12,13 +12,16 @@ const classicScript = () => ({
       .replace(/<link rel="stylesheet" crossorigin /g, '<link rel="stylesheet" ');
   }
 });
+// CQ_TEST=1 builds the test variant (keeps ?dev=1) into dist/shell-test. Default = production, no dev bypass.
+const TEST = process.env.CQ_TEST === '1';
 export default defineConfig({
+  define: { __CQ_DEV__: JSON.stringify(TEST) },
   root: resolve(projectRoot, 'dev/g1/shell'),
   base: './',
   publicDir: false,
   plugins: [classicScript()],
   build: {
-    outDir: resolve(projectRoot, 'dist/shell'),
+    outDir: resolve(projectRoot, TEST ? 'dist/shell-test' : 'dist/shell'),
     emptyOutDir: true,
     modulePreload: false,
     assetsInlineLimit: 0,

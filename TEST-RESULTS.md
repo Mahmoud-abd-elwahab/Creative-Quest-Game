@@ -16,3 +16,10 @@ Not tested: real phones, touch on a physical device, screen readers, learner pla
 ## Pass 3
 - Zone steps for w03-w10 (see PLAY.md): submit is blocked until the step is filled; verified in peak-hints-journal-tray (w03, w05, w07, w08, w10) and in the full 100-level UI playthrough (covers w04, w06, w09 too). 0 FAIL, 0 console errors.
 - These steps are structure and reflection prompts, not grading.
+
+## Pass 4: independent QA fixes (2026-12-03)
+Tests run against the test build (`CQ_TEST=1 npm run build:shell:test` -> dist/shell-test, keeps ?dev=1). The play build (dist/shell) has no dev bypass.
+- New tests/qa-fixes.mjs, ALL PASS: boss finish button disabled until every rubric box ticked (forced click does nothing); self-review with all criteria "not met" does not complete, shows a retry nudge, writes a journal entry, one partial completes; the 24 open levels (items 01-04 of 6 packs) and 6 bosses without a reference show a plain "no reference" note, others show the reference; hearts refill to 4 on boss entry (saved); unreviewed-draft note shows once per realm; play build ignores ?dev=1 (boss, challenge, locks).
+- ui-playthrough re-run: 314 PASS, 0 FAIL, 0 errors (100 levels, 11 bosses; now ticks rubric boxes and asserts the button is disabled first).
+- walk 12 PASS, peak-hints-journal-tray 0 fails, blank-wrong 0 fails (run with a struct level id: `node tests/blank-wrong.mjs CQ-NEW-W01-04`), misc 0 fails (stale assertion fixed: the side menu has 5 buttons incl. the mistake journal, no data-soon).
+- Count note: the QA brief said 30 open levels lack a reference. Measured: 24 open levels + 6 bosses = 30 items.

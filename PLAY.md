@@ -27,12 +27,12 @@ XP and coins are participation points only. They are not proof of skill.
 Arrow keys or A/D = move. Space, Up or W = jump. X or K = attack. On touch screens use the on-screen buttons.
 
 ## Progression
-Levels unlock in order (w01 to w10); bosses unlock after their realm levels. Losing all hearts in a boss restarts that boss from stage 1 (answers kept). `?dev=1` in the URL bypasses locks for testing.
+Levels unlock in order (w01 to w10); bosses unlock after their realm levels. Hearts refill to full each time you enter a boss. Losing all hearts in a boss restarts that boss from stage 1 (answers kept). There is no unlock bypass in the play build (a `?dev=1` test bypass exists only in the test build, `npm run build:shell:test`).
 
 ## How levels work
 - Choice levels (select / match / order / multi-select) are checked automatically against a single key. Blank or wrong answers give no XP and do not complete the level; a hint appears after the first miss, and the right answer is shown after 3 misses (you still have to enter it to finish).
-- Open-answer levels have NO automatic grading. You write at least ~30 characters / 5 words, then rate your own answer on each rubric criterion and compare with the reference. The level completes after that self-review. XP is participation, not mastery.
-- Bosses have explicit stages (from the content data). Trivial, blank or copied stage answers lose a heart; at 0 hearts the same boss restarts from stage 1 (answers kept).
+- Open-answer levels have NO automatic grading. You write at least ~30 characters / 5 words, then rate your own answer on each rubric criterion and compare with the reference. At least one criterion must be rated partial or better; if all are "not met" the level does not complete, you get a retry nudge and a mistake-journal entry. 30 items have no reference answer (the 24 open levels numbered 01-04 in the OBS/AUD/STR/IDE/VIS/CMP packs, and their 6 bosses): the review says so plainly and you compare against the criteria only. XP is participation, not mastery.
+- Bosses have explicit stages (from the content data). After the last stage you must tick every rubric box before the "defeat guardian" button works. Trivial, blank or copied stage answers lose a heart; at 0 hearts the same boss restarts from stage 1 (answers kept).
 - Settings (gear icon): export / import progress as JSON, reset.
 
 ## Added in pass 2
@@ -45,5 +45,5 @@ Levels unlock in order (w01 to w10); bosses unlock after their realm levels. Los
 - Zone steps (open levels only, saved with the answer, NOT graded): w03 pick the role the message is for; w04 write the two sides of the tension; w05 write a hypothesis plus evidence that would change it; w06 classify sentences as proven product facts vs claims needing proof; w07 write two different routes and pick one to defend; w08 assemble fact + promise + mechanism; w09 order message/product/proof (distinct ranks); w10 pick the client objection and propose a fix. w01/w02 use the evidence tray. Bosses and choice levels have none of these steps.
 
 ## Status
-Content: 42 original items (unchanged) + 58 candidate items placed exactly by the supplied slot map (03-level-slot-map-100.json). All are unreviewed candidates, not approved and not playtested by learners. Four of the 11 bosses reuse existing boss art (named in the UI).
+Content: all items are unreviewed drafts (a small note appears once per realm). 42 original items (unchanged) + 58 candidate items placed exactly by the supplied slot map (03-level-slot-map-100.json). All are unreviewed candidates, not approved and not playtested by learners. Four of the 11 bosses reuse existing boss art (named in the UI).
 Tests: see tests/ (Playwright scripts) and TEST-RESULTS.md.

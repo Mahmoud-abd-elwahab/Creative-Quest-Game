@@ -1,6 +1,6 @@
 import { chromium } from '/tmp/cq/node_modules/playwright/index.mjs';
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }); const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
-await p.goto('file:///tmp/cq/dist/shell/index.html'); await p.waitForTimeout(500);
+await p.goto('file:///tmp/cq/dist/shell-test/index.html'); await p.waitForTimeout(500);
 let n=0; const ok=(c,m)=>{console.log(c?'PASS':'FAIL',m); if(!c)n++;};
 const hold=async(k,ms)=>{await p.keyboard.down(k);await p.waitForTimeout(ms);await p.keyboard.up(k);};
 const st=()=>p.evaluate(()=>({x:Math.round(__walk.state.x),y:Math.round(__walk.state.y),d:__walk.state.dir,z:__walk.state.zone,near:__walk.near()}));
